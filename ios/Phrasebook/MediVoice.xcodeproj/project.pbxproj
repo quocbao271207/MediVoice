@@ -1,0 +1,110 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        100000000000000000000001 = {
+            isa = PBXProject;
+            buildConfigurationList = 700000000000000000000001;
+            compatibilityVersion = "Xcode 14.0";
+            developmentRegion = vi;
+            hasScannedForEncodings = 0;
+            knownRegions = (vi, en, Base);
+            mainGroup = 200000000000000000000001;
+            productRefGroup = 200000000000000000000003;
+            projectDirPath = "";
+            projectRoot = "";
+            targets = (300000000000000000000001,);
+        };
+        200000000000000000000001 = {
+            isa = PBXGroup;
+            children = (200000000000000000000002, 200000000000000000000003,);
+            sourceTree = "<group>";
+        };
+        200000000000000000000002 = {
+            isa = PBXGroup;
+            children = (400000000000000000000001, 400000000000000000000002,);
+            path = MediVoice;
+            sourceTree = "<group>";
+        };
+        200000000000000000000003 = {
+            isa = PBXGroup;
+            children = (400000000000000000000003,);
+            name = Products;
+            sourceTree = "<group>";
+        };
+        300000000000000000000001 = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = 700000000000000000000002;
+            buildPhases = (600000000000000000000001, 600000000000000000000002, 600000000000000000000003,);
+            buildRules = ();
+            dependencies = ();
+            name = MediVoice;
+            productName = MediVoice;
+            productReference = 400000000000000000000003;
+            productType = "com.apple.product-type.application";
+        };
+        400000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediVoiceApp.swift; sourceTree = "<group>"; };
+        400000000000000000000002 = {isa = PBXFileReference; lastKnownFileType = text.json; path = Phrases.json; sourceTree = "<group>"; };
+        400000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = MediVoice.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        500000000000000000000001 = {isa = PBXBuildFile; fileRef = 400000000000000000000001; };
+        500000000000000000000002 = {isa = PBXBuildFile; fileRef = 400000000000000000000002; };
+        600000000000000000000001 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (500000000000000000000001,); runOnlyForDeploymentPostprocessing = 0; };
+        600000000000000000000002 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        600000000000000000000003 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (500000000000000000000002,); runOnlyForDeploymentPostprocessing = 0; };
+        700000000000000000000001 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (800000000000000000000001, 800000000000000000000002,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        700000000000000000000002 = {
+            isa = XCConfigurationList;
+            buildConfigurations = (800000000000000000000003, 800000000000000000000004,);
+            defaultConfigurationIsVisible = 0;
+            defaultConfigurationName = Release;
+        };
+        800000000000000000000001 = {
+            isa = XCBuildConfiguration;
+            buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; };
+            name = Debug;
+        };
+        800000000000000000000002 = {
+            isa = XCBuildConfiguration;
+            buildSettings = { SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; };
+            name = Release;
+        };
+        800000000000000000000003 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                MARKETING_VERSION = 0.1;
+                PRODUCT_BUNDLE_IDENTIFIER = vn.medivoice.edge.phrases;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Debug;
+        };
+        800000000000000000000004 = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                CODE_SIGN_STYLE = Automatic;
+                CURRENT_PROJECT_VERSION = 1;
+                GENERATE_INFOPLIST_FILE = YES;
+                INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+                INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+                MARKETING_VERSION = 0.1;
+                PRODUCT_BUNDLE_IDENTIFIER = vn.medivoice.edge.phrases;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                TARGETED_DEVICE_FAMILY = "1,2";
+            };
+            name = Release;
+        };
+    };
+    rootObject = 100000000000000000000001;
+}

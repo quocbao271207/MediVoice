@@ -1,0 +1,15 @@
+[Unit]
+Description=MediVoice paired Bluetooth speaker reconnect
+After=mv-audio.service pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service wireplumber.service
+ConditionPathExists=%h/mv_display/preferred-speaker
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -B %h/mv_display/bt_reconnect.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

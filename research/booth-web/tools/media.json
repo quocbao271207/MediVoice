@@ -1,0 +1,26 @@
+{
+  "assets/demo.mp4": {
+    "bytes": 76706493,
+    "sha256": "51c8316d41b1b270aad77c600b2865a5bd292c3a38cc1c4ab7b6377742e553ac"
+  },
+  "assets/poster.jpg": {
+    "bytes": 80784,
+    "sha256": "baad0d997fb2e58ce32f0a914cb4c1086e3a79beca97f0962cc19acb32152655"
+  },
+  "assets/en.mp3": {
+    "bytes": 1715138,
+    "sha256": "3cead6bd8d57876dc651287955d144a1012254a38729964f02f4e5051c944410"
+  },
+  "assets/vi.mp3": {
+    "bytes": 1182240,
+    "sha256": "1f79ccb63c40cf4809e70bff4f14b58b0c42164ead4fece2280d1a1cfa4acd05"
+  },
+  "asr/en-015.tar.gz": {
+    "bytes": 41116554,
+    "sha256": "a8af1004b2c54941f11cace4bf1b6d8f48e61cc3ffa6d23562990f432a2f6c70"
+  },
+  "asr/vi-04.tar.gz": {
+    "bytes": 33493969,
+    "sha256": "bca9609a2da7e12e0efe9469dc637c1bef69a1113b5027ccdf6cce339372a8cf"
+  }
+}

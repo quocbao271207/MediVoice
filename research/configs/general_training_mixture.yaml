@@ -1,0 +1,109 @@
+# ============================================================
+# OneVoice — General + Clinical MT Training Mixture & Decontamination Config
+# ============================================================
+version: 1
+policy: "strict_4level_decontamination_and_domain_balanced_mixture_v1"
+seed: 20260922
+
+decontamination:
+  fuzzy_token_jaccard_threshold: 0.80
+  fuzzy_char_ngram_threshold: 0.82
+  char_ngram_size: 3
+  check_both_directions: true
+  check_single_side_match: true
+  protected_manifests:
+    - name: "public_dev_vi_to_en_100"
+      path: "data/phase3_sample/vi_to_en_samples_100.jsonl"
+      role: "public_development"
+      schema: "phase3_vi_to_en"
+    - name: "clinical_mt_selection_dev"
+      path: "data/eval/mt_selection_dev.jsonl"
+      role: "locked_selection_dev"
+      schema: "standard"
+    - name: "clinical_medical_safety_mt"
+      path: "data/eval/medical_safety_mt.jsonl"
+      role: "locked_clinical_safety"
+      schema: "standard"
+    - name: "clinical_terminology_challenge"
+      path: "data/eval/terminology_challenge_set.jsonl"
+      role: "locked_terminology_challenge"
+      schema: "standard"
+    - name: "medev_locked_validation"
+      path: "data/processed/manifests/mt--validation.jsonl"
+      role: "locked_validation"
+      schema: "standard"
+    - name: "medev_locked_test"
+      path: "data/processed/manifests/mt--test.jsonl"
+      role: "locked_test"
+      schema: "standard"
+
+forbidden_training_sources:
+  - "facebook/flores"
+  - "openlanguagedata/flores_plus"
+  - "flores200_dev"
+  - "flores200_devtest"
+  - "data/phase3_sample/vi_to_en_samples_100.jsonl"
+  - "data/eval/mt_selection_dev.jsonl"
+  - "data/eval/asr_selection_dev.jsonl"
+  - "data/eval/medical_safety_mt.jsonl"
+  - "data/eval/blind_test_v2.lock.json"
+
+domain_balance:
+  max_single_domain_share: 0.35
+  target_weights:
+    daily_conversation: 0.22
+    travel: 0.16
+    public_service: 0.16
+    technology: 0.14
+    education: 0.12
+    medical: 0.20
+
+cleaning_rules:
+  min_chars: 4
+  max_chars: 2000
+  min_length_ratio: 0.25
+  max_length_ratio: 4.0
+  reject_identical_source_target: true
+  normalize_unicode_nfc: true
+  strip_control_chars: true
+
+sources:
+  - dataset: "nhuvo/MedEV"
+    split: "train"
+    path: "data/processed/manifests/mt--train.jsonl"
+    license: "Upstream card undeclared (research-only / owner-approved)"
+    license_class: "research_only"
+    license_review_status: "pending"
+    corpus_scope: "clinical"
+    url_or_version: "https://huggingface.co/datasets/nhuvo/MedEV@6afaf6b4"
+    source_language: "bi"
+    target_language: "bi"
+    default_domain: "medical"
+    weight: 0.20
+    enabled: true
+  - dataset: "opus100_en_vi_clean"
+    split: "train"
+    path: null
+    license: "Pending component-level license review; OPUS-100 has no blanket corpus license"
+    license_class: "pending_review"
+    license_review_status: "pending"
+    corpus_scope: "general"
+    url_or_version: "https://huggingface.co/datasets/Helsinki-NLP/opus-100"
+    source_language: "bi"
+    target_language: "bi"
+    default_domain: "daily_conversation"
+    weight: 0.30
+    enabled: false
+  - dataset: "mtet_phomt_filtered_general"
+    split: "train"
+    path: null
+    license: "Pending dataset-card and upstream-corpus license verification"
+    license_class: "pending_review"
+    license_review_status: "pending"
+    corpus_scope: "general_multi"
+    url_or_version: "https://huggingface.co/datasets/ura-hcmut/mtet"
+    source_language: "bi"
+    target_language: "bi"
+    default_domain: "general_multi"
+    weight: 0.50
+    enabled: false

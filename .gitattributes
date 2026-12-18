@@ -1,0 +1,25 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.wav binary
+*.xlsx binary
+*.onnx binary
+*.docx binary
+
+*.sh text eol=lf
+*.so binary
+*.npz binary
+*.woff2 binary
+*.wasm binary
+*.sha256 binary
+**/*.framework/llama binary
+**/*.framework/onnxruntime binary
+**/*.framework/SherpaOnnxC binary
+
+# Runtime files with SHA-256 checks must remain byte-exact.
+models/** -text
+web/public/ki-hieu-vsl/** -text
+research/models/speaker_r4/*.onnx binary
+*.mp4 binary
+*.jpg binary
+*.png binary

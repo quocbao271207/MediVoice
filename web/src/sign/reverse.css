@@ -1,0 +1,37 @@
+.rv-pack-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rv-pick-label small { display: block; color: var(--ink-2); font-size: .78rem; font-weight: 500; }
+.rv-more { grid-column: 1 / -1; }
+.rv-layout .rv-cat-pills { flex-wrap: nowrap; overflow-x: auto; }
+.rv-layout .rv-cat-pills > button { flex: none; }
+.rv-layout .rv-picker { min-height: 120px; }
+.rv-layout .rv-input-panel { overflow-y: auto; }
+.rv-layout .rv-pack-row, .rv-layout .rv-composer, .rv-layout .rv-samples { flex: none; }
+.rv-controls .rv-speed-popover { z-index: 5; }
+.rv-layout .rv-unmatched-note { overflow-wrap: anywhere; max-height: 4em; overflow: auto; }
+@media (max-width: 960px), (orientation: portrait) and (max-width: 1200px) {
+  .rv-layout .rv-input-panel { overflow: visible; }
+  .rv-layout .rv-viewport.has-video { grid-template-columns: 100%; width: 100%; }
+  .rv-layout .rv-picker { overflow: visible; }
+  .rv-pack-row .segmented button { min-height: 40px; }
+}
+
+.pr-ref-media .rc-instructions {
+  display: block;
+  text-align: left;
+  overflow-y: auto;
+  padding: 14px 18px;
+  line-height: 1.55;
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  height: 100%;
+  width: 100%;
+}
+.rc-instructions ol { padding-left: 1.4em; color: var(--ink); margin: 10px 0; }
+.rc-instructions li + li { margin-top: 8px; }
+.rc-instructions svg { float: right; color: var(--cobalt); }

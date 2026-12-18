@@ -1,0 +1,12 @@
+.env*
+.vercel
+tools
+tests
+media
+*.md
+node_modules
+.stage
+base-2.1.1
+/app
+package*.json
+package-lock.json

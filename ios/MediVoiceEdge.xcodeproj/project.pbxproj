@@ -1,0 +1,470 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		D56BBEE5A4BAB50FAB1EFA8F = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Api.swift";
+			sourceTree = "<group>";
+		};
+		58396F0BFC96DDA0C00C1CBC = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Audio.swift";
+			sourceTree = "<group>";
+		};
+		461C23582601FCF1DE67A1A0 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Engine.swift";
+			sourceTree = "<group>";
+		};
+		F9046AB4AAAD10D9B34F096F = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Json.swift";
+			sourceTree = "<group>";
+		};
+		71EF13FB1284B822C7CA1368 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/LocalServer.swift";
+			sourceTree = "<group>";
+		};
+		8A682E904E0F2A8EC1B43B39 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/MediVoiceApp.swift";
+			sourceTree = "<group>";
+		};
+		5DD1C080997DD06913B141D0 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Models.swift";
+			sourceTree = "<group>";
+		};
+		E1704A9EFED066BA32879A9C = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Mt.swift";
+			sourceTree = "<group>";
+		};
+		B6DC3810631F2BB5C2246424 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/SignRoutes.swift";
+			sourceTree = "<group>";
+		};
+		FE400949ECD7F82E190F2092 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Sources/Speech.swift";
+			sourceTree = "<group>";
+		};
+		20BB5530F8877D0AFE5ABB33 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "App/Vendor/SherpaOnnx.swift";
+			sourceTree = "<group>";
+		};
+		E078ED35109184E54858DA4A = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder";
+			path = "App/Resources/web";
+			sourceTree = "<group>";
+		};
+		37BF7B6355B747B8C951DCCE = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder";
+			path = "App/Resources/sign";
+			sourceTree = "<group>";
+		};
+		5A36217185AAC70C9D4694A2 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder";
+			path = "models";
+			sourceTree = "<group>";
+		};
+		62CEB9353E7955F3D6312EE9 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.xml";
+			path = "App/Info.plist";
+			sourceTree = "<group>";
+		};
+		23877614EB7E8FACC70869D1 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "text.plist.entitlements";
+			path = "App/MediVoice.entitlements";
+			sourceTree = "<group>";
+		};
+		2F45CFB993454660EA0C7813 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.c.h";
+			path = "App/Bridging/MediVoice-Bridging-Header.h";
+			sourceTree = "<group>";
+		};
+		537D8C4451B4E25A7BFF5D09 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.xcframework";
+			path = "Frameworks/sherpa-onnx.xcframework";
+			sourceTree = "<group>";
+		};
+		D46A97C8D4966D435C0BF106 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.xcframework";
+			path = "Frameworks/onnxruntime.xcframework";
+			sourceTree = "<group>";
+		};
+		98161D3BE1D28E4D7062CBF0 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.xcframework";
+			path = "Frameworks/llama.xcframework";
+			sourceTree = "<group>";
+		};
+		DC70481C39015550AA89BC74 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/AVFoundation.framework";
+			sourceTree = "SDKROOT";
+		};
+		64BF665F83BFD443D536731A = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/AudioToolbox.framework";
+			sourceTree = "SDKROOT";
+		};
+		4CA7965E1211621C3A2C8565 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/Accelerate.framework";
+			sourceTree = "SDKROOT";
+		};
+		779247ABBC63A8BA3A2E8AB5 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/CoreFoundation.framework";
+			sourceTree = "SDKROOT";
+		};
+		F289451DC5EE7D413111D613 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/Foundation.framework";
+			sourceTree = "SDKROOT";
+		};
+		3419D1DF3F15DA0BB9C71AC2 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/CoreML.framework";
+			sourceTree = "SDKROOT";
+		};
+		9E16AA6758F2942F0849BBBE = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/Metal.framework";
+			sourceTree = "SDKROOT";
+		};
+		9BB79C37287C77CAAE469263 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/Network.framework";
+			sourceTree = "SDKROOT";
+		};
+		B4C33D049DE6235E7184EE56 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "wrapper.framework";
+			path = "System/Library/Frameworks/WebKit.framework";
+			sourceTree = "SDKROOT";
+		};
+		6C09E1A88AD4D3A1A74D9511 = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "MediVoice.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		637C7DC7FF6FE2C4F9A84530 = {
+			isa = "PBXGroup";
+			children = ("6C09E1A88AD4D3A1A74D9511");
+			name = "Products";
+			sourceTree = "<group>";
+		};
+		C7FA4733B28F6D88F6C6AA26 = {
+			isa = "PBXGroup";
+			children = ("D56BBEE5A4BAB50FAB1EFA8F", "58396F0BFC96DDA0C00C1CBC", "461C23582601FCF1DE67A1A0", "F9046AB4AAAD10D9B34F096F", "71EF13FB1284B822C7CA1368", "8A682E904E0F2A8EC1B43B39", "5DD1C080997DD06913B141D0", "E1704A9EFED066BA32879A9C", "B6DC3810631F2BB5C2246424", "FE400949ECD7F82E190F2092", "20BB5530F8877D0AFE5ABB33", "62CEB9353E7955F3D6312EE9", "23877614EB7E8FACC70869D1", "2F45CFB993454660EA0C7813");
+			name = "Sources";
+			sourceTree = "<group>";
+		};
+		49B156B16D1A0C641A3A0427 = {
+			isa = "PBXGroup";
+			children = ("E078ED35109184E54858DA4A", "37BF7B6355B747B8C951DCCE", "5A36217185AAC70C9D4694A2");
+			name = "Resources";
+			sourceTree = "<group>";
+		};
+		C2C5790F877764736FD0CA50 = {
+			isa = "PBXGroup";
+			children = ("537D8C4451B4E25A7BFF5D09", "D46A97C8D4966D435C0BF106", "98161D3BE1D28E4D7062CBF0", "DC70481C39015550AA89BC74", "64BF665F83BFD443D536731A", "4CA7965E1211621C3A2C8565", "779247ABBC63A8BA3A2E8AB5", "F289451DC5EE7D413111D613", "3419D1DF3F15DA0BB9C71AC2", "9E16AA6758F2942F0849BBBE", "9BB79C37287C77CAAE469263", "B4C33D049DE6235E7184EE56");
+			name = "Frameworks";
+			sourceTree = "<group>";
+		};
+		3F951E2B9FA0E1DE5C5C847A = {
+			isa = "PBXGroup";
+			sourceTree = "<group>";
+			children = ("C7FA4733B28F6D88F6C6AA26", "49B156B16D1A0C641A3A0427", "C2C5790F877764736FD0CA50", "637C7DC7FF6FE2C4F9A84530");
+		};
+		6B1CFEA34E717BE98D806701 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				ENABLE_BITCODE = "NO";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			};
+		};
+		06F1419B9C59C169911E6478 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				ENABLE_BITCODE = "NO";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+		};
+		ADCE99B72E4B0BB819090DDB = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("6B1CFEA34E717BE98D806701", "06F1419B9C59C169911E6478");
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		94E8470970F25094C97D8739 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				PRODUCT_NAME = "MediVoice";
+				PRODUCT_BUNDLE_IDENTIFIER = "vn.medivoice.edge";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				INFOPLIST_FILE = "App/Info.plist";
+				GENERATE_INFOPLIST_FILE = "NO";
+				CODE_SIGN_ENTITLEMENTS = "App/MediVoice.entitlements";
+				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging/MediVoice-Bridging-Header.h";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "\"$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64/SherpaOnnxC.framework/Headers\"");
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-lz");
+				MARKETING_VERSION = "2.1.2";
+				CURRENT_PROJECT_VERSION = "3";
+			};
+		};
+		EC5E053742CFFCF6ACE7F2ED = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				PRODUCT_NAME = "MediVoice";
+				PRODUCT_BUNDLE_IDENTIFIER = "vn.medivoice.edge";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				CODE_SIGN_STYLE = "Automatic";
+				DEVELOPMENT_TEAM = "";
+				SUPPORTED_PLATFORMS = "iphoneos";
+				INFOPLIST_FILE = "App/Info.plist";
+				GENERATE_INFOPLIST_FILE = "NO";
+				CODE_SIGN_ENTITLEMENTS = "App/MediVoice.entitlements";
+				SWIFT_OBJC_BRIDGING_HEADER = "App/Bridging/MediVoice-Bridging-Header.h";
+				HEADER_SEARCH_PATHS = ("$(inherited)", "\"$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64/SherpaOnnxC.framework/Headers\"");
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-lz");
+				MARKETING_VERSION = "2.1.2";
+				CURRENT_PROJECT_VERSION = "3";
+			};
+		};
+		714C1C109D604FF3CC9E7A7D = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("94E8470970F25094C97D8739", "EC5E053742CFFCF6ACE7F2ED");
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = "Release";
+		};
+		CF88ED98C11AC3E86E48CEF4 = {
+			isa = "PBXBuildFile";
+			fileRef = "D56BBEE5A4BAB50FAB1EFA8F";
+		};
+		F944A4BB835C87D9262BFA9D = {
+			isa = "PBXBuildFile";
+			fileRef = "58396F0BFC96DDA0C00C1CBC";
+		};
+		5A5E6F35E0241BAE151B2248 = {
+			isa = "PBXBuildFile";
+			fileRef = "461C23582601FCF1DE67A1A0";
+		};
+		FCA0D2F94CA5957F32D44BB1 = {
+			isa = "PBXBuildFile";
+			fileRef = "F9046AB4AAAD10D9B34F096F";
+		};
+		30E1AC62F1CD6C5959CAD5A8 = {
+			isa = "PBXBuildFile";
+			fileRef = "71EF13FB1284B822C7CA1368";
+		};
+		782B319E75CC6C617F67942C = {
+			isa = "PBXBuildFile";
+			fileRef = "8A682E904E0F2A8EC1B43B39";
+		};
+		8A1ED3B41455C421F74F56D2 = {
+			isa = "PBXBuildFile";
+			fileRef = "5DD1C080997DD06913B141D0";
+		};
+		F68E9E8063CA8329B4552782 = {
+			isa = "PBXBuildFile";
+			fileRef = "E1704A9EFED066BA32879A9C";
+		};
+		35202465F8E54EBB8B373657 = {
+			isa = "PBXBuildFile";
+			fileRef = "B6DC3810631F2BB5C2246424";
+		};
+		02386804FC42C4AEA35845EE = {
+			isa = "PBXBuildFile";
+			fileRef = "FE400949ECD7F82E190F2092";
+		};
+		E2322BD3A5A78723D6067885 = {
+			isa = "PBXBuildFile";
+			fileRef = "20BB5530F8877D0AFE5ABB33";
+		};
+		EED01799E170C12B4524D35D = {
+			isa = "PBXSourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = ("CF88ED98C11AC3E86E48CEF4", "F944A4BB835C87D9262BFA9D", "5A5E6F35E0241BAE151B2248", "FCA0D2F94CA5957F32D44BB1", "30E1AC62F1CD6C5959CAD5A8", "782B319E75CC6C617F67942C", "8A1ED3B41455C421F74F56D2", "F68E9E8063CA8329B4552782", "35202465F8E54EBB8B373657", "02386804FC42C4AEA35845EE", "E2322BD3A5A78723D6067885");
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C2F3477F8FD4F3929E0AB042 = {
+			isa = "PBXBuildFile";
+			fileRef = "537D8C4451B4E25A7BFF5D09";
+		};
+		F76E77B51A16345728266AE8 = {
+			isa = "PBXBuildFile";
+			fileRef = "D46A97C8D4966D435C0BF106";
+		};
+		EDF55FD7B9589DB726820989 = {
+			isa = "PBXBuildFile";
+			fileRef = "98161D3BE1D28E4D7062CBF0";
+		};
+		2F317DF5C9074CDFBBBD237A = {
+			isa = "PBXBuildFile";
+			fileRef = "DC70481C39015550AA89BC74";
+		};
+		0A11688578776CD5942D14CC = {
+			isa = "PBXBuildFile";
+			fileRef = "64BF665F83BFD443D536731A";
+		};
+		605C96227CBE34FF74E9A6F6 = {
+			isa = "PBXBuildFile";
+			fileRef = "4CA7965E1211621C3A2C8565";
+		};
+		7F4F47FAC74CC23A748203AD = {
+			isa = "PBXBuildFile";
+			fileRef = "779247ABBC63A8BA3A2E8AB5";
+		};
+		B85810EF5B0D43161F107FDF = {
+			isa = "PBXBuildFile";
+			fileRef = "F289451DC5EE7D413111D613";
+		};
+		0988036FB43C8590FA89ED58 = {
+			isa = "PBXBuildFile";
+			fileRef = "3419D1DF3F15DA0BB9C71AC2";
+		};
+		4BF98263A84A26116C4D0C4E = {
+			isa = "PBXBuildFile";
+			fileRef = "9E16AA6758F2942F0849BBBE";
+		};
+		E6C7C84431B506F76C010C10 = {
+			isa = "PBXBuildFile";
+			fileRef = "9BB79C37287C77CAAE469263";
+		};
+		BF764DD3B484F81CA6BEB121 = {
+			isa = "PBXBuildFile";
+			fileRef = "B4C33D049DE6235E7184EE56";
+		};
+		AD420BD0A62DC9B74D015A5E = {
+			isa = "PBXFrameworksBuildPhase";
+			buildActionMask = 2147483647;
+			files = ("C2F3477F8FD4F3929E0AB042", "F76E77B51A16345728266AE8", "EDF55FD7B9589DB726820989", "2F317DF5C9074CDFBBBD237A", "0A11688578776CD5942D14CC", "605C96227CBE34FF74E9A6F6", "7F4F47FAC74CC23A748203AD", "B85810EF5B0D43161F107FDF", "0988036FB43C8590FA89ED58", "4BF98263A84A26116C4D0C4E", "E6C7C84431B506F76C010C10", "BF764DD3B484F81CA6BEB121");
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A434F0602B2E900EC4CEE6E = {
+			isa = "PBXBuildFile";
+			fileRef = "E078ED35109184E54858DA4A";
+		};
+		2C813962252C34B3E9DD44F8 = {
+			isa = "PBXBuildFile";
+			fileRef = "37BF7B6355B747B8C951DCCE";
+		};
+		6A151614E3B5BF8132C7DC53 = {
+			isa = "PBXBuildFile";
+			fileRef = "5A36217185AAC70C9D4694A2";
+		};
+		576966388F5070B8367ECA8B = {
+			isa = "PBXResourcesBuildPhase";
+			buildActionMask = 2147483647;
+			files = ("1A434F0602B2E900EC4CEE6E", "2C813962252C34B3E9DD44F8", "6A151614E3B5BF8132C7DC53");
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0208D975F3A8F8D3F14DAC4D = {
+			isa = "PBXBuildFile";
+			fileRef = "98161D3BE1D28E4D7062CBF0";
+			settings = {
+				ATTRIBUTES = ("CodeSignOnCopy", "RemoveHeadersOnCopy");
+			};
+		};
+		96C60BC22EC73972EEF5DD30 = {
+			isa = "PBXCopyFilesBuildPhase";
+			buildActionMask = 2147483647;
+			files = ("0208D975F3A8F8D3F14DAC4D");
+			runOnlyForDeploymentPostprocessing = 0;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			name = "Embed Frameworks";
+		};
+		843F3BC202FC50D099671F59 = {
+			isa = "PBXNativeTarget";
+			name = "MediVoiceEdge";
+			productName = "MediVoice";
+			productReference = "6C09E1A88AD4D3A1A74D9511";
+			productType = "com.apple.product-type.application";
+			buildConfigurationList = "714C1C109D604FF3CC9E7A7D";
+			buildPhases = ("EED01799E170C12B4524D35D", "AD420BD0A62DC9B74D015A5E", "576966388F5070B8367ECA8B", "96C60BC22EC73972EEF5DD30");
+			buildRules = ();
+			dependencies = ();
+		};
+		DC0030BD1B9124D258347964 = {
+			isa = "PBXProject";
+			buildConfigurationList = "ADCE99B72E4B0BB819090DDB";
+			compatibilityVersion = "Xcode 14.0";
+			attributes = {
+				LastUpgradeCheck = "1500";
+			};
+			developmentRegion = "vi";
+			hasScannedForEncodings = 0;
+			knownRegions = ("vi", "en", "Base");
+			mainGroup = "3F951E2B9FA0E1DE5C5C847A";
+			productRefGroup = "637C7DC7FF6FE2C4F9A84530";
+			projectDirPath = "";
+			projectRoot = "";
+			targets = ("843F3BC202FC50D099671F59");
+		};
+	};
+	rootObject = "DC0030BD1B9124D258347964";
+}

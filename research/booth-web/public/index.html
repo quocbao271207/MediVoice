@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5faff">
+  <title>MediVoice Edge · Phiên dịch y tế Việt – Anh</title>
+  <meta name="description" content="Xem video 2 phút hoặc thử MediVoice Edge v2.1.1 cùng MediBot ngay trên thiết bị của bạn.">
+  <link rel="icon" href="./assets/icon.png">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke-width="1.4"/>
+    </symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v6C3.5 17 9 21 12 22c3-1 8.5-5 8.5-10.5v-6ZM8.5 12l2.5 2.5 4.5-5"/></symbol>
+  </svg>
+
+  <header class="masthead wrap">
+    <a class="brand" href="#home">
+      <img src="./assets/logo.svg" alt="" width="40" height="40">
+      <span>MediVoice <strong>Edge</strong></span>
+    </a>
+    <div class="locale" role="group" aria-label="Ngôn ngữ / Language">
+      <button lang="vi" aria-label="Tiếng Việt" aria-pressed="true">VI</button>
+      <button lang="en" aria-label="English" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="page-bar" id="page-bar" hidden>
+      <a href="#home"><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg><span data-i18n="home"></span></a>
+    </nav>
+
+    <section class="hero" data-page="home">
+      <div class="illustration" aria-hidden="true">
+        <div class="halo"></div>
+        <img src="./assets/medibot.png" alt="" width="512" height="512" fetchpriority="high">
+        <span class="bubble" lang="en">Hello!</span>
+      </div>
+      <div class="intro">
+        <h1 tabindex="-1">
+          <span data-i18n="heading">Phiên dịch y tế</span>
+          <span class="language-pair">
+            <span data-i18n="viet">Việt</span>
+            <svg class="icon" aria-hidden="true"><use href="#swap"/></svg>
+            <span data-i18n="eng">Anh</span>
+          </span>
+        </h1>
+        <p data-i18n="intro">Cùng MediBot thử dịch hai chiều với tiếng Anh, Trung hoặc Hàn ngay trên máy bạn.</p>
+        <div class="actions">
+          <a class="button primary" data-try href="/app/">
+            <span data-i18n="try">Thử bản web</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+          <a class="button secondary" href="#demo">
+            <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
+            <span data-i18n="watch">Xem demo</span><span class="duration">02:00</span>
+          </a>
+        </div>
+        <noscript>Vui lòng bật JavaScript để trải nghiệm. Please enable JavaScript to continue.</noscript>
+      </div>
+    </section>
+
+    <section class="cinema" data-page="demo" hidden>
+      <h1 tabindex="-1" data-i18n="demo"></h1>
+      <video controls playsinline preload="none" data-label="demo"></video>
+      <p id="video-error" role="alert" hidden data-i18n="noVideo"></p>
+      <a class="button primary" data-try href="/app/">
+        <span data-i18n="try"></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </section>
+
+  </main>
+  <footer class="wrap">
+    <p class="privacy">
+      <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
+      <span data-i18n="privacy">Xử lý trên thiết bị. Không lưu hay gửi âm thanh.</span>
+    </p>
+    <p data-i18n="safety">Bản thử giới hạn, không dùng cho chăm sóc y tế. Không thay thế phiên dịch viên hay đánh giá lâm sàng.</p>
+  </footer>
+
+</body>
+</html>

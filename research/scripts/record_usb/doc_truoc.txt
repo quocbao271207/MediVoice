@@ -1,0 +1,29 @@
+MEDIVOICE 2.1.2  •  QUAY VIDEO KÝ HIỆU VSL / ASL ĐỂ BỔ SUNG CHIỀU CHỮ → KÝ HIỆU
+
+Windows 10/11 x64. Không cần cài đặt, không cần mạng. Chỉ dùng một bản trên một ổ để giữ chung tiến độ.
+Nếu ổ gần đầy, chép nguyên thư mục này sang ổ có đủ chỗ trước khi quay tiếp.
+
+BẮT ĐẦU
+1. Nhấp đúp 01_MO_BAN_QUAY.bat, giữ cửa sổ lệnh đang mở.
+   Nếu trình duyệt chưa hiện, mở http://127.0.0.1:8786/ trong Edge hoặc Chrome.
+2. Mở Danh mục → Cần quay. Tìm bằng từ có hoặc không dấu. Ưu tiên nhóm Bệnh viện của VSL, còn 40 mục.
+   Có thể tra từng động tác trong 02_SO_TAY_QUAY.html, ngay cả khi chưa mở camera.
+3. Đọc hướng dẫn từng bước. Chọn đúng VSL hoặc ASL. Nhập tên hoặc mã người ký.
+   Chỉ bật quay sau khi người ký đồng ý cho ghi và lưu video. Cho phép trình duyệt truy cập camera.
+4. Máy ngang tầm mắt, phông đơn giản, đủ sáng. Để trọn mặt, thân trên, cánh tay và hai tay trong hình.
+   Bấm Quay hoặc Space. Giữ yên nửa giây, làm một động tác tự nhiên, dừng nửa giây.
+   Bấm Kết thúc hoặc Space. Mỗi lượt tối đa 30 giây, không thu tiếng.
+5. Chờ thông báo đã lưu, bấm Xem lại rồi chọn Mục chưa quay. Nếu cần, quay thêm lượt mới.
+   Không để mở bảng CSV trong Excel khi đang quay. Không rút USB lúc lưu.
+6. Xong buổi, tắt camera và trình duyệt. Ở cửa sổ lệnh nhấn Ctrl+C rồi tháo USB an toàn.
+
+BÀN GIAO
+Gửi nguyên thư mục VIDEO_GUI_DRIVE lên Google Drive và chia sẻ đường dẫn với người phụ trách.
+Giữ các thư mục VSL, ASL, video, JSON cùng tên và danh-sach-lan-quay.csv.
+Không đổi tên, không trộn các bản quay trên hai ổ. Sao lưu sau mỗi buổi.
+Bản quay chỉ lưu tại đây, không tự gửi lên mạng hoặc đưa vào ứng dụng.
+
+Danh mục có 1.087 mục VSL và 392 mục ASL. Đã có 131 video VSL gốc.
+Cần bổ sung 956 VSL và 392 ASL. Có thể quay lại cả mục đã có.
+Hướng dẫn chữ có phần do máy ước lượng. Đối chiếu với người dùng ký hiệu trước khi quay.
+Camera của ứng dụng chính vẫn dùng 131 nhãn VSL và 157 nhãn ASL.

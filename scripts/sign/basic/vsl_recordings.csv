@@ -1,0 +1,132 @@
+id,label,take,in_ms,start_ms,end_ms,out_ms,webm_sha256,cue
+000,1,1,490,1073,1648,2360,447731d3ea20bf4b38d9585d6a188799f9647aa9b5017b6891a5e1722575c086,"Duỗi ngón trỏ thẳng lên, các ngón còn lại gập vào lòng bàn tay."
+001,2,1,813,1472,2224,3030,cb70dc0121ba4fa025f981c58d61f6d49ccb4b6cf66736fd2fd568f5a31a74b7,"Giơ ngón trỏ và ngón giữa, tách thành hình chữ V rồi giữ yên."
+002,10,1,464,1312,2338,3080,af2399145a191cc0beaadffae98f31cf6efa7c518d7e9e0908969a2f9bd8c9ad,Giơ một ngón trỏ rồi khum các ngón thành hình số 0 cạnh mặt.
+003,5,1,486,1183,1853,2726,6819afb68ef1461b138e06add34f182b79f459745ff9a77a9d90df77280f84e2,"Xòe cả năm ngón, lòng bàn tay hướng ra trước."
+004,B,1,329,945,1504,2189,030a0416ca82b8676e3da835f59325499892be550ab168b7b874fd024b248346,"Dựng bàn tay, khép bốn ngón và gập ngón cái vào lòng bàn tay."
+005,Buồn,1,311,1279,2718,3556,6e32f122c75ce5bec6491874299ef34c122ceeb6384493822541e5afcba41453,Nắm nhẹ tay trước ngực rồi đưa xuống và vòng trở lên. Lặp lại động tác.
+006,4,1,448,1152,2031,2910,5f4bb03387132d254892063bff76595d7cee148a9fcb9f31aa2cb417c1b72ae3,"Giơ bốn ngón, gập ngón cái vào lòng bàn tay."
+007,Bao nhiêu,1,391,1013,1984,3121,5647c22672d45d104e73fb1afce3b18d16660a3e0081766afa67d3cb29510fac,"Ngửa bàn tay, xòe các ngón rồi khép lại vài lần."
+008,Anh trai,1,619,1488,2833,3709,8dd86463eb92a8c44fbc4133864b3bb111306947cd99d65e3586219f2e23fbd7,Chạm hai đầu ngón tay vào cằm rồi giơ ngón cái lên cạnh mặt.
+009,Buổi chiều,1,363,1313,2930,3796,660fc9101cdb0509b9a6f60d1b0214836345b7cc4fee29f7283bbffa9d31b8db,Ngửa một bàn tay làm điểm tựa. Tay kia đi vòng qua phía trên rồi rủ các ngón xuống.
+010,8,1,247,1025,1794,2635,701ded396553f471bf80eb1d159a92757a03dc74f3561268be116fcb5aadb2e4,"Duỗi ngón cái sang ngang, giơ ngón trỏ và ngón giữa tách nhau."
+011,Biết,1,570,1251,1856,2795,bbce2e057ce85710d3c2735380405a504f3d4b539f1a6720274bfa60db127816,"Khép các ngón, đưa cạnh bàn tay lên chạm nhẹ vào bên đầu vài lần."
+012,3,1,117,785,1521,2231,369aeeef663f521611aef90889419b7a643dc47ae68bbabd6692756ef598afdd,"Giơ ngón trỏ, ngón giữa và ngón áp út, tách nhẹ ba ngón."
+013,6,1,588,1521,2128,2956,78c75a1fbec85ab591029b067a842b52c2451beceee8e6cdd0a3c8b2ca06ae7d,"Gập bốn ngón, duỗi ngón cái sang ngang."
+014,A,1,710,1488,2130,2851,e1a7e6dbae286b4a16c0cca1926923fb5e98b57cf2908968e99ae2282319e789,"Nắm tay bên cạnh mặt, đặt ngón cái sát bên ngón trỏ."
+015,7,1,560,1342,2094,2888,35e61daa0746770f18e7af9fefbcb41825b00e838f680d8f4a47930917d23f82,Giơ ngón trỏ và đưa ngón cái sang ngang tạo góc vuông.
+016,9,1,534,1249,2194,2923,1e7e1f9bf3dc536bb76cb690e9cbd58d93120201355fb35075694f4cddc3b50a,"Gập các ngón vào lòng bàn tay, để ngón trỏ cong như móc câu."
+017,Buổi sáng,1,404,1344,2962,3783,1ae519343be3295acbb8bdd8045e34c25d021b152e93a743dfb0bfe8c24faa19,Đặt hai bàn tay gần nhau trước ngực rồi đưa một tay mở lên cao và sang bên.
+018,Buổi trưa,1,603,1727,2864,3701,6dc9489fb0d32ea2d8add9a28675e2cf50209f5a301e36a119d5018764fd8a9a,Đỡ khuỷu tay đang dựng đứng. Chụm đầu ngón cái và ngón trỏ thành vòng tròn.
+019,Chào,1,479,1214,2193,3229,be413c97b5ae0c31b4e10da52bb34e577ef7898f5a56cb11be6f330b2e949b16,"Xòe bàn tay ngang mặt, lòng bàn tay hướng ra trước rồi vẫy qua lại."
+020,Bạn,1,530,1456,2224,3061,3b7e484b67c0655469a2e52c1923717e4778a359547eed7189b8d96cd03ddb34,Nắm hai tay vào nhau trước ngực rồi xoay nhẹ qua lại.
+021,C,1,405,1106,1808,2463,37b2561bc36d6eee87f27ed4d93b657aa2d43146d807cc6f0ce02dcd424b87e4,"Khum bàn tay thành chữ C, giữ khoảng hở giữa ngón cái và các ngón còn lại."
+022,Bác sĩ,1,757,1856,3041,3837,859899332932618b53dd962dc99e27a8d1a4ea4de96e939e839cb177afafd629,"Đưa tay lên ngang trán, sau đó hạ tay đến gần mũi."
+023,Buổi tối,1,331,1311,2927,3795,0732a369e41cb33143dba787cbf80523e5ce7e73b7756a165755a1e2937fc881,"Dựng hai bàn tay ở hai bên, đưa sát vào nhau trước miệng."
+024,Bà,1,420,1438,3501,4147,332d08bd92fa28c4795856a37ba550912b06d016c10df89cd0a9a41fad7ca458,Đặt tay ở cằm rồi kéo nhẹ xuống trước ngực.
+025,Bàn tay,1,1050,2194,3200,4100,2fc96e5835f9c2055be069dcacb29d7935afb2d19be9d1b9903c61cc1826b615,"Dựng một bàn tay lên, dùng ngón trỏ tay kia chỉ vào lòng bàn tay."
+026,Bố,1,692,1423,2431,3159,10720ea7b69051e2a70452c60148744493e043248cefe1b67eb6b756c39f9459,"Khép các ngón, đưa các đầu ngón tay chạm vào cằm và giữ một nhịp."
+027,Băn khoăn,1,567,1455,2464,3702,49434ca0260a8e695d214ed93cb04053fb924774b10d0121d91ea4c1665eaa90,Đưa bàn tay từ bên vai lên gần trán và nghiêng nhẹ đầu.
+028,Chạy,1,514,1313,3647,4960,20a41944d71b705adef77409cc0aa4ab9c41bddfd5d47c12030212348f9b6d21,"Co hai khuỷu tay, nắm tay rồi đánh tay luân phiên như đang chạy."
+029,Chị gái,1,691,1519,2767,3484,43e2b7b04c7f4facdaffd05f6562a0c6cf65ba5d01bf4b23b2a8b5e28fc14e87,Đưa tay lên gần tai rồi chuyển sang giơ ngón cái lên bên cạnh mặt.
+030,Bệnh viện,1,740,2062,3774,4720,9b3ceba22662ae80d89916b3e13bc3e21f694d99c0a47f7c69737907336109f2,Chụm đầu ngón hai tay thành mái nhà rồi đưa hai nắm tay lên ngang trán.
+031,Cho,1,773,1822,2655,3820,7ac05a9ef62364a6418670a6e5963df852d643738f2b13aae42082b1adb7a919,Mở hai tay ở một bên mặt rồi khép các ngón lại khi đưa tay xuống phía trước.
+032,Bệnh nhân,1,329,1073,3568,4565,c7dc531b8b672ae0e71be10e972a753432a7329a1fb2a7fdd64485c70f9de179,Đưa bàn tay qua ngực rồi dùng ngón trỏ chỉ vào lòng bàn tay kia.
+033,Chân,1,1150,2430,3534,4400,6317f764898fb3ac577a178a9ed571cfefdf500ae85eb2e9f6e44341e489579f,Chúc hai ngón xuống rồi dùng ngón trỏ tay kia chỉ vào hai ngón đó.
+034,Chậm lại,1,860,1312,2862,4605,2c068414bf02372c1bd5675178b2eb50bbd3974b8cbce40b243139d134849313,"Mở cả hai bàn tay, lần lượt hạ lòng bàn tay xuống ở mỗi bên rồi ở giữa."
+035,Cảm ơn,1,385,1246,2495,3252,3e820be120636ae0075fa74b5a698d538a1eb2804691a6e5717a051ad5284689,"Chạm các đầu ngón tay vào cằm rồi đưa tay ra trước, lòng bàn tay ngửa lên."
+036,Con trai,1,364,1342,3166,4068,331a45db4ef794e8ddd83f7304ca8f55a9722931615fb25555805dcd8e2b2a02,"Chụm ngón tay trước ngực, hạ bàn tay xuống rồi đưa các đầu ngón lên cằm."
+037,Em gái,1,0,369,2402,3300,9f90df20a07a3747891aa86b4758c47cebbe8d9b20a17d061dfddf1fa8c98d94,"Úp bàn tay ngang ngực, hạ xuống rồi đưa tay lên gần tai."
+038,Cứu,1,1000,2159,3166,4220,2d7c89d44d6d5eceade670755ee002addb168cd7603dd50ba343fb07fbb16d15,"Giơ một nắm tay, đưa tay còn lại lên nắm lấy rồi kéo xuống."
+039,G,1,728,1375,2017,2610,0bfef64d46d5b8cf39c25fa4ced0dd86e577687c9f0347bb5c510185e82b6575,"Duỗi ngón trỏ sang ngang, mở ngón cái và co ba ngón còn lại."
+040,D,1,497,1151,1792,2481,5adbda78802b7e8eebc48607c84688e10c0d6b15a91a8e0b9630de6256e7567f,"Giơ ngón trỏ lên, khum các ngón còn lại chạm ngón cái thành vòng tròn."
+041,Em út,1,655,1489,2961,3701,08d0db247077c1fdbc7e7d2f5999b583bd436480d6855dd39bb3eef96e43ddd8,"Úp bàn tay ngang cằm rồi xoay tay, giơ ngón út và hạ xuống trước ngực."
+042,Chồng,1,401,1329,2801,3703,82b8c5d85060fc7eb9e6e243b75a7114f4290b48971e42f8e30b4b95eb690292,Đưa các đầu ngón tay lên cằm rồi đặt bàn tay lên tay kia ở trước ngực.
+043,Cảm cúm,1,397,1425,2465,3166,16faebd8a6b6378d3284cd2ec9a0423eeef509f5e3f251761a7312eec767052a,"Đặt tay trước mũi và miệng rồi hạ xuống, các ngón hơi cong."
+044,Cười,1,487,1104,3263,3950,db1c152b86d7f1340623ced50c4fa0aa6ff9200858280ae4b2ddf1ee5f1de0e2,Đưa tay từ trước miệng sang bên má rồi lặp lại động tác.
+045,E,1,391,1120,1616,2365,0739e2ccbb7868248d060289914777726e05b4ef32f0a65cb7c9e432ff93d8dc,"Hướng lòng bàn tay ra trước, gập các đầu ngón vào phía trong."
+046,Cấp cứu,1,221,848,2992,4283,82b7de2f9fcc224f97a8417fcbab386d03762150fb8f01cde8b11e365e70150b,Ngửa hai tay sang một bên rồi đưa về giữa. Sau đó đưa một tay lên gần trán.
+047,Em trai,1,442,1120,2976,3793,f36039e6647cc900b6ca3db2b8a20c04ea222bd525c24fa7b53d751aa11efe49,"Úp bàn tay ngang ngực, hạ xuống rồi đưa các đầu ngón lên cằm."
+048,Có thể,1,534,1582,1888,3112,a543a0987721a850490ead5978bf9e98c013705c3cbc536a5d02128972591c77,"Nắm nhẹ hai tay, lòng bàn tay ngửa lên, lần lượt nâng tay này và hạ tay kia."
+049,Con gái,1,699,1554,3104,3914,53aa952fb57a7293c5927389a978f729c638b914866dd57fa9010d36fe229de0,Chụm các ngón trước ngực rồi đưa tay lên sát tai.
+050,Ghét,1,0,978,2128,3050,e744eb78576f00e37cfc8ceb013f9fb2038168c5fa90404524b04c8261f53515,"Đặt bàn tay hơi khum trước ngực, kéo tay vào gần người và khép các ngón."
+051,Giúp,1,664,1441,1889,3244,8cf3c6e3a2c0fdaf74d9b2d5c4f8c502c50690ce86b3d68dd2cedcc8278022af,"Giơ ngón cái trước ngực, duỗi ngón út ra rồi gập lại."
+052,Hiểu,1,679,1391,1952,2996,125e79c644eefd04b2d2ed15b12aabb8a1015795668861ce2a3beb78c707a138,"Đặt bàn tay gần thái dương rồi bật ngón trỏ thẳng lên, ngón cái đưa ngang."
+053,Hôm qua,1,586,1377,2129,2960,c0c573f38f30e62ee43cd1fb7e36393d4f6a31a954bfef0c5d8ddc7d10856df6,Đưa nắm tay từ vai lên cạnh đầu rồi vòng nhẹ về phía sau.
+054,Gia đình,1,748,1554,2895,3698,efebc5f0ed9f8a35219950f01046f5b3dadaca31db6acf93b6ea5325539c759b,"Chạm hai đầu ngón trỏ, tách hai tay sang hai bên rồi đưa hai nắm tay sát lại, ngón út hướng lên."
+055,H,1,708,1426,1969,2629,f892784ddea0231460cf7c967fa4fe5ac0ad9716c0cf6960810cbfa212e5bc05,"Duỗi ngón trỏ, ngón giữa và ngón út, gập ngón áp út xuống chạm ngón cái."
+056,Hỏi giờ,1,271,1312,3441,4508,4b022777c0044a7c6e6ba525391e05c0f4cd38cf7fac339bd1fda154e077e173,"Ngửa tay, mở rồi khép các ngón. Sau đó đưa ngón trỏ chỉ vào cổ tay kia."
+057,I,1,762,1394,2000,2710,e3768a2b15b7867b45d5a38191f95067bae4ed09b24db6002e66a3b0b7bf146b,"Giơ ngón út thẳng lên, các ngón khác gập vào lòng bàn tay."
+058,Hôm nay,1,345,1135,2287,3003,937646abd43c00b9d71a9924ba6be98150917a2b3bd8486a71b3fce0bef76db5,Đưa hai tay lên ngang mặt rồi xoay lòng bàn tay ngửa lên khi hạ xuống.
+059,Ho,1,351,944,1823,2613,2e43755bc84e0e56f8ae393c82fbbe7a8bb4ae9ae185ffe9fd8e1fe59c59f2c3,Đưa bàn tay lên gần vai đối diện rồi khép tay lại vài lần.
+060,Khóc,1,591,1375,2592,3335,bd68b491307b5498d02a3e67bfb6fced32072303019cd6f79100e2de7e06beee,Đặt tay ngang mắt rồi đưa các ngón qua lại trước mắt.
+061,Làm gì,1,714,1666,3552,4102,3198511b231568ede685e1eaa5381b19a251a23fd0945272712ca8dbb53ac6f5,Đưa một tay lên xuống trên nắm tay kia rồi giơ ngón trỏ và lắc qua lại.
+062,K,1,791,1440,2160,2808,921b776c077f41f12c905a1be10edef31455a6fdecc7eb2083e51ed6732babad,"Dựng ngón trỏ, đưa ngón giữa sang ngang và đặt ngón cái ở giữa hai ngón."
+063,Khó chịu,1,424,1152,2127,2782,744a1967f6b2a53f88f3e4f754a0433b2ff7fe39714f0f93693b7a2d78b4b7bb,Xòe bàn tay trước mặt rồi khép các ngón lại khi kéo tay xuống bên má.
+064,L,1,522,1184,2672,3719,1c22e6efa4057a90b8d823e3df527ff1c5c4b5a705ab6480b2bd38b82c21bbba,"Giơ ngón trỏ thẳng lên, mở ngón cái sang ngang để tạo chữ L. Co ba ngón còn lại."
+065,Khẩu trang,1,610,1487,2559,3730,40c1c0e952e6568b005a127718c04b4d6b94786ea2fb037214308f59b4565f4b,Đặt ngón cái và ngón trỏ của hai tay trước miệng. Kéo hai tay về sát hai tai như đeo khẩu trang.
+066,Khỏe,1,586,1166,2111,2931,08526eb2c96a76f635a4526e11ab28fcba9c78bf512f803655fc30989576d093,"Nắm hai tay, giơ lên ngang má rồi cùng kéo xuống ngang ngực."
+067,Mẹ,1,732,1343,2719,3567,b2614a5cc096d3181b2b5929e23f7ae8ebe0bf19e18236f0907b28d65cb851ce,"Khép các ngón tay, dựng bàn tay bên má rồi áp nhẹ vào má."
+068,Nhà,1,1320,2287,3071,4350,2bd979b5e32c7ef66be2b491455aa9664f7965fb61c773a7c863cdf669a9c4de,"Đưa hai bàn tay lên ngang trán, nghiêng vào nhau cho các đầu ngón chạm nhau như mái nhà."
+069,M,1,440,1344,2194,2980,c0ac1e1432a650e52bc8b5a463f8ed9b507cf114502996a7ec5958c7a1c57f3d,"Gập cổ tay, hướng ngón trỏ, ngón giữa và ngón áp út xuống dưới. Tách nhẹ ba ngón."
+070,Nghe,1,535,1729,2769,4288,b251c232ad935759430bf95ecc100b84bbaf31875dfba74f92c04de8dc2d605c,Nghiêng đầu và đưa ngón trỏ lên chạm nhẹ vào tai.
+071,Nhìn,1,1040,2176,3360,4200,93a8548e827730f23c5fe6a005c55d09ec06e503b6de3ff41bbd89f506af1718,Đưa ngón trỏ và ngón giữa lên gần mắt rồi hướng cả hai đầu ngón ra trước.
+072,Nghỉ ngơi,1,1069,1759,2464,3089,20a7178e8269f416b11b315b165d6e2c3f1a1d7ee24736624b54d2d27e2edce5,"Nắm nhẹ một bàn tay, đưa lên ngang vai gần cổ rồi giữ yên."
+073,Mệt,1,441,1008,1952,2674,b54fee8ca52c486d3b862c4b7421195d0293ad640f1021639e9795ebf31923ba,Áp bàn tay mở lên ngực rồi vuốt xuống bụng.
+074,O,1,537,1249,2100,2847,53cdf717b24b4a321bfedc5e26e17c778e86e274ee924387f02bd3f0b481a3ed,"Cong các ngón tay cho đầu ngón chạm ngón cái, tạo một vòng tròn bên mặt."
+075,Ngủ,1,400,1154,2192,3084,fd31c0ad75c111619070232fd629c61479ceebaf29ecbe01bc7f0cd24f6b92ef,Áp lòng bàn tay vào má rồi nghiêng đầu tựa lên tay.
+076,Nói,1,1010,2048,3602,4860,b653a3aad3c84bbd53000d3d124c2fbecb2d814a813b24e0e7cc72187c3a64b4,"Đưa ngón trỏ đến gần môi, di chuyển đầu ngón qua lại quanh miệng."
+077,Nôn ói,2,498,1552,2498,4418,8691509360f111f162894a3a0c5e39feef7061160e51f6f0f484d380d12e080d,"Đưa bàn tay lên che miệng rồi hất ra ngoài, lật lòng bàn tay lên."
+078,Năm,1,202,1169,2111,3808,935d149e8455630d9dc3e9d10ecce902974e481650bf3c552fe30cea3d0a1c73,Chồng hai nắm tay trước ngực. Đưa nắm tay trên vòng xuống dưới rồi trở về vị trí ban đầu.
+079,N,1,795,1646,2063,2839,40d39c64f19aed665450e7b9d802b8b4478b09a3896e8487f4d475bfc15e14fe,"Khép ngón trỏ và ngón giữa, co các ngón còn lại. Gập cổ tay cho hai đầu ngón chỉ xuống."
+080,Mời vào,1,556,1441,2383,3375,687d65add8eb3322896783a222bee184185c52f2e89185aaa88ffa98f0fea497,"Ngửa hai bàn tay trước ngực rồi cùng đưa sang một bên, các đầu ngón hướng ra ngoài."
+081,Ngày,1,531,1104,2416,3149,ebf5be07beeb86be90aa2c651be8163442f06ed63803ae94f9e3de70ba78a180,"Giơ một ngón trỏ chếch lên trước ngực rồi đưa ngang qua người, kết thúc với ngón trỏ hướng lên."
+082,Nhớ,1,946,1808,2991,4001,be10c540e8bf04b91764f6401a126dea92cbad3e2d8d8884ca35f7a3de7df7a9,Giơ một ngón cái trước ngực. Đưa ngón cái tay kia từ gần trán xuống chạm đầu ngón cái đang giơ.
+083,Thoải mái,1,732,1440,2528,3293,7dae64e44699ac8db8f0a1494ef527e9e815d0cf49e21dc26b8d56157c14c642,"Chỉ hai ngón trỏ vào hai bên thái dương rồi xòe tay ra hai bên đầu, lòng bàn tay hướng ra trước."
+084,Thời gian,1,441,1585,2992,4091,4501ec2f9fe557c1fdedda9e4f6f2d2b24e11bb52ae2272f4dcec19292090eb4,"Đưa một cẳng tay ngang ngực, úp bàn tay. Dùng ngón trỏ tay kia chỉ vào cổ tay đó vài lần."
+085,P,1,794,1490,2130,2854,d9c9c091d00b8ae58c921af874c43235a4a1d7fb8f7db072ee0d8d2c3e2b7c30,"Đưa tay lên ngang mắt. Duỗi ngón trỏ nằm ngang, ngón giữa chếch xuống và ngón cái ở giữa hai ngón."
+086,R,1,389,1073,1777,2417,43d00275117a7b7bbe4f08d0749b66c0afcc24f5ee4a4c97b9d279a40552dcc0,"Giơ ngón trỏ và ngón giữa, bắt chéo hai ngón rồi co các ngón còn lại."
+087,T,1,692,1378,1987,2801,fc681c731a6c8f42067e8cabc856236cce1a600970e78c3b685883ecf28c517d,Chạm đầu ngón trỏ vào ngón cái thành vòng tròn. Xòe ba ngón còn lại lên trên.
+088,Sợ hãi,1,328,850,2018,2719,8c599e5a3248cda94cec6875b2f9818a61384b6fc7044328ba5e4e1464be0358,"Đưa bàn tay chéo qua ngực, đặt lên vai đối diện rồi co các ngón tay lại."
+089,Tháng,1,282,1376,2624,3482,822db6ce036bbc19e7ea1a4092c1a6c26a77c86cde69dce3b2bf44cc9d8752ae,"Đặt hai nắm tay cạnh nhau trước ngực, hai ngón cái hướng lên. Trượt một tay xuống dọc theo tay kia."
+090,Tên là gì,1,979,1679,3136,3861,cd9de4ae895683743bc3f61a3b5c43a60dde250a7c03c96899b64de16ef405f8,Đan chéo hai cặp ngón trỏ và ngón giữa trước ngực. Sau đó giơ một ngón trỏ bên mặt và lắc nhẹ.
+091,Q,1,335,1153,2400,3147,daf5fe973103eda16ae40b736621efa924341c369f971c5944a2927c1ee5e051,"Đưa tay ra trước, gập cổ tay để ngón trỏ chỉ xuống. Mở ngón cái chếch ra ngoài."
+092,S,1,463,1183,2734,3601,5b527288e0da39e2c4992a933c274c904017f0d66df1344783e59b5d6eec19dc,"Co bốn ngón tay vào lòng bàn tay, duỗi ngón cái sang ngang và giữ tay bên mặt."
+093,Sốt,1,440,1377,2995,4170,beb5df4fd68ef109cd7c36fe4a1415fb9358ae99b499f4918b3d21fbdd924828,"Đặt bàn tay lên trán. Hạ tay xuống rồi nắm cả hai tay, đưa lên xuống luân phiên trước ngực."
+094,Thế nào,1,430,1058,2528,3536,6e939f3b33b6221f7ebd3f3a36d5e6fcafd5d26fb5d7e849c70e91f342b7284b,"Úp hai bàn tay gần nhau trước ngực. Nâng tay lên rồi mở sang hai bên, lòng bàn tay ngửa."
+095,Tuổi,1,736,1921,2593,3315,b9a2568d79ea180f8dca47dc5164535854fe79a29078149a441e4edc1d880947,Chồng hai nắm tay trước ngực. Mở bàn tay trên khi nâng lên ngang mặt rồi nắm lại và hạ xuống.
+096,Thức ăn,1,1040,2189,3745,4700,e307d8093c79d0a13e40be71a84e77cfec5f94db9847ff03125105c24286a838,Ngửa một bàn tay trước bụng. Chụm các ngón tay kia gần miệng rồi đưa xuống chạm lòng bàn tay đang ngửa.
+097,Thức dậy,1,710,2223,2799,3930,1e442ab07ca0143a4009bfce9ec87ee02cd9e5e34629750ad623f87487956715,"Đưa ngón cái và ngón trỏ gần nhau bên thái dương. Mở ngón trỏ lên trên, giữ ngón cái nằm ngang."
+098,Tiêm,1,916,1647,2224,2921,fe432c13963d1b975eedff61d3a68d8047e8ca03145645250976dbbb9d53b901,"Đưa một tay chéo qua ngực, chỉ vào bắp tay bên kia rồi chạm nhẹ các đầu ngón tay vào đó."
+099,Vui,1,413,1373,1837,2402,6be97eb38d92c3a46c39c85860d8cf1fdb549660214c53b127400be7de2f7f80,"Đưa hai bàn tay mở lên gần mặt, lòng bàn tay hướng vào người. Hạ xuống gần nhau trước ngực rồi lặp lại."
+100,Uống,1,926,1743,2800,3998,07d78608565b2347ee8d9b53ad30b336764500c753484381ae8aab883461f4c3,"Khum một bàn tay như cầm cốc, đưa lên môi rồi nâng tay và hơi ngửa đầu."
+101,Xuất viện,1,290,1648,2833,4370,1fe6e936307a229130eeeccd0dec97f615e01df8134dd8b730fe30ea2311a2d0,"Đưa hai tay sát nhau trước trán rồi hạ xuống, tách sang hai bên và ngửa lòng bàn tay."
+102,Yêu,1,718,1520,2319,3035,3fcb9c53734a059f8f0fdbc058f6fdcb0f472a2a63652fa502ace000e6e56aa8,"Duỗi ngón cái và ngón út, co ba ngón giữa. Đặt bàn tay lên ngực và giữ một nhịp."
+103,Tôi,1,822,1424,2000,2600,20053b0a0edf7fc8a9f5d8caf5ab09f3ad5cf7a3c2149cc7db5b286e27d36343,Co các ngón khác và dùng ngón trỏ chỉ vào ngực mình.
+104,Xin lỗi,1,749,1616,3199,3975,996c6ff5ef9079baed2f2537a189e820a878319e4e6174178192a7db333f6151,Ngửa một bàn tay trước ngực. Úp tay kia lên trên rồi vuốt nhẹ dọc lòng bàn tay vài lần.
+105,Xin phép,1,509,1120,1998,3647,7d92d05aef9a00c9f34ff129f6eb912faee79c44a658993aff61b12793f6895b,"Dựng bàn tay trước ngực, xoay lòng bàn tay ngửa ra phía trước rồi đưa về vị trí cũ."
+106,U,1,1047,1760,2305,3030,fa184fcb9fa6c39e275a922acb2affdaae4b54476bf19c3a5c18fcf7a9fc1a9d,"Giơ ngón trỏ và ngón giữa thẳng lên, khép sát nhau. Co ba ngón còn lại vào lòng bàn tay."
+107,X,1,386,1311,2720,3509,de31833d60794b2ed901ff01418d62ab7058b446c73948f0cae4d329e0b768ff,"Đưa bàn tay lên ngang mắt, khum các ngón như trong hình rồi gập nhẹ đầu ngón tay."
+108,Y,1,740,1425,2098,2868,d423c242124140a40ae74c1f5c04486ee8ce9c1a6895fdf1ad5a61ff2c0e8e16,"Giơ ngón út lên, mở ngón cái sang ngang, co ba ngón giữa và hướng lòng bàn tay ra trước."
+109,Vợ,1,334,1312,3024,3877,e3d8977a0da03f64d9d2796d58c267aebe5c1b6c8f9315ee565a5b98a8278b6f,"Chụm đầu ngón cái và ngón trỏ cạnh tai rồi hạ tay xuống, nắm lấy tay kia trước ngực."
+110,V,1,370,1281,2866,3956,2c750ac94591a191ed9490f73c5d0318714cae0d762625fac34fea554644656b,"Giơ ngón trỏ và ngón giữa, tách ra thành chữ V. Co ba ngón còn lại."
+111,Xúc động,1,650,1760,2767,4180,63b3a02064e3e8234bdb507890cca6da818bbf3c5e783ae29c2549be9b44c69b,"Ngửa một bàn tay trước bụng. Đưa tay kia từ gần vai về giữa ngực, chụm các đầu ngón lại."
+112,Y tá,1,468,1184,2097,2725,21d6178a38e75104b423924fb5f5ff6f13d9b4d05ddfe00d5cd5fe2e0d3d92e0,Nắm một tay trước ngực rồi duỗi ngón trỏ chỉ ngang về phía bắp tay bên kia.
+113,Tắm,1,541,1455,2799,3543,86ef3a58059aa9d6f08a10889b0ae4cbbe1c7184398127a090d2c3ce236f8229,"Mở hai bàn tay, một tay ngang vai và một tay ngang bụng. Xoa qua lại trước người."
+114,Yếu,1,68,1119,2463,3286,23c51c296c251dbc87ca11b9e46814e3284ac40b3752f0e52c63a144d30aa5b6,Duỗi ngón cái và ngón út ở cả hai tay. Chạm hai đầu ngón cái rồi xoay hai bàn tay ra ngoài.
+115,Đầu,1,890,2126,2942,4080,da5ebf3a8f4172cb446140ad44630338cb5ac9d86fa3d1bee799f7d12150c7de,Dùng ngón trỏ chỉ vào một bên đầu rồi đưa đầu ngón lên gần đỉnh đầu.
+116,Â,1,433,1215,2433,3149,6572f41f28b95074cacad3d3967f196e405d6504e417367c7a7721b78439ec73,Nắm tay như chữ A cạnh mặt. Hạ tay và gập cổ tay cho các đầu ngón hướng xuống.
+117,Ư,1,594,1378,2801,3584,2f84c622f5848ed1d7a3d1de06e55c49054453314495ac4be5f90bc2d55deb3d,Giơ hai ngón trỏ và giữa sát nhau như chữ U. Co hai ngón này lại rồi giơ riêng ngón út lên.
+118,Đ,1,556,1280,2031,2805,6e9b6dc017d554cdb50c2a58cc1ea4e3a7c6cac8859fc3ebfdc8c65308c554d9,"Chụm ngón cái với ngón giữa, áp út và út thành vòng tròn. Giơ ngón trỏ hơi cong phía trên."
+119,Đồng ý,1,680,2030,3309,3820,3293562ca9795bbf19334e0fd1fd527c4e09fe54816f64e46dd20db623914803,"Giơ nắm tay lên cao bên đầu. Hạ nhẹ tay, đồng thời mở ngón cái và ngón út."
+120,Ă,1,625,1329,2399,3046,90e2c3a9fd812032f5bb2b83cc44267f9e9f3b265c1a36d75dca5d47200c5f14,"Nắm tay như chữ A cạnh mặt rồi mở các ngón, xoay lòng bàn tay ngửa lên và hơi khum lại."
+121,Đi,1,547,1727,3135,4242,a22982109d868116613b608ca8ca48181f065443c47b36234f495fc18f9675d2,"Gập cổ tay, hướng ngón trỏ và ngón giữa xuống dưới rồi cử động hai ngón như hai chân đang bước."
+122,Ê,1,481,1279,2624,3322,ed9f6cb291459c4bedca813915307be3a5f64b0b575bfe5d525f1372290e1348,"Co các ngón tay như chữ E. Gập cổ tay xuống và duỗi ngón trỏ, ngón giữa hướng xuống, hơi tách nhau."
+123,Đêm,1,307,1249,2991,3853,e48f031205ea7e18a533b8251835147202f437216815fbca7a88ff76c212086b,"Mở hai bàn tay ngang vai rồi bắt chéo hai tay trước ngực, mỗi bàn tay đặt lên vai đối diện."
+124,Đi vệ sinh,1,570,1824,3296,4122,c5094ab5918f1f7e9647117c45dbf13215ce54b4d6f4928de7c664a8e4f6e592,"Cho ngón trỏ và ngón giữa bước xuống như khi kí “Đi”. Sau đó chạm ngón trỏ vào ngón cái, xòe ba ngón kia."
+125,Ô,1,524,1313,2593,3377,14aad104a67f9d827731a4ef35aae8f1b4915b3659c317bf62c629a5419ade2d,Chụm các ngón thành vòng tròn như chữ O cạnh mặt rồi gập cổ tay cho các đầu ngón hướng xuống.
+126,Ông,1,639,1551,3070,3914,6473e552c11a53a7ac8cc54474c989dc9e9c176cc4fda66b32d5a432faabc320,"Đưa một bàn tay lên dưới cằm rồi vuốt xuống giữa ngực, các ngón tay hơi khum."
+127,Ơ,1,498,1216,2528,3253,5a18974f032805323dd2a720a90738630c134bda9be7060d57b5bcc1f5cf9dc3,"Tạo vòng tròn như chữ O cạnh mặt. Co các ngón lại, riêng ngón út đưa lên và hơi cong."
+128,Ở đâu,1,845,1778,3233,3989,d480806619b4e08a22a5fa7e4be2e5f95a49eb79e3aef77298fbe407b101c12a,"Đặt hai tay sát nhau trước ngực, hai ngón cái hướng vào nhau. Mở hai tay sang hai bên, lòng bàn tay ngửa lên."
+129,Ăn,1,552,1119,1791,2367,bdac17437dbc0b73a59f145d165cc980860bcc99ddda4ce61289b26d568c2f12,"Chụm các đầu ngón tay, đưa lên sát môi và giữ một nhịp."
+130,Đứng,1,748,1825,2593,3433,dd2d364fff26c2c4da79868b9abfc87a9eb21b5196a8e16ca2b17af96cd18cfd,"Ngửa một bàn tay trước ngực. Đặt hai đầu ngón trỏ và ngón giữa của tay kia lên lòng bàn tay, hơi tách nhau."

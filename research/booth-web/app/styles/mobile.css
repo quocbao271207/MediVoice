@@ -1,0 +1,86 @@
+/* The viewport owns the shell. Only content areas scroll, never the app frame. */
+@media (pointer: coarse), (max-width: 700px) {
+  html, body, #root, .shell, .shell .workspace {
+    min-width: 0;
+    max-width: 100%;
+    overscroll-behavior: none;
+  }
+  .shell .workspace > .page, .shell .lx-p-stage {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+  .shell .page.learn, .shell .lx-player {
+    min-width: 0;
+    width: 100%;
+    padding-top: 0;
+  }
+  .shell .learn > *, .shell .lx-p-col, .shell .lx-p-col > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .shell .lx-p-top, .shell .lx-p-actions {
+    flex-shrink: 0;
+  }
+  .shell .learn .lx-tabs {
+    order: -1;
+    position: sticky;
+    top: 0;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overscroll-behavior: contain;
+    z-index: 6;
+  }
+  .shell .learn .lx-meaning { flex-wrap: wrap; }
+  .shell .learn .lx-learner { max-width: 100%; }
+  .shell .lx-pop { max-height: calc(100dvh - 90px); }
+}
+@media (max-width: 700px) {
+  .shell .learn .lx-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    gap: 0;
+  }
+  .shell .learn .lx-tabs button {
+    min-width: 0;
+    min-height: 40px;
+    gap: 3px;
+    padding: 4px 2px;
+    justify-content: center;
+    line-height: 1.2;
+    font-size: clamp(12px, 3.45vw, 14px);
+    white-space: normal;
+  }
+  .shell .learn .lx-tab-n { display: none; }
+  .shell .lx-lang-seg { grid-auto-rows: minmax(48px, auto); }
+  .shell .lx-lang-seg > button { height: auto; padding: 5px 6px; }
+  .shell .lx-p-top { padding: 6px 10px; gap: 6px; min-height: 48px; }
+  .shell .lx-p-progress { min-width: 32px; }
+  .shell .lx-p-stage { padding: 12px; }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .shell .learn .lx-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .shell .learn .lx-tabs button { padding-inline: 4px; min-height: 36px; font-size: 12px; }
+}
+
+.shell .df-feed .conv-empty { margin: 0 auto; padding: 12px 0; }
+@media (max-width: 700px) {
+  .shell .learn .lx-offer-actions { grid-column: 1 / -1; flex-wrap: wrap; }
+  .shell .learn .lx-offer-actions .btn { white-space: normal; padding-inline: 9px; }
+  .shell .health .not-device { white-space: normal; max-width: 100%; height: auto; padding-block: 6px; }
+}
+@media (max-width: 700px) {
+  .shell .lx-p-top > button[popovertarget="lx-keys"] { display: none; }
+  .shell .lx-p-top > .btn { padding-inline: 5px; font-size: 13px; }
+  .shell .lx-p-top .lx-p-count { font-size: 12px; }
+  .shell .lx-p-top .lx-p-title { font-size: 14px; }
+  .shell .lx-p-top .lx-p-progress { min-width: 22px; }
+  .shell .lx-p-top > .btn, .shell .lx-p-top > .chip { flex-shrink: 0; }
+}
+@media (max-width: 389px) {
+  .shell .lx-p-top > .chip { display: none; }
+}

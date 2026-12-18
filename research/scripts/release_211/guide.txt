@@ -1,0 +1,45 @@
+MEDIVOICE EDGE v2.1.1 · 17/12/2026
+
+Lần đầu dùng, chạy KIEM_TRA_USB.bat trên Windows. Chỉ cài khi mọi bộ đã chép đều báo đạt.
+Nếu chỉ cần một nền tảng, chép cả thư mục tương ứng và tệp .sha256 cùng tên bên cạnh.
+Giữ 00_DOC_TRUOC.txt, VERSION.json và hai tệp KIEM_TRA_USB. Để chuyển cả bộ, cần khoảng
+22 GB trống. Nếu dùng USB đã cập nhật, mở MediVoice_v2.1.1 rồi chạy TAO_BO_CAI.bat trước.
+Giữ nguyên các thư mục cũ trên USB vì trình ghép dùng lại dữ liệu đã có.
+
+WINDOWS 10/11 x64
+
+Đóng máy chủ và cửa sổ MediVoice cũ. Để trống ít nhất 15 GB trên ổ cài.
+Mở MediVoice_Windows rồi chạy CAI_TU_USB.bat. Nếu đã tự chép cả thư mục vào ổ cứng,
+chạy CAI_DAT.bat trong thư mục đó rồi chạy Run_MediVoice.bat.
+Đọc HUONG_DAN_CAI_DAT.txt để thử âm thanh và camera. Có bản quay ký hiệu riêng.
+Giữ dữ liệu phiên cũ trong thư mục ban đầu.
+
+RB3 GEN 2 · UBUNTU ARM64
+
+Chép cả MediVoice_RB3_Final. Đọc DOC_TRUOC.md trước khi đổi bản chạy trên bo.
+Vào thư mục đó, chạy lần lượt
+
+    python3 start.py --mode verify
+    python3 start.py --mode install
+    python3 start.py --mode web --piper
+
+Chỉ cấu hình tự chạy, màn dọc và loa sau khi đã thử dịch. Xem phần sao lưu và phục hồi
+trong DOC_TRUOC.md. Kiểm tra lại mic, loa, camera và kết nối sau khi khởi động lại.
+
+ANDROID ARM64
+
+Gói APK thử nghiệm 2.1.1 đi kèm 62 tệp mô hình và dữ liệu. Xem MediVoice_Android/DOC_TRUOC.txt.
+Chạy KIEM_TRA.bat trong thư mục Android rồi dùng CAI_ANDROID.bat với điện thoại đã cho phép ADB.
+Chỉ cài APK sẽ thiếu mô hình. Tắt gỡ lỗi USB sau khi xong.
+
+iPHONE VÀ iPAD
+
+MediVoice_iOS là dự án Xcode. Cần Mac để biên dịch, ký và thử máy thật.
+Xem README.md trong thư mục dự án. Bộ này chưa có IPA đã ký.
+
+KIỂM TRA SAU CÀI
+
+Đối chiếu phiên bản trong Cài đặt, mục Máy chạy, với VERSION.json. Nên thử khi tắt mạng.
+Thử dịch hai chiều, phát âm, lưu WAV, đổi màn hình và đưa tay vào camera ở mục Kí hiệu.
+Windows và RB3 có bộ nhận từ ngắn tiếng Việt R3.1. Ứng dụng vẫn có thể đọc bản dịch
+khi kiểm tra thông tin trả về cảnh báo. Chưa có tính năng phát hiện nói đè trong v2.1.1.

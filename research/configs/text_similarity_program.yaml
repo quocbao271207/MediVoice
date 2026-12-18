@@ -1,0 +1,139 @@
+# ============================================================
+# OneVoice — Official Text Similarity Optimization Program
+# ============================================================
+version: 1
+decision_date: "2026-10-24"
+program_name: "official_text_similarity_v1"
+
+objective:
+  primary_metric: "chrf2"
+  primary_metric_alias: "official_text_similarity"
+  secondary_metric: "bleu_intl"
+  diagnostics_only:
+    - "chrf_word_order_0"
+    - "exact_match_rate"
+    - "levenshtein_similarity"
+    - "cer"
+    - "safety_sanity_flag_rate"
+  forbid_composite_sum: true
+  forbid_category_slicing_in_winner_formula: true
+  # Raw model output: the normalizer's source-triggered rules were written
+  # against the public sample sentences and inflate normalized scores there.
+  winner_selection_score_column: "raw_model_score"
+  report_columns_required:
+    - "raw_model_score"
+    - "normalized_output_score"
+
+normalizer:
+  version: "text-sim-norm-v1"
+  steps:
+    1_unicode_nfc: true
+    2_whitespace_normalization: true
+    3_unicode_quotes_and_dashes: true
+    4_sentence_initial_casing: true
+    5_terminal_punctuation_alignment: true
+    6_source_aligned_number_style: true
+    7_canonical_units: true
+    8_semantic_preservation_no_test_id_hacks: true
+  glossary_path: "configs/terminology_glossary.json"
+  apply_identically_to:
+    - "baseline"
+    - "candidate"
+    - "validation"
+    - "final_report"
+    - "live_demo"
+
+data_policy:
+  forbid_training_on_public_100: true
+  public_100_manifest:
+    path: "data/phase3_sample/vi_to_en_samples_100.jsonl"
+    sha256: "893958a17da490ac2f97389e71c35340beac3f705979f5cedad230f83b35dde7"
+    role: "locked_public_benchmark_only"
+    rows: 100
+  locked_validation_manifest:
+    path: "data/eval/general_validation_locked.jsonl"
+    sha256: "a919b3c61bd963778fe4d80599e6d76062d9b48ca2130bd5bb058489ac3e6fa2"
+    role: "locked_model_selection_validation"
+    rows: 200
+  locked_blind_manifest:
+    path: "data/eval/general_blind_test_locked.jsonl"
+    sha256: "012aeee9e49c12bd22c74a0f3b8d536d3d844ce6c38dca6795eb171f1137113f"
+    lock_file: "data/eval/general_blind_test.lock.json"
+    role: "blind_final_confirmation_open_once"
+    rows: 200
+  general_training_manifest:
+    path: "data/processed/manifests/mt--general-mixture-train.jsonl"
+    sha256: "3f2a4de85fc3c4b6fcf2e5b1c1e4dc050340d34350f02d4289d094a3bbc2f1be"
+    rows: 2000
+    schema_fields:
+      - "id"
+      - "source_text"
+      - "target_text"
+      - "source_lang"
+      - "target_lang"
+      - "source_dataset"
+      - "license"
+      - "weight"
+    mixture_sampling_weights:
+      general_translation: 0.70
+      short_conversational_qa_imperative: 0.18
+      clinical_rehearsal: 0.12
+    cleaning_rules:
+      min_chars: 6
+      max_chars: 220
+      min_char_ratio: 0.45
+      max_char_ratio: 2.25
+      min_word_ratio: 0.45
+      max_word_ratio: 2.25
+      require_matching_question_mark: true
+      max_clause_count_diff: 1
+      reject_markup_and_subtitles: true
+      fuzzy_token_jaccard_threshold: 0.75
+      fuzzy_char_ngram_threshold: 0.80
+
+training_matrix:
+  base_model: "facebook/nllb-200-distilled-600M"
+  base_revision: "f8d333a098d19b4fd9a8b18f94170487ad3f821d"
+  clinical_rehearsal_ratio: 0.10
+  early_stopping_metric: "official_text_similarity"
+  runs:
+    - {id: "G1", lora_rank: 8, lora_alpha: 16, learning_rate: 5.0e-5, clinical_replay: 0.10}
+    - {id: "G2", lora_rank: 8, lora_alpha: 16, learning_rate: 1.0e-4, clinical_replay: 0.10}
+    - {id: "G3", lora_rank: 16, lora_alpha: 32, learning_rate: 5.0e-5, clinical_replay: 0.10}
+    - {id: "G4", lora_rank: 16, lora_alpha: 32, learning_rate: 1.0e-4, clinical_replay: 0.10}
+  seeds: [20261001, 20261002, 20261003]
+
+wiseft_sweep:
+  alphas: [0.20, 0.30, 0.35, 0.40, 0.50, 0.65, 0.80]
+  dual_adapter_combinations:
+    - {id: "dual_g065_m015", alpha_general: 0.65, beta_medical: 0.15}
+    - {id: "dual_g050_m025", alpha_general: 0.50, beta_medical: 0.25}
+    - {id: "dual_g075_m020", alpha_general: 0.75, beta_medical: 0.20}
+    - {id: "dual_g080_m015", alpha_general: 0.80, beta_medical: 0.15}
+
+distillation:
+  student_model: "Helsinki-NLP/opus-mt-vi-en"
+  selection_criteria:
+    - "high_text_similarity_agreement"
+    - "literal_style_preservation"
+    - "punctuation_and_number_preservation"
+
+quantization_gates:
+  max_global_score_drop: 0.5
+  max_dropped_or_empty_increase: 0
+  require_full_validation_decoded_parity: true
+  forbid_single_tensor_cosine_only: true
+  priority_order:
+    - "marian_w8a8_full_encoder_decoder"
+    - "nllb_w8a16_or_mixed_precision"
+    - "nllb_w8a8_multi_sample_calibrated"
+
+winner_selection_and_promotion:
+  bootstrap_repeats: 2000
+  bootstrap_seed: 20261024
+  min_global_score_delta_vs_baseline: 1.0
+  min_ci95_lower_bound: 0.0
+  max_empty_or_dropped_sentences: 0
+  max_runtime_errors: 0
+  tie_breaker: "lowest_latency_and_model_size"
+  blind_set_open_once: true

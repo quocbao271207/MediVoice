@@ -1,0 +1,85 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-tts/
+.pytest_cache/
+# Large model packages are restored from the release by scripts/restore.py.
+models/**
+!models/README.md
+logs/
+data/reports/
+# Personal health readings (Tram Xa) never leave the device.
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+# Synthesized drug-term clips (~23 MB): regenerate with scripts/eval_drug_terms.py synth.
+data/challenge/drugs/audio/
+wheelhouse/
+wheelhouse-aarch64/
+runtime/
+*.zip
+dist/
+# The built web UI is committed so the app runs offline without Node.js.
+!web/dist/
+# The tablet's copy of the web UI (pnpm build:android); it goes into the APK, not into git.
+web/dist-android/
+# The Quay kí hiệu build (pnpm build:quay); the takes it records go to MEDIVOICE_SIGN_RECORDINGS, outside the repo.
+!web/dist-quay/
+web/dist-quay/ki-hieu-vsl/
+web/dist-board/
+web/node_modules/
+web/*.tsbuildinfo
+
+# The user's own voice recordings (personal data) and generated voice samples
+data/user_recordings/*/
+# Camera-pulse validation takes (face video + reference pulse) are personal data.
+data/rppg_validation/
+# Phrase-learning progress (stars, XP, streak) stays on this laptop.
+data/learn_progress/
+data/voice_samples/
+
+# Organizer VI-ZH / VI-KO sample audio (~114 MB): keep text + samples.jsonl in git, audio local
+data/phase3_sample/vi_zh/**/*.wav
+data/phase3_sample/vi_ko/**/*.wav
+
+# Sign-language examples taught on this laptop (landmarks of a person signing).
+data/sign_templates/
+# Only reviewed VSL media belong in web/public. Ignore copies in the builds.
+web/dist/ki-hieu-vsl/
+
+android/vendor/
+android/models/
+ios/models/
+ios/App/Resources/sign/
+ios/App/Resources/web/ki-hieu-vsl/
+ios/build/
+ios/**/xcuserdata/
+*.xcuserstate
+*.p12
+*.p8
+*.keystore
+*.jks
+.env
+.env.local
+.env.*.local
+.DS_Store
+Field_Testing_Logs/
+
+.download/
+android/models/
+ios/models/
+ios/App/Resources/sign/
+ios/App/Resources/web/ki-hieu-vsl/
+research/models/**
+research/outputs/
+research/data/
+node_modules/
+**/.env
+**/.env.local
+**/*.jks
+**/*.keystore
+**/local.properties
+*.sqlite
+*.log
+.DS_Store

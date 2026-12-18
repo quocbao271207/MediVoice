@@ -1,0 +1,216 @@
+{
+  "version": "1.0",
+  "description": "Pre-translation and in-decoding terminology glossary for general, conversational, and first-aid/clinical Vietnamese-English translation. Used during training mixture construction, constrained decoding hints, and general terminology alignment (never keyed by sample ID).",
+  "vi_to_en": {
+    "băng cố định": {
+      "preferred": "fixation bandage",
+      "distractors": ["fixed bandage", "small bandage", "fixed ice", "fixed tape", "immobilization ice", "tape"]
+    },
+    "viên giảm đau": {
+      "preferred": "painkiller tablet",
+      "distractors": ["pain reliever", "painkiller"]
+    },
+    "thuốc giảm đau": {
+      "preferred": "painkiller",
+      "distractors": ["pain reliever"]
+    },
+    "cầu thang bộ": {
+      "preferred": "stairs",
+      "distractors": ["escalator", "walking stairs", "foot stairs"]
+    },
+    "oát": {
+      "preferred": "watts",
+      "distractors": ["oats", "oat", "cylinder", "thirt"]
+    },
+    "thêm đường": {
+      "preferred": "add sugar",
+      "distractors": ["add a way", "sugarcoat it", "sugarcoat"]
+    },
+    "mã số thuế": {
+      "preferred": "tax code",
+      "distractors": ["tax number"]
+    },
+    "phiếu bảo hành": {
+      "preferred": "warranty card",
+      "distractors": ["warranty slip", "guarantee card", "warranty voucher", "guarantee slip"]
+    },
+    "cổng chính": {
+      "preferred": "main gate",
+      "distractors": ["main entrance", "main door"]
+    },
+    "đợt đầu": {
+      "preferred": "first shipment",
+      "distractors": ["first batch", "initial batch"]
+    },
+    "đồ thất lạc": {
+      "preferred": "lost property",
+      "distractors": ["lost items", "missing belongings", "lost and found"]
+    },
+    "mã theo dõi": {
+      "preferred": "tracking code",
+      "distractors": ["tracking number", "follow-up code"]
+    },
+    "bàn thay tã": {
+      "preferred": "changing table",
+      "distractors": ["diaper table"]
+    },
+    "khu phố cổ": {
+      "preferred": "old quarter",
+      "distractors": ["ancient town", "old town"]
+    },
+    "sảnh chính": {
+      "preferred": "main lobby",
+      "distractors": ["main hall"]
+    },
+    "tầng trệt": {
+      "preferred": "ground floor",
+      "distractors": ["first floor"]
+    },
+    "dung lượng mạng": {
+      "preferred": "mobile data",
+      "distractors": ["network capacity", "internet capacity"]
+    },
+    "đường dẫn cuộc họp": {
+      "preferred": "meeting link",
+      "distractors": ["meeting path", "conference path"]
+    },
+    "thư xác nhận": {
+      "preferred": "confirmation email",
+      "distractors": ["confirmation letter"]
+    },
+    "khu giao lưu": {
+      "preferred": "networking area",
+      "distractors": ["exchange area", "interaction zone"]
+    },
+    "tiêu chí đánh giá": {
+      "preferred": "evaluation criteria",
+      "distractors": ["assessment criteria"]
+    },
+    "báo giá": {
+      "preferred": "quotation",
+      "distractors": ["price report", "price quote", "quote"]
+    },
+    "bắp rang": {
+      "preferred": "popcorn",
+      "distractors": ["roast meats", "roasted corn", "fried corn"]
+    },
+    "phòng rác": {
+      "preferred": "rubbish room",
+      "distractors": ["garbage room", "trash room", "garbage"]
+    },
+    "người hướng dẫn": {
+      "preferred": "tour guide",
+      "distractors": ["instructor", "guide person"]
+    },
+    "bên nghiệp vụ": {
+      "preferred": "business team",
+      "distractors": ["business side", "professional side", "company"]
+    },
+    "cách tính": {
+      "preferred": "calculation method",
+      "distractors": ["calculation"]
+    },
+    "nhồi máu cơ tim": {
+      "preferred": "myocardial infarction",
+      "distractors": ["heart attack"]
+    },
+    "tràn khí màng phổi": {
+      "preferred": "pneumothorax",
+      "distractors": ["pulmonary embolism", "collapsed lung"]
+    },
+    "nước muối": {
+      "preferred": "saline",
+      "distractors": ["salt water", "saltwater"]
+    },
+    "chụp ct": {
+      "preferred": "CT scan",
+      "distractors": ["CT"]
+    }
+  },
+  "en_to_vi": {
+    "fixation bandage": {
+      "preferred": "băng cố định",
+      "distractors": ["băng đá cố định"]
+    },
+    "myocardial infarction": {
+      "preferred": "nhồi máu cơ tim",
+      "distractors": ["đột quỵ tim", "cơn đau tim"]
+    },
+    "pneumothorax": {
+      "preferred": "tràn khí màng phổi",
+      "distractors": ["xẹp phổi", "có phổi"]
+    },
+    "ct scan": {
+      "preferred": "chụp CT",
+      "distractors": ["CT"]
+    },
+    "urinary tract infection": {
+      "preferred": "nhiễm trùng đường tiết niệu",
+      "distractors": ["nhiễm trùng đường tiểu"]
+    },
+    "debit card": {
+      "preferred": "thẻ ghi nợ",
+      "distractors": ["thẻ nợ", "thẻ tín dụng"]
+    },
+    "savings account": {
+      "preferred": "tài khoản tiết kiệm",
+      "distractors": ["tài khoản để dành"]
+    },
+    "account balance": {
+      "preferred": "số dư tài khoản",
+      "distractors": ["cân bằng tài khoản"]
+    },
+    "postcode": {
+      "preferred": "mã bưu chính",
+      "distractors": ["mã bưu điện"]
+    },
+    "remote control": {
+      "preferred": "điều khiển từ xa",
+      "distractors": ["kiểm soát từ xa"]
+    },
+    "to-do list": {
+      "preferred": "danh sách việc cần làm",
+      "distractors": ["danh sách phải làm"]
+    },
+    "vacuum cleaner": {
+      "preferred": "máy hút bụi",
+      "distractors": ["chất làm sạch chân không"]
+    },
+    "minutes of meeting": {
+      "preferred": "biên bản cuộc họp",
+      "distractors": ["phút họp", "số phút của cuộc họp"]
+    },
+    "shared folder": {
+      "preferred": "thư mục dùng chung",
+      "distractors": ["thư mục chia sẻ", "thư mục được chia sẻ"]
+    },
+    "sharing folder": {
+      "preferred": "thư mục dùng chung",
+      "distractors": ["thư mục chia sẻ", "thư mục đang chia sẻ"]
+    },
+    "whiteboard": {
+      "preferred": "bảng trắng",
+      "distractors": ["bảng điều khiển trắng", "bảng màu trắng"]
+    },
+    "steamed fish": {
+      "preferred": "cá hấp",
+      "distractors": ["cá sôi", "cá nướng", "cá luộc"]
+    },
+    "steam fish": {
+      "preferred": "cá hấp",
+      "distractors": ["cá sôi", "cá nướng", "cá hơi nước"]
+    },
+    "too salty": {
+      "preferred": "quá mặn",
+      "distractors": ["quá muối", "nhiều muối quá"]
+    },
+    "confidential place": {
+      "preferred": "nơi riêng tư",
+      "distractors": ["nơi bí mật", "địa điểm bí mật"]
+    },
+    "replacement debit card": {
+      "preferred": "thẻ ghi nợ thay thế",
+      "distractors": ["thẻ tín dụng thay thế", "thẻ nợ thay thế"]
+    }
+  }
+}

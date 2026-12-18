@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediVoice Edge · Theo dõi bo</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.55 system-ui, sans-serif; background: #12202b; color: #edf6fa; }
+  body { margin: 0 auto; max-width: 950px; padding: 24px; }
+  h1 { font-size: 1.5rem; margin: 0 0 10px; }
+  h2 { font-size: 1.05rem; }
+  section { margin: 18px 0; }
+  .card { background: #1c2f3d; padding: 12px 16px; border-radius: 8px; }
+  .table { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #39505f; white-space: nowrap; }
+  button { font: inherit; color: #10212c; background: #a9e2d4; border: 0; border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  img { display: block; max-width: 100%; margin-top: 10px; }
+  img[hidden] { display: none; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>MediVoice Edge · Theo dõi bo</h1>
+  <p id="connection" role="status">Đang kết nối…</p>
+  <section class="card" aria-label="Thông tin thiết bị">
+    <div id="identity"></div><div id="version"></div><div id="runtime"></div><div id="network"></div>
+  </section>
+  <section>
+    <h2>Log phiên hiện tại</h2>
+    <p id="empty">Chưa có lượt xử lý.</p>
+    <div class="table">
+      <table hidden id="events">
+        <thead><tr><th>Giờ</th><th>Lượt</th><th>Sự kiện</th><th>Chiều</th><th>Engine</th><th>ASR ms</th><th>Dịch ms</th><th>Âm đầu ms</th><th>Tổng ms</th><th>An toàn</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section hidden id="camera-section">
+    <h2>Camera USB của bo · OCR Trạm xa</h2>
+    <button id="capture" type="button">Chụp ảnh màn hình máy đo</button>
+    <img id="camera-image" hidden alt="Ảnh từ camera cắm trên bo">
+    <pre id="camera-result" role="status"></pre>
+  </section>
+</main>
+<script>
+const el = (id) => document.getElementById(id);
+const labels = { live: "Mic trực tiếp", replay: "Phát lại WAV trên bo", fake: "Mô phỏng giao diện" };
+async function refresh() {
+  try {
+    const response = await fetch("/status", { cache: "no-store" });
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    el("connection").textContent = data.api_responding ? "API ứng dụng đang phản hồi" : "Đang chờ API ứng dụng";
+    el("identity").textContent = `${data.model || "Thiết bị chưa báo tên"} · ${data.host} · ${data.arch}`;
+    el("version").textContent = `Phiên bản ${data.version.app_commit || "chưa ghi"} · mở ${data.since}`;
+    el("runtime").textContent = `${labels[data.mode]} · PID ${data.app_pid} · ${data.app_process_seen ? "đã thấy tiến trình src.web" : "chưa thấy tiến trình src.web"}`;
+    el("network").textContent = data.default_routes === null ? "Chưa đọc được route mặc định" :
+      data.default_routes.length ? "Bo có route mặc định · kiểm tra offline" : "Bo không có route IPv4/IPv6 mặc định";
+    el("camera-section").hidden = !data.camera || data.mode !== "live";
+    el("events").hidden = data.events.length === 0;
+    el("empty").hidden = data.events.length > 0;
+    const rows = data.events.map((event) => {
+      const row = document.createElement("tr");
+      const cells = [event.time.slice(11, 23), event.request_id, event.event,
+        event.direction, event.engine, event.asr_ms, event.mt_ms, event.first_audio_ms, event.machine_turn_ms,
+        event.safety_passed === true ? "Qua" : event.safety_passed === false ? "Chặn" : null];
+      for (const value of cells) row.insertCell().textContent = value ?? "—";
+      return row;
+    });
+    el("events").tBodies[0].replaceChildren(...rows);
+  } catch {
+    el("connection").textContent = "Mất kết nối bảng theo dõi. Kiểm tra SSH.";
+  } finally {
+    setTimeout(refresh, 1500);
+  }
+}
+el("capture").addEventListener("click", async () => {
+  el("capture").disabled = true;
+  el("camera-image").hidden = true;
+  el("camera-image").removeAttribute("src");
+  el("camera-result").textContent = "Bo đang chụp ảnh và chạy OCR…";
+  try {
+    const response = await fetch("/camera", { method: "POST" });
+    const data = await response.json();
+    el("camera-result").textContent = data.error || JSON.stringify(data.ocr, null, 2);
+    if (data.image) {
+      el("camera-image").src = "data:image/jpeg;base64," + data.image;
+      el("camera-image").hidden = false;
+    }
+  } catch {
+    el("camera-result").textContent = "Không đọc được kết quả camera.";
+  } finally {
+    el("capture").disabled = false;
+  }
+});
+refresh();
+</script>
+</html>

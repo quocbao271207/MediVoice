@@ -1,0 +1,25 @@
+.rc-studio .df-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rc-studio .df-head .df-head-left { display: flex; }
+.rc-studio .df-head .page-title { font-size: clamp(16px,2vw,21px); margin: 0; }
+.rc-studio .df-head .df-head-left img { width: 32px; height: 32px; }
+.rc-studio .df-head-right label { font-size: 14px; color: var(--ink-3); }
+.rc-studio .df-head-right .rc-pack { min-width: 130px; }
+.rc-studio .df-head-right .rc-pack:disabled { opacity: .75; }
+.rc-studio .rc-text-guide { user-select: text; }
+.rc-studio .rc-text-guide li { margin-block: 6px; }
+.rc-studio .df-cam .viewport-msg { text-align: center; }
+.rc-studio .df-cam button:disabled { cursor: not-allowed; }
+@media(max-width:700px){
+  .rc-studio .df-head-right label,.rc-studio .df-head .df-head-left img { display:none; }
+  .rc-studio .df-head .page-title {font-size: 15px}
+  .rc-studio .df-head .df-head-left { flex:1; }
+  .rc-studio .df-head .df-head-right { flex:0 0 122px; }
+}
+@media(max-width:420px){
+  .rc-product{ display:none; }
+}

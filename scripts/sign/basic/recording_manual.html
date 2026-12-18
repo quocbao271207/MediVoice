@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ tay quay kí hiệu · MediVoice</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.55 "Segoe UI",system-ui,sans-serif;color:#102f46;background:#f1f6f8;--ink:#0c354e;--teal:#04675d}
+body{margin:0}
+main{max-width:1160px;padding:24px 26px 80px;margin:auto}
+header{background:var(--ink);border-radius:20px;color:white;padding:26px 32px}
+.brand{font-size:13px;letter-spacing:.12em;color:#93e4d7;font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.03em;line-height:1.15;margin:10px 0}
+header p{margin:8px 0;color:#d2e5f1}
+details{margin-top:16px;border-top:1px solid #436076;padding-top:12px}
+summary{font-weight:650;cursor:pointer}
+li{margin:.27em 0}
+details li{color:#e2eff4}
+details b{color:white}
+.filters{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin-top:20px}
+label{font-weight:650;font-size:14px;flex:1 1 138px}
+label:first-child{flex:2 1 250px}
+input,select,button{border:1px solid #afc5d2;border-radius:10px;min-height:44px;background:white;color:inherit;font:inherit;font-size:16px;font-weight:400;padding:8px 10px;max-width:100%;cursor:pointer}
+select,input{width:100%;display:block;margin-top:5px;text-overflow:ellipsis}
+input{cursor:text}
+button{font-weight:600}
+button:hover{border-color:var(--teal);color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #efaf43;outline-offset:2px}
+#status{margin:20px 0 12px;font-weight:650;color:#244c64}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+article{background:white;padding:20px 22px;border:1px solid #d5e2ea;border-radius:15px;overflow-wrap:anywhere}
+small{display:block;color:#466376;font-size:13px}
+.badge{color:var(--teal);font-weight:700}
+h2{font-size:24px;margin:.3em 0;line-height:1.3}
+h2 span{color:#456279;font-weight:500;font-size:.7em}
+article ol{margin:10px 0;padding-left:22px}
+article li::marker{font-weight:700;color:var(--teal)}
+.caution{color:#764305;background:#fff3d8;padding:9px;border-radius:7px}
+a{color:#125a90}
+nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0}
+.note{color:#3a5b70;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){main{padding:12px 12px 40px}.list{grid-template-columns:1fr}header,article{padding:16px}header{border-radius:14px}.filters{gap:8px}label:first-child{flex-basis:100%}}
+@page{size:A4;margin:14mm}
+@media print{
+:root{font-size:11pt;background:white}main{padding:0}.brand,header p,details,.filters,nav{display:none}
+header{padding:0;color:inherit;background:white}h1{font-size:18pt}
+.list{display:block}article{padding:10px 0;border:0;border-top:1px solid #aaa;border-radius:0;break-inside:avoid}h2{font-size:15pt}.note{font-size:10pt}}
+</style>
+<main>
+<header>
+<div class="brand">MediVoice Edge · Tài liệu quay ngoại tuyến</div>
+<h1>Sổ tay quay kí hiệu</h1>
+<p id="intro"></p>
+<details>
+<summary>Chuẩn bị máy, quay và kiểm tra tệp</summary>
+<ol>
+<li>Trên Windows, mở <b>Run_MediVoice_Quay_Ki_Hieu.bat</b>. Cho phép camera, chọn VSL hoặc ASL và tìm đúng nhãn như trong sổ tay. Chỉ đánh dấu đồng ý khi người kí đã chấp thuận ghi hình và lưu tệp.</li>
+<li>Quay ở nơi đủ sáng, nền gọn. Để máy cố định ngang tầm mặt. Lấy trọn đầu, thân trên, hai khuỷu tay và khoảng trống cho tay vươn ra. Kiểm tra hình tay, chiều lòng bàn tay, hướng di chuyển và nét mặt.</li>
+<li>Xem video người thật nếu đã có. Với mục cần quay, đọc từng bước ở khung hướng dẫn. Nếu có nhiều mẫu, chọn một cách kí rồi thực hiện riêng. Thứ tự phải và trái trong hướng dẫn tính theo người kí. Chỉ hình xem trước có thể được lật.</li>
+<li>Bấm <b>Quay</b>, để tay nghỉ một nhịp, kí một lần, trở về tư thế nghỉ rồi bấm <b>Kết thúc</b>. Có thể dùng phím cách khi đang ở ngoài ô nhập và nút. Mỗi lượt tối đa 30 giây, không thu âm.</li>
+<li>Chờ thông báo đã lưu trước khi đổi nhãn. Xem lại để loại trường hợp mất tay, nhòe hoặc cắt đầu và cuối. Nếu cần, quay lại cùng nhãn để có số lần mới.</li>
+<li>Trong thư mục quay, giữ cả video và tệp JSON cùng tên dưới VSL hoặc ASL và bảng <b>danh-sach-lan-quay.csv</b>. Kiểm tra cùng người sử dụng ngôn ngữ kí hiệu trước khi thêm video vào chiều nhập chữ.</li>
+</ol>
+</details>
+</header>
+<p class="note">Các bước do máy ước lượng từ dữ liệu chuyển động, có thể sai hình tay, hướng hoặc thiếu nét mặt. Từ tiếng Việt đi kèm ASL là gợi ý tra cứu. Các dấu bổ sung của bản demo được ghi riêng. Sổ tay không đọc thư mục quay và không đánh dấu số lần đã quay trên máy.</p>
+<section class="filters" aria-label="Tra cứu">
+<label>Tìm theo từ hoặc nghĩa<input type="search" id="q" placeholder="Ví dụ đau bụng, thuoc, doctor"></label>
+<label>Ngôn ngữ<select id="lang"><option value="">Cả hai</option><option value="vsl">VSL</option><option value="asl">ASL</option></select></label>
+<label>Chủ đề<select id="cat"><option value="">Tất cả</option></select></label>
+<label>Nguồn mẫu<select id="src"><option value="">Tất cả</option><option value="pending">Chưa có video gốc</option><option value="video">Video gốc</option><option value="motion">Mô tả tự động</option><option value="text">Mô tả tra cứu</option></select></label>
+<button id="reset">Đặt lại</button><button id="print">In kết quả</button>
+</section>
+<p id="status" aria-live="polite"></p>
+<div class="list" id="list"></div>
+<nav id="nav" aria-label="Chuyển trang"><button id="prev">Trang trước</button><span id="page"></span><button id="next">Trang sau</button></nav>
+</main>
+<script>
+const {cats,rows}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const groups = new Map(cats.map(c=>[c.id,c.vi]));
+cats.forEach(c=>$("cat").add(new Option(c.vi,c.id)));
+const vsl=rows.filter(r=>r.lang==="vsl");
+$("intro").textContent=vsl.length.toLocaleString("vi")+" nhãn VSL · "+(rows.length-vsl.length)+" nhãn ASL · "+vsl.filter(r=>r.source==="video").length+" video gốc trong ứng dụng";
+const fold=s=>s.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{M}/gu,"").replaceAll("đ","d").trim();
+for(const r of rows)r.search=fold([r.label,r.vi,r.en].join(" "));
+const types={video:"Video gốc",motion:"Mô tả tự động",text:"Mô tả tra cứu"};
+function add(parent,tag,text,cls=""){
+ const el=document.createElement(tag); el.textContent=text; el.className=cls;
+ parent.append(el); return el;
+}
+function card(r){
+ const el=document.createElement("article");
+ add(el,"small",r.lang.toUpperCase()+" · "+String(r.num).padStart(4,"0")+" · "+groups.get(r.cat));
+ const h=add(el,"h2",r.label);
+ const tr=r.lang==="asl"?r.vi:r.en;
+ if(tr&&fold(tr)!==fold(r.label))add(h,"span","  · "+tr);
+ add(el,"small",types[r.source],"badge");
+ r.forms.forEach((form,i)=>{
+   if(r.forms.length>1)add(el,"strong","Mẫu "+(i+1));
+   const ol=add(el,"ol","");
+   form.steps.forEach(step=>add(ol,"li",step));
+   if(form.sparse)add(el,"p","Nguồn dữ liệu chưa thể hiện rõ tay thuận. Hãy kiểm tra với người kí trước khi quay.","caution");
+   if(form.src)add(el,"small",form.src);
+ });
+ if(r.mark)add(el,"p","Dấu thêm của bản demo. "+r.mark,"caution");
+ if(r.reference)add(el,"a",r.label==="Mặt trăng"?"VSDIC · Hải Phòng":"Phụ lục Thông tư 17/2020/TT-BGDĐT").href=r.reference;
+ return el;
+}
+let page=0, matches=[];
+const size=24;
+function render(printing=false){
+ const start=printing?0:page*size, end=printing?matches.length:Math.min(start+size,matches.length);
+ $("status").textContent=matches.length?(start+1)+"–"+end+" trong "+matches.length.toLocaleString("vi")+" kết quả":"Chưa tìm thấy. Hãy thử bỏ bộ lọc hoặc gõ từ ngắn hơn.";
+ $("list").replaceChildren(...matches.slice(start,end).map(card));
+ $("prev").disabled=page===0;
+ $("next").disabled=end>=matches.length;
+ $("page").textContent=(page+1)+" / "+Math.ceil(matches.length/size);
+ $("nav").hidden=matches.length<=size;
+ $("print").disabled=!matches.length;
+ $("print").textContent="In "+matches.length.toLocaleString("vi")+" mục";
+}
+function update(){
+ const q=fold($("q").value),cat=$("cat").value,lang=$("lang").value,src=$("src").value;
+ matches=rows.filter(r=>(!cat||r.cat===cat)&&(!lang||r.lang===lang)&&(!src||(src==="pending"?r.source!=="video":r.source===src))&&r.search.includes(q));
+ if(q)matches.sort((a,b)=>Number(fold(b.label)===q||fold(b.vi)===q)-Number(fold(a.label)===q||fold(a.vi)===q));
+ page=0; render();
+}
+const filters=["q","lang","cat","src"];
+for(const id of filters)$(id).oninput=update;
+$("reset").onclick=()=>{for(const id of filters)$(id).value="";update()};
+function step(n){page+=n;render();$("status").scrollIntoView()}
+$("prev").onclick=()=>step(-1);
+$("next").onclick=()=>step(1);
+$("print").onclick=()=>window.print();
+window.addEventListener("beforeprint",()=>render(true));
+window.addEventListener("afterprint",()=>render());
+update();
+</script>
+</html>

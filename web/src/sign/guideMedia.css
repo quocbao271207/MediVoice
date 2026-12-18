@@ -1,0 +1,57 @@
+/* Shared with scripts/sign/basic/guide_template.html through make_guide.py. */
+.sign-sample:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.sign-sample button {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.sign-sample video,
+.sign-sample img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}
+.sign-sample.mirrored :is(video, img) {
+  transform: scaleX(-1);
+}
+.sign-sample button::after {
+  content: "▶";
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  width: 32px;
+  border-radius: 50%;
+  background: rgba(19, 32, 58, 0.78);
+  color: #fff;
+  font: 600 15px/32px system-ui, sans-serif;
+  text-align: center;
+}
+.sign-sample button.playing::after {
+  content: "Ⅱ";
+}
+.sample-keys {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sample-keys figure {
+  margin: 0;
+  min-width: 0;
+}
+.sample-keys figcaption {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}

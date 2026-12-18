@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- HY-MT 1.8B (1.1 GB) + ASR + voices need more than the default app memory limit on 6 GB
+	     iPhones. If signing with a free personal team rejects it, delete this key and test with
+	     one language pair at a time. -->
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+</dict>
+</plist>
