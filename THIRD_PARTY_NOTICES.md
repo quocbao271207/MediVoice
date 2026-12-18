@@ -150,3 +150,17 @@ residual risks.
   (`data/health/SOURCES.md`); the photos themselves are not redistributed.
 - Camera pulse (rPPG, POS method, `web/src/health/rppg.ts`) and the personal-baseline trend engine
   (`src/health/trend.py`) are ported from AstroVitals, the team's own project.
+
+## Trọng số tải từ bản phát hành công khai
+
+Mỗi tệp có nguồn và SHA-256 trong [danh mục](release/manifest.json). Các tệp có mục `mirrored_from` giữ nguyên nội dung từ đường dẫn tương ứng. Điều kiện của từng mô hình tiếp tục áp dụng cho bản tải từ GitHub.
+
+| Gói | Tác giả, nguồn và điều kiện |
+| --- | --- |
+| `nllb13-noncommercial` | [NLLB-200 distilled 1.3B của Meta](https://huggingface.co/facebook/nllb-200-distilled-1.3B), [bản CTranslate2 INT8 của OpenNMT](https://huggingface.co/OpenNMT/nllb-200-distilled-1.3B-ct2-int8/tree/70f572adafa4794890ce7826156a4209717855af). [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). |
+| `mms-vi-noncommercial` | [Meta MMS tiếng Việt](https://huggingface.co/facebook/mms-tts-vie), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). |
+| `piper-nc-sa` | [Piper Ryan](https://huggingface.co/rhasspy/piper-voices/blob/b4e358ffcb232591bf73a540e70f7de528e4174a/en/en_US/ryan/high/MODEL_CARD) và [VIVOS](https://huggingface.co/rhasspy/piper-voices/blob/b4e358ffcb232591bf73a540e70f7de528e4174a/vi/vi_VN/vivos/x_low/MODEL_CARD), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). |
+| `piper-by-sa` | [Piper Northern English Male](https://huggingface.co/rhasspy/piper-voices/blob/b4e358ffcb232591bf73a540e70f7de528e4174a/en/en_GB/northern_english_male/medium/MODEL_CARD), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
+| `piper-public` | Piper [Joe](https://huggingface.co/rhasspy/piper-voices/blob/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/en/en_US/joe/medium/MODEL_CARD), [Bryce](https://huggingface.co/rhasspy/piper-voices/blob/b4e358ffcb232591bf73a540e70f7de528e4174a/en/en_US/bryce/medium/MODEL_CARD) và [Norman](https://huggingface.co/rhasspy/piper-voices/blob/b4e358ffcb232591bf73a540e70f7de528e4174a/en/en_US/norman/medium/MODEL_CARD). Cấu hình Joe đi kèm mã nguồn. |
+
+Các bản thử dùng giọng Lessac và 25hours_single, cùng trọng số HY-MT và Rosetta của ứng dụng, lấy trực tiếp từ phiên bản đã cố định trên Hugging Face. Hãy đối chiếu điều khoản của từng nguồn. Danh mục và mã nguồn chứa đường dẫn cùng mã kiểm tra. Các mô hình đang nghiên cứu giữ nguyên điều kiện sử dụng gốc được ghi ở [thư mục nghiên cứu](research/README_MODELS.md).
