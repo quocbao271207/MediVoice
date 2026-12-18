@@ -4,6 +4,18 @@
 
 [Trọng số và môi trường chạy v2.1.2](https://github.com/quocbao271207/MediVoice/releases/tag/v2.1.2) · [Mã băm](release/SHA256SUMS.txt) · [Điều kiện sử dụng mô hình](THIRD_PARTY_NOTICES.md) · [Hướng dẫn phát triển](README_DEVELOPMENT.md)
 
+## Web QR tại quầy
+
+Mã nguồn, mô hình trình duyệt, video demo và bản in QR nằm trên [nhánh `codex/web-qr`](https://github.com/quocbao271207/MediVoice/tree/codex/web-qr). Nhánh này có thể chạy độc lập. Để làm việc với web, lấy riêng nhánh đó vào một thư mục mới.
+
+```sh
+git clone --single-branch --branch codex/web-qr https://github.com/quocbao271207/MediVoice.git MediVoice-web-QR
+cd MediVoice-web-QR
+python -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+Mở [web cục bộ](http://127.0.0.1:8080/) và đọc [hướng dẫn chỉnh sửa](https://github.com/quocbao271207/MediVoice/tree/codex/web-qr#sửa-và-bàn-giao). Chọn `codex/web-qr` làm đích của các thay đổi web. Nhánh `main` dành cho ứng dụng cài đặt.
+
 ## Kí hiệu trong v2.1.3
 
 * **Chữ → kí hiệu** có 178 video VSL người thật và 356 ảnh minh họa. Bản này bổ sung 47 từ và cụm từ. Mỗi mục có một video chính thức. Xem [hướng dẫn nhập chữ và quay thêm video](docs/THEM_VIDEO_CHIEU_NGUOC.md). ASL chưa có video phát lại.
@@ -36,7 +48,7 @@ Trên Windows, dùng `.\01_CAI_MEDIVOICE.bat -ProfileName android -OnlyDownload`
 | `sign` | Hai bộ nhận diện, MediaPipe, ONNX Runtime, bản sao video cho giao diện web | Cần Python và thư viện nếu chạy máy chủ |
 | `android` | 62 tệp đúng bố cục `android/models` | [Dựng APK, cài lên điện thoại, chép trọng số bằng ADB](android/README.md) |
 | `ios` | Gói mô hình và tài nguyên cho dự án Xcode | Trên Mac chạy `bash ios/setup_mac.sh --check` rồi [dựng và kí ứng dụng](ios/README.md) |
-| `rb3` | Bộ cho RB3, bỏ Rosetta-4B | [Dựng bộ cài cho bo mạch](board/README.md) |
+| `rb3` | Bộ cho RB3, bỏ Rosetta-4B | [Hướng dẫn bo mạch](board/README.md) · [Đóng gói ngoại tuyến v2.1.3 với ba tệp nền](research/scripts/release_213/README.md) |
 | `models` | Mô hình chạy ứng dụng và thư viện kí hiệu | Phát triển đa nền tảng |
 | `r4` | Bốn tệp phân đoạn người nói R4 2B có sẵn trong Git | [Mã và phép thử R4](research/README_MODELS.md) |
 | `research` | Trọng số nghiên cứu, adapter, các bản xuất QCS6490, VSL và R4 | [Môi trường nghiên cứu riêng](research/README.md) |

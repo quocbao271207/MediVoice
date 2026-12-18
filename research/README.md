@@ -1,6 +1,6 @@
 # OneVoice · Nghiên cứu và các công cụ bổ sung
 
-Xem [hướng dẫn ứng dụng](../README.md) để cài MediVoice và khôi phục mô hình. Thư mục này chứa mã phân đoạn người nói thử nghiệm R4, mã nghiên cứu nhận giọng, dịch và tổng hợp tiếng, công cụ đánh giá, giao diện nghiên cứu và [trang quầy](booth-web/README.md). Cấu hình và chương trình huấn luyện có thể cần thêm dữ liệu riêng. Không có kho WAV, nhãn gốc, bản ghi của người dùng hoặc dữ liệu huấn luyện trong thư mục này.
+Xem [hướng dẫn ứng dụng](../README.md) để cài MediVoice và khôi phục mô hình. Thư mục này chứa mã phân đoạn người nói thử nghiệm R4, mã nghiên cứu nhận giọng, dịch và tổng hợp tiếng, công cụ đánh giá, giao diện nghiên cứu và [trang quầy](https://github.com/quocbao271207/MediVoice/tree/codex/web-qr). Cấu hình và chương trình huấn luyện có thể cần thêm dữ liệu riêng. Không có kho WAV, nhãn gốc, bản ghi của người dùng hoặc dữ liệu huấn luyện trong thư mục này.
 
 ## Chạy thử R4 2B trên Windows
 
@@ -29,8 +29,9 @@ print(CandidateDetector().detect(samples, rate))
 
 ## Các công cụ khác
 
-- [Dựng web quầy](booth-web/README.md) cần Node.js 24 và Python. Trang quầy dùng mã giao diện 2.1.1 theo thiết kế ban đầu.
+- [Dựng web quầy](https://github.com/quocbao271207/MediVoice/tree/codex/web-qr) trên nhánh `codex/web-qr` bằng Node.js 24. Bản dựng sẵn có thể mở bằng máy chủ tĩnh.
 - `scripts/record_usb` dành cho người dựng bộ quay trên Windows khi đã có môi trường đóng gói.
+- [Đóng gói RB3 v2.1.3](scripts/release_213/README.md) cần ba tệp nền của bộ cài ngoại tuyến.
 - `scripts/release_211` ghi lại cách dựng gói cập nhật cũ cho USB. Bản này cần bộ nền riêng và xác minh thiết bị. Không dùng để cài ứng dụng hiện tại.
 - `scripts/field_testing` chứa chương trình kiểm thử trên bo mạch. Chỉ chạy với thiết bị và phiên thử được phép sử dụng.
 - `requirements-local.txt` cùng các danh sách phụ thuộc GPU và AI Hub dành cho từng môi trường thí nghiệm. Xem [sổ nguồn dữ liệu](DATA_LICENSES.md) trước khi dùng bộ dữ liệu bên ngoài.
