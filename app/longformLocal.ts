@@ -1,5 +1,5 @@
-import { canListen, micPackSize, prepareMic, listen, translate, speak, cancelAudio, mtState, subscribeMT } from "./engine.js";
-import { getSnapshot, aiReview, mtFailure, mtProgressText } from "./runtime";
+import { canListen, micPackSize, listen, translate, speak, cancelAudio, mtState, subscribeMT, prepareMT } from "./engine.js";
+import { getSnapshot, aiReview, mtFailure, mtProgressText, ensureMicReady } from "./runtime";
 import type { LFSentence, LFState } from "./longform/api";
 
 const label = (vi: string, en: string) => document.documentElement.lang === "en" ? en : vi;
@@ -39,7 +39,7 @@ export function stopLongForm() {
   window.clearInterval(clock);
   stopProgress?.();
   stopProgress = undefined;
-  if (!state.active && !state.reading.active) return;
+  if (!state.active && !state.reading.active && state.phase !== "loading") return;
   cancelAudio();
   update({
     active: false, phase: state.sentences.length ? "done" : "idle",
@@ -78,57 +78,73 @@ async function capture(id: number, lang: string, target: string, pair: string) {
     return;
   }
   if (id !== session) return;
-  const size = micPackSize(lang);
-  if (size) {
-    if (!window.confirm(label(
-      "Tải gói nhận giọng ngoại tuyến " + size + " MB? Sau khi tải xong, bấm Bắt đầu nghe để mở micro.",
-      "Download the " + size + " MB offline speech pack? Press Start listening again after download.",
-    ))) {
-      stopLongForm();
-      return;
-    }
-    await prepareMic(lang).catch(() => {
-      throw new Error(label("Không tải được gói nhận giọng. Hãy thử lại.", "Speech pack download failed. Try again."));
+  void prepareMT(lang, target).catch(() => {});
+  if (micPackSize(lang)) {
+    await ensureMicReady(lang).catch(() => {
+      throw new Error(label("Không khởi động được nhận giọng. Hãy thử lại.", "Speech recognition failed to start. Try again."));
     });
     if (id !== session) return;
-    stopLongForm();
-    update({ warning: label("Đã tải xong. Bấm Bắt đầu nghe để nói.", "Pack ready. Press Start listening to speak.") });
-    return;
   }
 
-  const began = performance.now();
-  const elapsed = () => (performance.now() - began) / 1000;
+  let began = performance.now();
+  let listeningStarted = false;
+  const elapsed = () => (listeningStarted ? (performance.now() - began) / 1000 : 0);
   const times: number[] = [];
-  update({
-    ...empty(), lang, target, pair, phase: "listening", active: true,
-    source: "mic", started_at: Date.now() / 1000,
-  });
-  clock = window.setInterval(() => {
-    if (id === session) update({ elapsed_s: elapsed() });
-  }, 500);
-  const showProgress = () => {
-    if (id !== session || !state.tail) return;
-    const mt = mtState(lang, target);
-    const warning = mt.status === "loading" ? mtProgressText(mt) : "";
-    if (state.warning !== warning) update({ warning });
+
+  const activateListening = () => {
+    if (listeningStarted || id !== session) return;
+    listeningStarted = true;
+    began = performance.now();
+    update({
+      ...empty(), lang, target, pair, phase: "listening", active: true,
+      source: "mic", started_at: Date.now() / 1000,
+    });
+    clock = window.setInterval(() => {
+      if (id === session) update({ elapsed_s: elapsed() });
+    }, 500);
+    const showProgress = () => {
+      if (id !== session || !state.tail) return;
+      const mt = mtState(lang, target);
+      const warning = mt.status === "loading" ? mtProgressText(mt) : "";
+      if (state.warning !== warning) update({ warning });
+    };
+    stopProgress = subscribeMT(showProgress);
   };
-  stopProgress = subscribeMT(showProgress);
 
   while (id === session) {
     const start = elapsed();
-    const text = await listen(lang).then((v) => v.trim()).catch(() => "");
+    let text = "";
+    let micErrCode = "";
+    try {
+      text = (await listen(lang, activateListening)).trim();
+    } catch (err) {
+      micErrCode = (err as { code?: string } | null)?.code || "";
+    }
     if (id !== session) return;
+    if (micErrCode === "not-allowed" || micErrCode === "service-not-allowed") {
+      throw new Error(label(
+        "Bạn chưa cấp quyền micro. Hãy cho phép truy cập micro trong trình duyệt để bắt đầu ghi âm.",
+        "Microphone permission is required. Please allow microphone access to start recording.",
+      ));
+    }
+    if (micErrCode === "audio-capture") {
+      throw new Error(label(
+        "Không tìm thấy micro trên thiết bị. Hãy kiểm tra micro rồi thử lại.",
+        "No microphone detected on this device.",
+      ));
+    }
     const end = elapsed();
     if (!text) {
       stopLongForm();
       update({ warning: label(
-        "Đã dừng vì chưa nhận được câu nói. Kiểm tra quyền micro và thử nói từng câu ngắn.",
-        "Stopped because no speech was detected. Check microphone access and try a short sentence.",
+        "Đã dừng vì chưa nhận được câu nói. Hãy thử nói từng câu ngắn rõ hơn.",
+        "Stopped because no speech was detected. Try speaking a short sentence clearly.",
       ) });
       return;
     }
     update({ tail: text });
-    showProgress();
+    const mtNow = mtState(lang, target);
+    if (mtNow.status === "loading") update({ warning: mtProgressText(mtNow) });
     const t = performance.now();
     const answer = await translate(text, lang, target).catch(() => null);
     if (id !== session) return;
@@ -162,16 +178,16 @@ function start(lang: unknown) {
   const langs = pair.split("-");
   const from = typeof lang === "string" && langs.includes(lang) ? lang : snap.source_lang;
   const target = langs.find((l) => l !== from);
-  if (!target || !langs.includes(from) || state.active || document.hidden || snap.busy || snap.continuous.active) {
+  if (!target || !langs.includes(from) || state.active || state.phase === "loading" || document.hidden || snap.busy || snap.continuous.active) {
     throw new Error(label("Chưa thể bắt đầu nghe.", "Cannot start listening right now."));
   }
   stopLongForm();
   const id = session;
-  update({ active: true, phase: "loading", warning: "", error: "" });
+  update({ active: false, phase: "loading", warning: label("Đang xin quyền micro…", "Requesting microphone access…"), error: "" });
   void capture(id, from, target, pair).catch((e) => {
     if (id !== session) return;
     stopLongForm();
-    update({ phase: "error", error: e instanceof Error ? e.message : label("Không mở được micro.", "Microphone unavailable.") });
+    update({ active: false, phase: "error", warning: "", error: e instanceof Error ? e.message : label("Không mở được micro.", "Microphone unavailable.") });
   });
 }
 

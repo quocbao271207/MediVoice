@@ -8,10 +8,10 @@ const choice = UI_LANGS.find(item => item.id === language);
 if (choice) setUiLang(choice.id);
 
 const labels = {
-  vi: ["‹ Trang đầu", "Bản thử · Không dùng khám bệnh", "Demo 20s"],
-  en: ["‹ Home", "Demo only · Not for clinical use", "Video 20s"],
-  zh: ["‹ 首页", "仅供演示 · 不用于诊疗", "视频 20s"],
-  ko: ["‹ 홈", "시연용 · 진료에 사용 금지", "영상 20s"],
+  vi: ["‹ Trang đầu", "Bản thử · Không dùng khám bệnh", "Demo 2 phút"],
+  en: ["‹ Home", "Demo only · Not for clinical use", "Demo 2 min"],
+  zh: ["‹ 首页", "仅供演示 · 不用于诊疗", "演示 2分钟"],
+  ko: ["‹ 홈", "시연용 · 진료에 사용 금지", "데모 2분"],
 };
 
 function updateBar() {

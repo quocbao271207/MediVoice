@@ -96,13 +96,26 @@ async function getAsset(path, json = false) {
   return json ? response.json() : response.arrayBuffer();
 }
 
+let cachedVoices = [];
+let activeUtterance = null;
+
+function refreshVoices() {
+  const list = globalThis.speechSynthesis?.getVoices?.();
+  if (list?.length) cachedVoices = list;
+  return cachedVoices;
+}
+if (globalThis.speechSynthesis) {
+  refreshVoices();
+  globalThis.speechSynthesis.addEventListener?.('voiceschanged', refreshVoices);
+}
+
 function playClip(context, buffer, [offset, length], signal, slow) {
   return new Promise((resolve, reject) => {
     const audio = context.createBufferSource();
     audio.buffer = buffer;
     audio.playbackRate.value = slow ? 0.75 : 1;
     audio.connect(context.destination);
-    const stop = () => { audio.stop(); reject(signal.reason); };
+    const stop = () => { try { audio.stop(); } catch {} reject(signal.reason); };
     signal.addEventListener('abort', stop, { once: true });
     audio.onended = () => {
       signal.removeEventListener('abort', stop);
@@ -113,27 +126,148 @@ function playClip(context, buffer, [offset, length], signal, slow) {
   });
 }
 
-function speakOnDevice(value, lang, signal, slow) {
-  const synth = globalThis.speechSynthesis;
-  const voice = synth?.getVoices().find(v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === lang);
-  if (!voice) throw new Error('No local voice');
+function waitForVoices(synth, signal, timeoutMs = 1500) {
+  const existing = refreshVoices();
+  if (existing.length) return Promise.resolve(existing);
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (list) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(poll);
+      synth.removeEventListener?.('voiceschanged', onVoices);
+      signal.removeEventListener('abort', onAbort);
+      resolve(list);
+    };
+    const onVoices = () => {
+      const list = refreshVoices();
+      if (list.length) finish(list);
+    };
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(poll);
+      synth.removeEventListener?.('voiceschanged', onVoices);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => finish(refreshVoices()), timeoutMs);
+    const poll = setInterval(onVoices, 80);
+    synth.addEventListener?.('voiceschanged', onVoices);
+    signal.addEventListener('abort', onAbort, { once: true });
+    onVoices();
+  });
+}
+
+function pickVoice(voices, lang) {
+  const base = lang.toLowerCase();
+  const exact = (locale[lang] || '').toLowerCase();
+  const matchBase = v => v.lang?.toLowerCase().split(/[-_]/)[0] === base;
+  const matchExact = v => v.lang?.toLowerCase().replace('_', '-') === exact;
+  return (
+    voices.find(v => v.localService && matchExact(v)) ||
+    voices.find(v => v.localService && matchBase(v)) ||
+    voices.find(matchExact) ||
+    voices.find(matchBase) ||
+    null
+  );
+}
+
+function runUtterance(synth, value, lang, voice, signal, slow) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) { reject(signal.reason); return; }
+    if (synth.speaking || synth.pending) {
+      try { synth.cancel(); } catch {}
+    }
+    if (synth.paused) {
+      try { synth.resume(); } catch {}
+    }
     const utterance = new SpeechSynthesisUtterance(value);
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
+    activeUtterance = utterance;
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    } else {
+      utterance.lang = locale[lang] || lang;
+    }
     utterance.rate = slow ? 0.7 : 1;
-    const stop = () => { synth.cancel(); reject(signal.reason); };
+    let done = false;
+    let started = false;
+    let watchdog = null;
+    const cleanup = () => {
+      clearTimeout(watchdog);
+      signal.removeEventListener('abort', stop);
+      if (activeUtterance === utterance) activeUtterance = null;
+    };
+    const stop = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      try { synth.cancel(); } catch {}
+      reject(signal.reason);
+    };
     signal.addEventListener('abort', stop, { once: true });
-    utterance.onend = () => { signal.removeEventListener('abort', stop); resolve(); };
-    utterance.onerror = () => { signal.removeEventListener('abort', stop); reject(new Error('Speech failed')); };
+    utterance.onstart = () => {
+      started = true;
+      clearTimeout(watchdog);
+    };
+    utterance.onend = () => {
+      if (done) return;
+      done = true;
+      cleanup();
+      resolve();
+    };
+    utterance.onerror = (ev) => {
+      if (done) return;
+      done = true;
+      cleanup();
+      reject(new Error(ev?.error || 'Speech failed'));
+    };
+    // Detect silent browser drop (e.g. immediately after releasing microphone audio session).
+    watchdog = setTimeout(() => {
+      if (!done && !started && !synth.speaking) {
+        done = true;
+        cleanup();
+        try { synth.cancel(); } catch {}
+        reject(new Error('Speech stalled'));
+      }
+    }, 1200);
     synth.speak(utterance);
   });
+}
+
+async function speakOnDevice(value, lang, signal, slow) {
+  const synth = globalThis.speechSynthesis;
+  if (!synth || typeof globalThis.SpeechSynthesisUtterance !== 'function') {
+    throw new Error('No local voice');
+  }
+  let voices = refreshVoices();
+  if (!voices.length) {
+    voices = await waitForVoices(synth, signal);
+    signal.throwIfAborted();
+  }
+  let voice = pickVoice(voices, lang);
+  if (!voice && !locale[lang]) throw new Error('No local voice');
+  try {
+    return await runUtterance(synth, value, lang, voice, signal, slow);
+  } catch {
+    signal.throwIfAborted();
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(resolve, 160);
+      signal.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason); }, { once: true });
+    });
+    signal.throwIfAborted();
+    voices = refreshVoices();
+    voice = pickVoice(voices, lang) || voice;
+    return await runUtterance(synth, value, lang, voice, signal, slow);
+  }
 }
 
 export async function speak(value, lang, slow = false) {
   const signal = startAudio();
   const i = phrases[lang]?.get(key(value));
-  if (lang === 'vi' && globalThis.speechSynthesis?.getVoices().some(
+  if (lang === 'vi' && refreshVoices().some(
     v => v.localService && /^vi([-_]|$)/i.test(v.lang))) {
     try {
       return await speakOnDevice(value, lang, signal, slow);
@@ -141,10 +275,14 @@ export async function speak(value, lang, slow = false) {
       signal.throwIfAborted();
     }
   }
-  if (i !== undefined && globalThis.AudioContext) {
+  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (i !== undefined && AudioCtx) {
     try {
-      output ??= new AudioContext({ sampleRate: 22050 });
-      await output.resume();
+      if (!output || output.state === 'closed') {
+        try { output = new AudioCtx({ sampleRate: 22050 }); }
+        catch { output = new AudioCtx(); }
+      }
+      if (output.state !== 'running') await output.resume();
       signal.throwIfAborted();
       // Download a language, never put the selected phrase or its ID in a request.
       if (voicePack?.lang !== lang) {
@@ -153,6 +291,8 @@ export async function speak(value, lang, slow = false) {
         signal.throwIfAborted();
         voicePack = { lang, buffer, table: table[lang] };
       }
+      if (output.state !== 'running') await output.resume();
+      signal.throwIfAborted();
       return await playClip(output, voicePack.buffer, voicePack.table[i], signal, slow);
     } catch {
       signal.throwIfAborted();
@@ -163,19 +303,26 @@ export async function speak(value, lang, slow = false) {
 }
 
 const recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
+const localNativeMic = new Set();
 
 export async function canListen(lang) {
   if (!globalThis.isSecureContext || !locale[lang]) return false;
-  if (recognition?.available && 'processLocally' in recognition.prototype) {
-    try {
-      const result = await recognition.available({ langs: [locale[lang]], processLocally: true });
-      if (result === 'available') nativeMic.add(lang);
-      else nativeMic.delete(lang);
-    } catch {
-      nativeMic.delete(lang);
+  if (recognition) {
+    nativeMic.add(lang);
+    if (recognition.available && 'processLocally' in recognition.prototype) {
+      try {
+        const result = await recognition.available({ langs: [locale[lang]], processLocally: true });
+        if (result === 'available') localNativeMic.add(lang);
+        else localNativeMic.delete(lang);
+      } catch {
+        localNativeMic.delete(lang);
+      }
     }
+    return true;
   }
-  return nativeMic.has(lang) || Boolean(models[lang] && globalThis.WebAssembly && globalThis.AudioWorkletNode &&
+  nativeMic.delete(lang);
+  localNativeMic.delete(lang);
+  return Boolean(models[lang] && globalThis.WebAssembly && globalThis.AudioWorkletNode &&
     globalThis.Worker && globalThis.AudioContext && navigator.mediaDevices?.getUserMedia);
 }
 
@@ -191,37 +338,152 @@ export async function prepareMic(lang) {
   await micEngine.prepare(lang, new URL('./asr/' + models[lang] + '.tar.gz', import.meta.url).href);
 }
 
-function listenNative(lang, signal) {
+async function micPermissionState() {
+  try {
+    const status = await navigator.permissions?.query?.({ name: 'microphone' });
+    return status?.state || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+function listenNative(lang, signal, onStart, knownGranted = false) {
   return new Promise((resolve, reject) => {
     const recognizer = new recognition();
-    recognizer.processLocally = true;
-    if (recognizer.processLocally !== true) throw new Error('Local recognition required');
+    if (localNativeMic.has(lang) && 'processLocally' in recognizer) {
+      try { recognizer.processLocally = true; } catch {}
+    }
     recognizer.lang = locale[lang];
     recognizer.continuous = false;
-    recognizer.interimResults = false;
+    recognizer.interimResults = true;
+    recognizer.maxAlternatives = 1;
+
+    let settled = false;
+    let started = false;
+    let bestTranscript = '';
+    let startFallbackTimer = null;
+    let captureTimer = null;
+    let stopFlushTimer = null;
+    // Safety timeout only if the browser permission dialog is ignored forever.
+    let permTimer = setTimeout(() => {
+      if (!started) {
+        const err = new Error('not-allowed');
+        err.code = 'not-allowed';
+        finish('', err);
+      }
+    }, 60000);
+
+    const markStarted = () => {
+      if (started || settled) return;
+      started = true;
+      clearTimeout(permTimer);
+      clearTimeout(startFallbackTimer);
+      try { onStart?.(); } catch {}
+      captureTimer = setTimeout(() => {
+        try { recognizer.stop(); } catch {}
+        stopFlushTimer = setTimeout(() => finish(bestTranscript), 600);
+      }, 8000);
+    };
+
     const finish = (text, error) => {
-      clearTimeout(timer);
+      if (settled) return;
+      settled = true;
+      clearTimeout(permTimer);
+      clearTimeout(startFallbackTimer);
+      clearTimeout(captureTimer);
+      clearTimeout(stopFlushTimer);
       signal.removeEventListener('abort', abort);
-      recognizer.onresult = recognizer.onend = recognizer.onerror = null;
-      recognizer.abort();
-      if (text) resolve(text);
+      recognizer.onstart = recognizer.onaudiostart = recognizer.onsoundstart =
+        recognizer.onspeechstart = recognizer.onresult = recognizer.onerror = recognizer.onend = null;
+      const clean = (text || '').trim();
+      try {
+        if (clean) recognizer.stop();
+        else recognizer.abort();
+      } catch {}
+      if (clean) resolve(clean);
       else reject(error || new Error('No speech'));
     };
+
     const abort = () => finish('', signal.reason);
-    const timer = setTimeout(() => finish(''), 8000);
     signal.addEventListener('abort', abort, { once: true });
-    recognizer.onresult = event => finish(event.results[0][0].transcript.trim());
-    recognizer.onerror = () => finish('');
-    recognizer.onend = () => finish('');
+
+    // Only start the mic UI & 8s timer once audio capture actually starts (after permission is granted).
+    recognizer.onaudiostart = markStarted;
+    recognizer.onsoundstart = markStarted;
+    recognizer.onspeechstart = markStarted;
+    recognizer.onstart = () => {
+      if (knownGranted) markStarted();
+      else startFallbackTimer = setTimeout(markStarted, 150);
+    };
+
+    recognizer.onresult = event => {
+      markStarted();
+      let finalText = '';
+      let interimText = '';
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        const part = res[0]?.transcript || '';
+        if (res.isFinal) finalText += (finalText ? ' ' : '') + part.trim();
+        else interimText += (interimText ? ' ' : '') + part.trim();
+      }
+      bestTranscript = (finalText + (finalText && interimText ? ' ' : '') + interimText).trim();
+      if (finalText.trim()) finish(finalText);
+    };
+
+    recognizer.onerror = event => {
+      const code = event?.error || '';
+      if (bestTranscript && (code === 'no-speech' || code === 'aborted')) {
+        finish(bestTranscript);
+        return;
+      }
+      const err = new Error(code || 'Speech error');
+      err.code = code;
+      finish('', err);
+    };
+
+    recognizer.onend = () => {
+      if (!started && !bestTranscript) {
+        const err = new Error('not-allowed');
+        err.code = knownGranted ? 'no-speech' : 'not-allowed';
+        finish('', err);
+        return;
+      }
+      finish(bestTranscript);
+    };
+
     try { recognizer.start(); } catch (err) { finish('', err); }
   });
 }
 
-export async function listen(lang) {
+export async function listen(lang, onStart) {
   const signal = startAudio();
-  if (nativeMic.has(lang)) return listenNative(lang, signal);
+  const perm = await micPermissionState();
+  signal.throwIfAborted();
+  if (perm === 'denied') {
+    const err = new Error('not-allowed');
+    err.code = 'not-allowed';
+    throw err;
+  }
+  if (nativeMic.has(lang)) {
+    try {
+      return await listenNative(lang, signal, onStart, perm === 'granted');
+    } catch (err) {
+      signal.throwIfAborted();
+      if (err?.code === 'not-allowed' || err?.code === 'audio-capture') throw err;
+      // Fall back to offline Vosk if browser speech service is unavailable (e.g. offline) and Vosk supports this language.
+      if ((err?.code === 'network' || err?.code === 'service-not-allowed') && models[lang]) {
+        micEngine ??= await import('./local-mic.js');
+        if (!micEngine.ready(lang)) {
+          await micEngine.prepare(lang, new URL('./asr/' + models[lang] + '.tar.gz', import.meta.url).href);
+        }
+        signal.throwIfAborted();
+        return micEngine.capture(lang, signal, onStart);
+      }
+      throw err;
+    }
+  }
   if (!micEngine?.ready(lang)) throw new Error('Download the local pack first');
-  return micEngine.capture(lang, signal);
+  return micEngine.capture(lang, signal, onStart);
 }
 
 if (typeof window !== 'undefined') {

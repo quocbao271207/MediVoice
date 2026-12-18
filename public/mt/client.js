@@ -80,14 +80,6 @@ export async function prepareMT(from, to) {
   await cacheReady;
   if (ticket !== generation || globalThis.document?.hidden) return false;
   if (active?.key === key) return active.ready;
-  const { sizeMB } = mtState(from, to);
-  if (sizeMB) {
-    const direction = from.toUpperCase() + ' → ' + to.toUpperCase();
-    const via = route.length === 2 ? label(' qua tiếng Anh', ' via English') : '';
-    const ask = label('Tải AI dịch ', 'Download translation AI for ') + direction + via + ' (~' + sizeMB + ' MB)? ' +
-      label('Câu của bạn được dịch ngay trên máy.', 'Your text stays on this device.');
-    if (!globalThis.confirm?.(ask)) return false;
-  }
   release();
   errors.delete(key);
   try {

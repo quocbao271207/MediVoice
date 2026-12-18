@@ -179,7 +179,7 @@ export function ConversationView({
         <div className="conv-translation small">
           {snap.mt?.status === "loading" ? (
             <>
-              <progress value={snap.mt.progress} max={1} aria-label={en ? "Downloading AI" : "Đang tải AI"} />
+              <progress value={snap.mt.progress} max={1} aria-label={en ? "Preparing AI" : "Đang chuẩn bị AI"} />
               <span>{mtProgressText(snap.mt)}</span>
             </>
           ) : <span role="status">{en ? "Translating…" : "Đang dịch…"}</span>}

@@ -115,12 +115,12 @@ export default function LongFormScreen({ snap }: Props) {
           <button
             className={`btn btn-lg ${active ? "btn-stop" : "btn-rec"}`}
             onClick={toggle}
-            disabled={(otherBusy && !active) || busy || lf?.phase === "finishing"}
+            disabled={(otherBusy && !active) || busy || lf?.phase === "loading" || lf?.phase === "finishing"}
             aria-pressed={active}
             aria-keyshortcuts="F1"
           >
             {active ? <Square size={18} fill="currentColor" aria-hidden /> : <AudioLines size={20} aria-hidden />}
-            {active ? (lf?.source === "file" ? "Dừng file" : "Dừng") : "Bắt đầu nghe"}
+            {active ? (lf?.source === "file" ? "Dừng file" : "Dừng") : lf?.phase === "loading" ? "Đang xin quyền micro…" : "Bắt đầu nghe"}
           </button>
         </div>
       </div>

@@ -29,17 +29,16 @@ async function loadModel(lang, url) {
 }
 
 export async function prepare(lang, url) {
-  if (pending) await pending;
+  if (pending) await pending.catch(() => {});
   if (ready(lang)) return;
   pending = loadModel(lang, url);
   try { await pending; } finally { pending = undefined; }
 }
 
-export async function capture(lang, signal) {
+export async function capture(lang, signal, onStart) {
   if (!ready(lang)) throw new Error('Language unavailable');
   const { model } = current;
-  const context = new AudioContext();
-  let stream, source, mic, recognizer, endTimer, finalTimer, abort;
+  let stream, context, source, mic, recognizer, endTimer, finalTimer, abort;
   const stopMic = () => {
     stream?.getTracks().forEach(track => track.stop());
     source?.disconnect();
@@ -47,13 +46,26 @@ export async function capture(lang, signal) {
     if (mic) mic.port.onmessage = null;
   };
   try {
+    // Request microphone permission FIRST before creating audio nodes or starting any recording UI/timer.
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false,
+      });
+    } catch (err) {
+      const wrapped = new Error(err?.message || 'Microphone permission denied');
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError' || err?.name === 'SecurityError') {
+        wrapped.code = 'not-allowed';
+      } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+        wrapped.code = 'audio-capture';
+      }
+      throw wrapped;
+    }
+    signal.throwIfAborted();
+    try { context = new AudioContext({ sampleRate: 16000 }); }
+    catch { context = new AudioContext(); }
     await context.resume();
     signal.throwIfAborted();
     await context.audioWorklet.addModule(new URL('./mic-worklet.js', import.meta.url));
-    signal.throwIfAborted();
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }, video: false,
-    });
     signal.throwIfAborted();
     source = context.createMediaStreamSource(stream);
     mic = new AudioWorkletNode(context, 'medivoice-mic');
@@ -74,6 +86,7 @@ export async function capture(lang, signal) {
       };
       source.connect(mic);
       mic.connect(context.destination);
+      try { onStart?.(); } catch {}
       endTimer = setTimeout(() => {
         stopMic();
         recognizer.retrieveFinalResult();
@@ -86,6 +99,6 @@ export async function capture(lang, signal) {
     clearTimeout(finalTimer);
     stopMic();
     recognizer?.remove();
-    await context.close();
+    await context?.close().catch(() => {});
   }
 }

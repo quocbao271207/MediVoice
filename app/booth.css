@@ -84,3 +84,40 @@
   .shell .conv-bar .conv-pair { padding-inline: 8px; }
   .conv .conv-intro { margin-top: 4vh; }
 }
+
+/* Fixed bottom navigation bar across all screen sizes (stays pinned during scroll). */
+.shell .phone-tabs {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 38;
+  box-shadow: 0 -2px 12px rgba(19, 32, 58, 0.06);
+}
+@media (min-width: 701px) and (min-height: 521px) {
+  .shell .phone-tabs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px max(8px, env(safe-area-inset-bottom, 0px));
+  }
+  .shell .phone-tabs button {
+    flex: 0 1 158px;
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+    transition: background-color 0.14s var(--ease-out), color 0.14s var(--ease-out);
+  }
+  .shell .phone-tabs button:not([aria-current="page"]):hover {
+    background: var(--cobalt-mist);
+    color: var(--ink);
+  }
+}
+
+/* Health screen now has 2 measurement methods (Chụp máy đo, Mạch camera). */
+.shell .health .method-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}

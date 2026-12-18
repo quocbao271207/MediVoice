@@ -12,7 +12,9 @@ const listeners = new Set<() => void>();
 let requestId = 0;
 let operation = 0;
 let micCheck = 0;
-let loading: Lang | null = null;
+let waitingMic = false;
+let requestingMic = false;
+const micPreloads = new Map<Lang, Promise<void>>();
 let history: Turn[] = [];
 const idleRecording = { active: false, elapsed_s: 0, level: 0, max_s: 8 };
 const idleConversation: Snapshot["continuous"] = { active: false, started_at: null, segments: [] };
@@ -65,18 +67,18 @@ function refreshMT() {
 
 export function mtProgressText(mt: MTState) {
   const percent = Math.round(mt.progress * 100);
-  if (percent >= 100) return label("Đang nạp AI…", "Starting AI…");
-  return label("Đang tải AI", "Downloading AI") + " · " + percent + "%";
+  if (percent >= 100) return label("Đang khởi động AI…", "Starting AI…");
+  return label("Đang chuẩn bị AI", "Preparing AI") + " · " + percent + "%";
 }
 
 export function mtFailure(mt: MTState) {
   if (mt.status === "error" || mt.error) {
     const message = label("Không nạp được mô hình AI.", "Could not load the AI model.");
-    return message + (mt.error ? " " + mt.error : "") + label(" Hãy thử tải lại.", " Please retry the download.");
+    return message + (mt.error ? " " + mt.error : "") + label(" Hãy thử lại.", " Please try again.");
   }
   if (mt.status === "idle") return label(
-    "AI chưa được tải cho chiều này. Bấm Dịch và cho phép tải để tiếp tục.",
-    "AI is not loaded for this direction. Tap Translate and allow the download.",
+    "AI đang được chuẩn bị cho chiều dịch này. Hãy thử bấm Dịch lại.",
+    "AI is still preparing for this direction. Please try translating again.",
   );
   return label("AI chưa dịch được câu này. Thử lại với câu ngắn hơn.", "AI could not translate this sentence. Try a shorter one.");
 }
@@ -108,10 +110,49 @@ export async function preloadMT() {
   return ready;
 }
 
+const CLINIC_EN = [
+  "Xin chào.",
+  "Tôi cần gặp bác sĩ.",
+  "Tôi muốn đặt lịch khám.",
+  "Tôi có lịch hẹn hôm nay.",
+  "Tôi phải chờ bao lâu?",
+  "Bạn cảm thấy thế nào?",
+  "Bạn đau ở đâu?",
+  "Tôi bị đau đầu.",
+  "Tôi bị sốt.",
+  "Tôi bị ho.",
+  "Tôi bị đau bụng.",
+  "Tôi thấy chóng mặt.",
+  "Bạn có thể nói chậm hơn không?",
+  "Cảm ơn.",
+];
+
+const CLINIC_BOOK = [
+  "Xin chào.",
+  "Tôi có thể giúp gì cho anh chị?",
+  "Tôi muốn đặt lịch khám.",
+  "Tôi phải chờ bao lâu?",
+  "Hôm nay anh chị thấy khó chịu ở đâu?",
+  "Anh chị đau ở đâu?",
+  "Tôi bị đau đầu.",
+  "Tôi bị sốt.",
+  "Tôi bị ho.",
+  "Tôi bị đau bụng.",
+  "Anh chị có bị dị ứng thuốc gì không?",
+  "Tôi không hiểu.",
+  "Nhà vệ sinh ở đâu?",
+  "Cảm ơn.",
+];
+
 export function currentPhrases(from = snap.source_lang, to = snap.target_lang) {
   const lang = from === "vi" ? to : from;
   const items = lang === "en" ? pairs : getPairs(lang);
-  return items.map((item) => ({
+  const wanted = lang === "en" ? CLINIC_EN : CLINIC_BOOK;
+  type Item = (typeof items)[number];
+  const byVi = new Map<string, Item>(items.map((item) => [item.vi ?? "", item]));
+  const selected = wanted.map((vi) => byVi.get(vi)).filter((item): item is Item => item !== undefined);
+  const list = selected.length ? selected : items.slice(0, 14);
+  return list.map((item) => ({
     source: item[from] ?? "", target: item[to] ?? "",
   })).filter((item) => item.source && item.target);
 }
@@ -127,8 +168,13 @@ function stopped() {
 // A stale recognizer, translator or audio promise must not repopulate a cleared session.
 function cancel(patch: Partial<Snapshot> = {}) {
   operation++;
+  const wasRequesting = requestingMic;
+  requestingMic = false;
   cancelAudio();
-  update({ ...stopped(), ...patch });
+  const nextModels = wasRequesting && snap.models.asr === "LOADING"
+    ? { ...snap.models, asr: "READY" }
+    : snap.models;
+  update({ ...stopped(), models: nextModels, ...patch });
 }
 
 function reset() {
@@ -155,6 +201,7 @@ function changeDirection(lang: Other, reverse: boolean) {
   });
   refreshMT();
   void checkMic();
+  void warmupActiveModels();
 }
 
 async function checkMic() {
@@ -162,7 +209,7 @@ async function checkMic() {
   const lang = source();
   const available = await canListen(lang).catch(() => false);
   if (check !== micCheck || lang !== source()) return false;
-  const status = loading ? "LOADING" : !available ? "UNAVAILABLE" : packMB(lang) ? "UNLOADED" : "READY";
+  const status = !available ? "UNAVAILABLE" : (waitingMic || requestingMic) ? "LOADING" : "READY";
   if (status !== snap.models.asr) update({ models: { ...snap.models, asr: status } });
   return available;
 }
@@ -171,11 +218,40 @@ function packMB(lang: Lang) {
   return lang === "vi" || lang === "en" ? micPackSize(lang) : 0;
 }
 
+export function ensureMicReady(lang: string): Promise<void> {
+  const l = lang as Lang;
+  if (!packMB(l)) return Promise.resolve();
+  const existing = micPreloads.get(l);
+  if (existing) return existing;
+  const task = prepareMic(l).finally(() => {
+    if (micPreloads.get(l) === task) micPreloads.delete(l);
+    void checkMic();
+  });
+  micPreloads.set(l, task);
+  return task;
+}
+
+let warmupSeq = 0;
+
+async function warmupActiveModels() {
+  if (typeof window === "undefined" || document.hidden) return;
+  const seq = ++warmupSeq;
+  const from = source(), to = target();
+  // Warm up translation AI first so it gets full bandwidth & CPU without competing with the 38 MB Vosk pack.
+  await prepareMT(from, to).catch(() => {});
+  refreshMT();
+  if (seq !== warmupSeq || document.hidden || from !== source()) return;
+  const available = await checkMic();
+  if (seq !== warmupSeq || document.hidden || !available || from !== source()) return;
+  if (packMB(from)) {
+    void ensureMicReady(from).catch(() => {});
+  }
+}
+
 export function micLabel(s: Snapshot, conversation = false) {
-  if (s.models.asr === "LOADING") return label("Đang tải gói giọng…", "Loading speech pack…");
+  if (requestingMic) return label("Đang xin quyền micro…", "Requesting mic access…");
+  if (s.models.asr === "LOADING") return label("Đang khởi động micro…", "Starting mic…");
   if (s.models.asr === "UNAVAILABLE") return label("Mic chưa hỗ trợ", "Mic unavailable");
-  const size = packMB(s.source_lang as Lang);
-  if (size) return label("Tải gói nhận giọng", "Get speech pack") + " · " + size + " MB";
   return conversation ? "Bắt đầu nghe" : "Nhấn để nói";
 }
 
@@ -183,6 +259,7 @@ export function startRuntime() {
   subscribeMT(refreshMT);
   refreshMT();
   void checkMic();
+  window.setTimeout(() => void warmupActiveModels(), 250);
   window.addEventListener("pagehide", reset);
   window.addEventListener("hashchange", () => cancel());
   document.addEventListener("visibilitychange", () => {
@@ -249,55 +326,100 @@ async function translateTurn(text: string, id: number, captureMs: number | null 
 }
 
 async function record(conversation: boolean) {
-  if (loading) throw new ApiError(409, label("Đang tải gói nhận giọng.", "Speech pack is loading."));
+  if (waitingMic || requestingMic) throw new ApiError(409, label("Đang khởi động micro.", "Starting microphone."));
   cancel();
   const id = operation;
   const lang = source();
-  const available = await checkMic();
+  const available = snap.models.asr === "READY" ? true : await checkMic();
   if (id !== operation) return;
   if (!available) throw new ApiError(422, label(
     "Máy chưa có nhận giọng ngoại tuyến cho ngôn ngữ này. Hãy gõ hoặc chọn câu mẫu.",
     "Offline recognition is unavailable for this language. Type or use a sample.",
   ));
-  const size = packMB(lang);
-  if (size) {
-    if (!window.confirm(label(
-      "Tải gói nhận giọng ngoại tuyến " + size + " MB? Tải xong, bạn bấm micro lần nữa để nói. Âm thanh chỉ xử lý trên máy.",
-      "Download the " + size + " MB offline speech pack? Tap the mic again after download. Audio stays on this device.",
-    ))) return;
-    loading = lang;
-    update({ models: { ...snap.models, asr: "LOADING" } });
+  if (packMB(lang)) {
+    waitingMic = true;
+    update({ busy: true, models: { ...snap.models, asr: "LOADING" } });
     try {
-      await prepareMic(lang);
+      await ensureMicReady(lang);
     } catch {
-      if (id === operation) throw new ApiError(503, label("Không tải được gói. Hãy thử lại hoặc gõ câu.", "Download failed. Try again or type."));
+      if (id === operation) {
+        cancel();
+        throw new ApiError(503, label("Không khởi động được nhận giọng. Hãy thử lại hoặc gõ câu.", "Could not start speech recognition. Try again or type."));
+      }
+      return;
     } finally {
-      loading = null;
+      waitingMic = false;
       await checkMic();
     }
-    return;
+    if (id !== operation) return;
   }
 
-  if (conversation) {
-    const now = Date.now() / 1000;
-    update({ continuous: { active: true, started_at: now, segments: [] }, conv_run: { after: requestId, started: now, stopped: null } });
-  }
+  let firstTurn = true;
   do {
-    update({
-      recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC",
-      continuous: segment("listening"), outcome: null,
-    });
-    const start = performance.now();
-    const text = await listen(lang).then((value) => value.trim()).catch(() => "");
+    let captureStart = performance.now();
+    if (firstTurn) {
+      // Do NOT activate recording UI/timer until browser microphone permission is granted and audio actually starts.
+      requestingMic = true;
+      update({ busy: true, models: { ...snap.models, asr: "LOADING" } });
+    } else {
+      update({
+        recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC",
+        continuous: segment("listening"), outcome: null,
+      });
+    }
+    const onCaptureStart = () => {
+      if (id !== operation) return;
+      requestingMic = false;
+      captureStart = performance.now();
+      if (conversation && !snap.continuous.active) {
+        const now = Date.now() / 1000;
+        update({
+          continuous: { active: true, started_at: now, segments: [{ phase: "listening", source_text: "" }] },
+          conv_run: { after: requestId, started: now, stopped: null },
+          recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC", outcome: null,
+          models: { ...snap.models, asr: "READY" },
+        });
+      } else {
+        update({
+          recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC",
+          continuous: segment("listening"), outcome: null,
+          models: { ...snap.models, asr: "READY" },
+        });
+      }
+    };
+    firstTurn = false;
+
+    let text = "";
+    let micErrorCode = "";
+    try {
+      text = (await listen(lang, onCaptureStart)).trim();
+    } catch (err) {
+      micErrorCode = (err as { code?: string } | null)?.code || "";
+    }
+    requestingMic = false;
     if (id !== operation) return;
-    if (!text || text.length > 500) {
-      cancel();
-      throw new ApiError(422, label(
-        "Chưa nhận được câu nói. Kiểm tra quyền micro, thử nói câu ngắn hoặc gõ chữ.",
-        "No usable speech. Check microphone access, speak a short phrase or type.",
+    if (micErrorCode === "not-allowed" || micErrorCode === "service-not-allowed") {
+      cancel({ models: { ...snap.models, asr: "READY" } });
+      throw new ApiError(403, label(
+        "Bạn chưa cấp quyền micro. Hãy cho phép truy cập micro trong trình duyệt để bắt đầu ghi âm.",
+        "Microphone permission is required. Please allow microphone access to start recording.",
       ));
     }
-    const result = await translateTurn(text, id, performance.now() - start);
+    if (micErrorCode === "audio-capture") {
+      cancel({ models: { ...snap.models, asr: "READY" } });
+      throw new ApiError(422, label(
+        "Không tìm thấy micro trên thiết bị. Hãy kiểm tra micro rồi thử lại.",
+        "No microphone detected on this device.",
+      ));
+    }
+    if (!text || text.length > 500) {
+      cancel({ models: { ...snap.models, asr: "READY" } });
+      throw new ApiError(422, label(
+        "Chưa nhận được câu nói. Hãy thử nói rõ hơn hoặc gõ chữ.",
+        "No usable speech. Speak a short phrase clearly or type.",
+      ));
+    }
+    const result = await translateTurn(text, id, performance.now() - captureStart);
     if (id !== operation) return;
     if (result?.error) {
       cancel();

@@ -33,7 +33,7 @@ ts.include = ['src/main.tsx', 'src/vite-env.d.ts'];
 save('tsconfig.json', JSON.stringify(ts, null, 2));
 save('index.html', read(join(release, 'index.html'))
   .replace('<title>MediVoice Edge</title>', '<title>MediVoice Edge · v2.1.1 · Web</title>')
-  .replace('<div id="root">', '<nav class="booth-return" translate="no"><a href="/">‹ Trang đầu</a><span>Bản thử · Không dùng khám bệnh</span><a href="/#demo">Demo 02:00</a></nav>\n    <div id="root">'));
+  .replace('<div id="root">', '<nav class="booth-return" translate="no"><a href="/">‹ Trang đầu</a><span>Bản thử · Không dùng khám bệnh</span><a href="/#demo">Demo 2 phút</a></nav>\n    <div id="root">'));
 
 // Keep the release sources intact. Fail fast if a release change invalidates a web adaptation.
 function amend(file, ...changes) {

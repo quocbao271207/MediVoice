@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bluetooth, Camera, CameraOff, HeartPulse, ImageUp, Keyboard, Info, RefreshCw, ScanFace, Trash2 } from "lucide-react";
+import { Camera, CameraOff, HeartPulse, ImageUp, Info, RefreshCw, ScanFace, Trash2 } from "lucide-react";
 import { get, post, type Snapshot } from "../api";
 import { act, toast } from "../ui";
 import { useUiLang } from "../i18n";
@@ -8,7 +8,7 @@ import { estimateHeartRate, pulseTrace, type RgbSample } from "../health/rppg";
 import { TrendChart } from "../health/TrendChart";
 import { clearHealth, validExample, type Reading } from "../healthLocal";
 
-type Method = "photo" | "pulse" | "manual" | "ble";
+type Method = "photo" | "pulse";
 
 const SOURCE_VI = { camera: "Ảnh máy đo", upload: "Ảnh đã chọn", manual: "Nhập tay" };
 
@@ -48,7 +48,6 @@ export function HealthScreen(_props: { snap: Snapshot }) {
   }, [refresh]);
 
   const latest = bp[0];
-  const manual = () => setMethod("manual");
 
   return (
     <div className="page health">
@@ -68,8 +67,6 @@ export function HealthScreen(_props: { snap: Snapshot }) {
               [
                 ["photo", Camera, "Chụp máy đo"],
                 ["pulse", ScanFace, "Mạch camera"],
-                ["manual", Keyboard, "Nhập tay"],
-                ["ble", Bluetooth, "Bluetooth"],
               ] as const
             ).map(([id, Icon, label]) => (
               <button key={id} role="tab" aria-pressed={method === id} aria-selected={method === id} onClick={() => setMethod(id)}>
@@ -78,26 +75,8 @@ export function HealthScreen(_props: { snap: Snapshot }) {
               </button>
             ))}
           </div>
-          {method === "photo" && <PhotoReader onSaved={refresh} manual={manual} />}
-          {method === "pulse" && <PulseCam manual={manual} />}
-          {method === "manual" && (
-            <div className="measure-body">
-              <p className="measure-hint">
-                {copy("Chỉ nhập số liệu giả định. Dữ liệu sẽ mất khi tải lại trang.", "Use made-up values only. Reloading clears the data.")}
-              </p>
-              <BpForm source="manual" onSaved={refresh} />
-            </div>
-          )}
-          {method === "ble" && (
-            <div className="measure-body">
-              <div className="empty ble-empty">
-                <Bluetooth size={30} aria-hidden />
-                <strong>{copy("Bluetooth cần bản cài MediVoice", "Bluetooth requires the installed MediVoice app")}</strong>
-                {copy("Bản web không ghép nối với máy đo. Bạn có thể thử nhập tay.", "This web demo does not pair with monitors. Try manual entry.")}
-                <button className="btn btn-quiet" onClick={manual}><Keyboard size={17} aria-hidden /> Nhập tay</button>
-              </div>
-            </div>
-          )}
+          {method === "photo" && <PhotoReader onSaved={refresh} />}
+          {method === "pulse" && <PulseCam />}
         </section>
 
         <section className="health-side" aria-label="Kết quả và xu hướng">
@@ -128,7 +107,7 @@ export function HealthScreen(_props: { snap: Snapshot }) {
             ) : (
               <div className="empty">
                 <strong>Chưa có lần đo nào</strong>
-                {copy("Chọn Nhập tay để thử với số liệu giả định.", "Select Manual entry to try an example.")}
+                {copy("Chọn Chụp máy đo hoặc Mạch camera để bắt đầu.", "Select Monitor photo or Camera pulse to begin.")}
               </div>
             )}
           </div>
@@ -195,13 +174,12 @@ function CameraPreview({ cam, mirror }: { cam: ReturnType<typeof useCamera>; mir
   );
 }
 
-function CameraToggle({ on, setOn, manual, error }: {
-  on: boolean; setOn: (on: boolean) => void; manual: () => void; error: boolean;
+function CameraToggle({ on, setOn }: {
+  on: boolean; setOn: (on: boolean) => void;
 }) {
   const copy = useCopy();
   return (
     <>
-      {error && <button className="btn btn-primary" onClick={manual}><Keyboard size={17} aria-hidden /> Nhập tay</button>}
       {on ? (
         <button className="btn btn-quiet" onClick={() => setOn(false)}>
           <CameraOff size={17} aria-hidden /> {copy("Đóng camera", "Close camera")}
@@ -215,7 +193,7 @@ function CameraToggle({ on, setOn, manual, error }: {
   );
 }
 
-function PhotoReader({ onSaved, manual }: { onSaved: () => void; manual: () => void }) {
+function PhotoReader({ onSaved }: { onSaved: () => void }) {
   const copy = useCopy();
   const [on, setOn] = useState(false);
   const [file, setFile] = useState<Blob | null>(null);
@@ -265,7 +243,7 @@ function PhotoReader({ onSaved, manual }: { onSaved: () => void; manual: () => v
             <button className="btn btn-quiet" onClick={() => upload.current?.click()}>
               <ImageUp size={17} aria-hidden /> {copy("Chọn ảnh", "Choose image")}
             </button>
-            <CameraToggle on={on} setOn={setOn} manual={manual} error={cam.state === "error"} />
+            <CameraToggle on={on} setOn={setOn} />
             {cam.state === "on" && (
               <button className="btn btn-primary btn-lg" onClick={capture}>
                 <Camera size={19} aria-hidden /> {copy("Chụp ảnh", "Take photo")}
@@ -366,7 +344,7 @@ function BpForm({ source, onSaved, extra }: { source: Reading["source"]; onSaved
 
 const PULSE_SECONDS = 20;
 
-function PulseCam({ manual }: { manual: () => void }) {
+function PulseCam() {
   const copy = useCopy();
   const [on, setOn] = useState(false);
   const cam = useCamera(on, "user");
@@ -497,7 +475,7 @@ function PulseCam({ manual }: { manual: () => void }) {
         </div>
       )}
       <div className="measure-actions">
-        <CameraToggle on={on} manual={manual} error={cam.state === "error"} setOn={(enabled) => {
+        <CameraToggle on={on} setOn={(enabled) => {
           cancelAnimationFrame(raf.current);
           samples.current = [];
           setPhase("ready");

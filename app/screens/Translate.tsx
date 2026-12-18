@@ -4,11 +4,8 @@ import {
   ArrowRight,
   AudioLines,
   BookOpenText,
-  CheckCircle2,
   ChevronDown,
-  Download,
   FileText,
-  Keyboard,
   Maximize2,
   Mic,
   Play,
@@ -254,10 +251,6 @@ export const TranslateTools = memo(function TranslateTools({ contActive, batchRu
         <Maximize2 size={16} aria-hidden />
         <span className="btn-label">Toàn màn hình</span>
       </button>
-      <button className="btn btn-ghost btn-sm tx-kb-btn" popoverTarget="kb-help" aria-label="Phím tắt" title="Phím tắt">
-        <Keyboard size={17} aria-hidden />
-        <span className="btn-label">Phím tắt</span>
-      </button>
       <button
         className="btn btn-ghost btn-sm"
         onClick={() => act(() => post("/api/session/reset"))}
@@ -315,8 +308,6 @@ const TxHead = memo(function TxHead({
 
         {mode === "longform" && pairs.length > 0 && <PairPick pairs={pairs} locked={pairLocked} />}
       </div>
-
-      <ShortcutHelp />
     </header>
   );
 });
@@ -467,29 +458,21 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
 function ModelControl({ snap }: { snap: Snapshot }) {
   const en = useUiLang() === "en";
   const model = snap.mt;
-  if (!model) return null;
+  if (!model || model.status === "idle" || model.status === "ready") return null;
   const direction = LANG_SHORT[snap.source_lang] + " → " + LANG_SHORT[snap.target_lang];
-  const size = model.sizeMB > 0 ? " · " + model.sizeMB + " MB" : "";
-  const load = en ? "Download AI" : "Tải AI";
-  const retry = en ? "Retry AI" : "Tải lại AI";
-  const title = (model.status === "error" ? retry : load) + " · " + direction + size;
+  const retry = en ? "Retry AI" : "Thử lại AI";
   return (
     <div className="mt-control small" key={direction}>
       {model.status === "loading" ? (
         <>
-          <progress aria-label={title} value={model.progress} max={1} />
+          <progress aria-label={mtProgressText(model)} value={model.progress} max={1} />
           <span>{mtProgressText(model)}</span>
         </>
-      ) : model.status === "ready" ? (
-        <>
-          <CheckCircle2 size={15} className="mt-ready" aria-hidden />
-          <span className="mt-ready" role="status">{en ? "AI ready" : "AI sẵn sàng"} · {direction}</span>
-        </>
       ) : (
-        <button type="button" className="btn btn-quiet btn-sm" title={title} aria-label={title}
+        <button type="button" className="btn btn-quiet btn-sm" title={retry + " · " + direction} aria-label={retry + " · " + direction}
           disabled={snap.busy} onClick={() => void act(preloadMT)}>
-          <Download size={15} aria-hidden />
-          {model.status === "error" ? retry : load}{size}
+          <RotateCcw size={14} aria-hidden />
+          {retry}
         </button>
       )}
     </div>
@@ -611,10 +594,6 @@ function SingleLive({
           quiet={pendingText}
           disabled={disabled || (!working && (snap.models.asr === "LOADING" || snap.models.asr === "UNAVAILABLE"))}
         />
-        <p className="muted small" style={{ textAlign: "center", margin: 0 }}>
-          {en ? "Limited local demo. Audio is never stored or sent. Not for medical care."
-            : "Bản thử cục bộ giới hạn. Không lưu hay gửi âm thanh. Không dùng trong khám chữa bệnh."}
-        </p>
       </section>
 
       <SessionAside history={history} />
@@ -868,35 +847,3 @@ const RecordDock = memo(function RecordDock({
     </div>
   );
 });
-
-function ShortcutHelp() {
-  const rows: [string[], string][] = [
-    [["F1"], "Bắt đầu / dừng nói"],
-    [["Space"], "Nhấn để nói hoặc hủy"],
-    [["F2"], "Đổi chiều dịch"],
-    [["Enter", "F3"], "Dịch câu đã gõ"],
-    [["Esc"], "Dừng đọc hoặc hủy"],
-    [["Ctrl", "M"], "Đổi chế độ dịch"],
-    [["F4"], "Phụ đề toàn màn hình"],
-  ];
-  return (
-    <div id="kb-help" className="kb-help" popover="auto" role="dialog" aria-label="Phím tắt">
-      <h2>Phím tắt</h2>
-      <dl>
-        {rows.map(([keys, what]) => (
-          <div key={what}>
-            <dt>
-              {keys.map((k, i) => (
-                <span key={k}>
-                  {i > 0 && (k === "M" ? " + " : " / ")}
-                  <kbd>{k}</kbd>
-                </span>
-              ))}
-            </dt>
-            <dd>{what}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
