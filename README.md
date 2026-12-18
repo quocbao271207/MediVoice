@@ -20,7 +20,15 @@ Mở [trang đầu](http://127.0.0.1:8080/) hoặc [màn Kí hiệu](http://127.
 2. Sửa trang chào và trình chiếu ở `public/index.html`, `public/style.css`, `public/app.js`. Sửa ứng dụng thử ở `app/`. Mã trong `app/` có ưu tiên cao hơn tệp cùng tên ở `base-2.1.1/src/`.
 3. Chạy `npm run check` để dựng giao diện, kiểm tra TypeScript và chạy các bộ kiểm thử. Xem lại trên máy, gồm camera, hai bộ kí hiệu, phim và dịch câu. Khi cập nhật tài nguyên đã lưu đệm, kiểm tra phiên bản trong `public/sw.js`.
 4. Kiểm tra `git status` và `git diff`, đưa cả mã đã sửa cùng bản dựng mới vào commit rồi chạy `git push origin HEAD:codex/web-qr`. Nếu cần người khác duyệt, tạo nhánh từ `codex/web-qr` và chọn chính nhánh này làm đích của pull request.
-5. Chỉ phát hành lên Vercel sau khi đã kiểm tra bản xem trước và được cấp quyền cho dự án. Giữ nguyên tên miền để mã QR đã in tiếp tục hoạt động. Không đưa `.vercel`, tệp môi trường, dữ liệu người dùng, khóa truy cập hoặc bản ghi camera vào Git.
+5. Sau khi đẩy, xem trạng thái Vercel tại commit trên GitHub. Mở [trang quầy](https://medivoice-edge.vercel.app/) khi triển khai thành công và thử lại hai lựa chọn trên màn hình đầu.
+
+## Phát hành tự động
+
+**Mỗi lần đẩy lên `codex/web-qr` sẽ kích hoạt phát hành lên trang QR đang dùng.** Người có quyền ghi GitHub có thể triển khai bằng chính tài khoản của mình. Hãy nhận lời mời GitHub trước. Khi cần thử nghiệm riêng, làm việc trên một nhánh khác rồi gửi pull request về `codex/web-qr` sau khi kiểm tra.
+
+Dự án Vercel `medivoice-edge` theo dõi nhánh `codex/web-qr`. Vercel cài phụ thuộc theo tệp khóa, chạy `npm run check` trên Node.js 24 rồi phục vụ thư mục `public/`. Nếu quá trình dựng hoặc kiểm thử thất bại, bản đã phát hành trước đó vẫn phục vụ khách. Xem lỗi trong trạng thái kiểm tra của commit. Để hoàn tác một thay đổi đã phát hành, tạo commit hoàn tác bằng `git revert`, kiểm tra và đẩy lại lên nhánh web.
+
+Giữ nguyên tên miền để mã QR đã in tiếp tục hoạt động. Quyền vào bảng điều khiển Vercel do chủ dự án quản lý riêng. Không đưa `.vercel`, tệp môi trường, dữ liệu người dùng, khóa truy cập hoặc bản ghi camera vào Git.
 
 ## Trải nghiệm tại quầy
 
@@ -85,8 +93,6 @@ Kiểm tra riêng sáu tệp phim, ảnh, âm thanh và nhận giọng bằng `p
 Mô hình dịch của Mozilla đã nằm trong `public/mt/weights`. Công cụ dựng chỉ tải lại tệp thiếu hoặc sai mã SHA-256 theo `public/mt/catalog.js`. Nếu thay phiên bản, cập nhật đồng thời manifest, runtime, tên cache trong `public/mt/client.js` và `public/sw.js`. Tệp JavaScript của Bergamot lấy từ [mã nguồn Firefox](https://github.com/mozilla-firefox/firefox/blob/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/bergamot-translator.js). Công cụ build kiểm tra mã băm của hai mô hình kí hiệu và sáu tệp chạy MediaPipe, ONNX Runtime trong `public/api/sign/assets`.
 
 Thử đủ sáu chiều bằng câu ngoài kho, hủy tải và mở lại khi mất mạng. Bật camera từng bộ, kiểm tra số nhãn trong Tập kí và xác nhận camera dừng khi chuyển mục. Thử hủy mic, xóa phiên, phát và dừng video. Kiểm tra từ chối quyền mic và camera. Đối chiếu danh sách tệp public trước khi phát hành.
-
-Dự án Vercel có tên `medivoice-edge`. Kiểm tra `vercel deploy --prod --dry --json` trước khi phát hành. Ngoài `public/` chỉ có `vercel.json` và `.vercelignore`. Chạy `vercel deploy --prod` tại thư mục này khi có lệnh phát hành. Chỉ dùng tên miền production cho bản in. Kiểm tra QR lại sau khi đổi tên miền.
 
 ## Tái tạo tài nguyên
 
