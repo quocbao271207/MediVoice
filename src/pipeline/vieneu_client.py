@@ -91,6 +91,9 @@ class VieNeuClient:
             raise FileNotFoundError(f"Missing VieNeu model bundle: {self.hf_home}")
         self._discard_process()
         env = dict(os.environ, HF_HUB_OFFLINE="1", PYTHONIOENCODING="utf-8")
+        if os.name == "nt":
+            # The separate speech process also loads NumPy alongside ONNX Runtime.
+            env.setdefault("OPENBLAS_NUM_THREADS", "1")
         creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         proc = subprocess.Popen(
             [str(self.python), str(self.server), "--hf-home", str(self.hf_home)],

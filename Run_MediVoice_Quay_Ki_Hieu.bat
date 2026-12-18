@@ -14,6 +14,8 @@ set "TRANSFORMERS_OFFLINE=1"
 set "PYTHONNOUSERSITE=1"
 set "PYTHONIOENCODING=utf-8"
 set "PYTHONUTF8=1"
+rem Limit NumPy scratch buffers on PCs also running the translation engines.
+if not defined OPENBLAS_NUM_THREADS set "OPENBLAS_NUM_THREADS=1"
 set "MEDIVOICE_WEB_LAN=0"
 if "%MEDIVOICE_SIGN_RECORDINGS%"=="" set "MEDIVOICE_SIGN_RECORDINGS=%~dp0..\MediVoice_Quay_Ki_Hieu"
 for %%I in ("%MEDIVOICE_SIGN_RECORDINGS%") do set "MEDIVOICE_SIGN_RECORDINGS=%%~fI"

@@ -15,7 +15,7 @@ cd MediVoice
 .\Run_MediVoice.bat
 ```
 
-Cũng có thể nhấp đúp từng tệp BAT. Trình cài tải Python 3.12, các thư viện Windows, trọng số và tài nguyên đúng phiên bản. Không cần cài Python, Node.js hay Git LFS trước. Giữ cửa sổ cài đặt mở cho đến khi tự kiểm tra hoàn tất. Nếu mất mạng, chạy lại cùng lệnh. Tệp đã tải được kiểm tra SHA-256 và dùng lại. Nếu một tệp đã có khác bản quy định, hãy sao lưu tệp đó ra ngoài trước khi chạy lại.
+Cũng có thể nhấp đúp từng tệp BAT. Trình cài tải Python 3.12, các thư viện Windows, trọng số và tài nguyên đúng phiên bản. Không cần cài Python, Node.js hay Git LFS trước. Giữ cửa sổ cài đặt mở cho đến khi tự kiểm tra hoàn tất. Nếu mất mạng, chạy lại cùng lệnh. Tệp đã tải được kiểm tra SHA-256 và dùng lại. Khi bộ nhớ trống thấp, đóng các phiên MediVoice khác trước khi mở bản mới. Trình mở Windows mặc định dùng một luồng OpenBLAS nếu bạn chưa đặt `OPENBLAS_NUM_THREADS`. Nếu một tệp đã có khác bản quy định, hãy sao lưu tệp đó ra ngoài trước khi chạy lại.
 
 * Mở `Run_MediVoice.bat` để dùng ứng dụng. Trình duyệt truy cập máy chủ cục bộ tại `http://127.0.0.1:8765/`.
 * Mở `Run_MediVoice_Quay_Ki_Hieu.bat` để bổ sung video. Người kí cần đồng ý trước khi ghi hình. Bản ghi mới nằm ngoài thư mục mã nguồn. [Hướng dẫn quay](docs/THEM_VIDEO_CHIEU_NGUOC.md).
