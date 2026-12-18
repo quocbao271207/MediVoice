@@ -14,7 +14,7 @@ Tệp JSON chỉ chứa thông tin nhãn và cấu hình. Camera, mô hình nh�
 
 Tập kí dùng trực tiếp `SignPractice.tsx` của release. Hướng dẫn chữ có đủ 131 + 157 nhãn. Có thể mở thêm `web/public/huong-dan-ki-hieu.html` từ bản cài trên máy khách để xem khung xương. Chỉ đọc dữ liệu khung xương sau khi kiểm tra SHA-256, không chạy HTML hay tải video.
 
-Sau bước ghép, chạy hai lệnh sau từ `booth-web` với Node 24. Bài kiểm tra đọc mẫu và mô hình từ bộ phát hành, không gọi mạng.
+Sau bước ghép, chạy hai lệnh sau từ thư mục gốc nhánh web QR với Node 24. Bài kiểm tra chạy các mô hình đi kèm trên chuyển động mô phỏng, không gọi mạng.
 
 ```sh
 npx --no-install tsc --noEmit -p .stage

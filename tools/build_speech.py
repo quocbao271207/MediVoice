@@ -1,5 +1,6 @@
 """Generate local MP3 sprites for the bilingual phrasebook using Piper and FFmpeg (PyAV)."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -10,7 +11,7 @@ from piper import PiperConfig, PiperVoice, SynthesisConfig
 
 WEB = Path(__file__).resolve().parents[1]
 ASSETS = WEB / "public" / "assets"
-MODELS = WEB.parents[1] / "models/tts"
+MODELS = Path(os.environ.get("MEDIVOICE_TTS_MODELS", WEB / "tmp/models/tts"))
 VOICES = {"vi": "vi_VN-vais1000-medium", "en": "en_US-john-medium"}
 
 

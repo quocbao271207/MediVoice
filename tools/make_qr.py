@@ -51,7 +51,7 @@ def poster(target, url, matrix):
     fonts = Path(os.getenv("WINDIR", "C:/Windows")) / "Fonts"
     for name, file in [("Semi", "seguisb"), ("Bold", "segoeuib"), ("Heavy", "seguibl")]:
         pdfmetrics.registerFont(TTFont(name, str(fonts / (file + ".ttf"))))
-    pdf = Canvas(str(target), pagesize=A5, pageCompression=1)
+    pdf = Canvas(str(target), pagesize=A5, pageCompression=1, invariant=1)
     pdf.setTitle("MediVoice Edge | Quét mã để trải nghiệm")
     pdf.setAuthor("MediVoice Edge")
     pdf.linearGradient(0, 80, WIDTH, HEIGHT, [HexColor("#E9F1FF"), HexColor("#EDFFF9")])
@@ -84,7 +84,7 @@ def poster(target, url, matrix):
     pdf.setLineWidth(0.8)
     pdf.line(WIDTH / 2, 40, WIDTH / 2, 82)
     for x, title, subtitle in [
-        (WIDTH / 4, "Xem demo 20 giây", "Watch the 20-second demo"),
+        (WIDTH / 4, "Xem demo 2 phút", "Watch the 2-minute demo"),
         (WIDTH * 3 / 4, "Thử dịch Việt - Anh", "Try Vietnamese - English"),
     ]:
         label(x, 67, title, 14.5, centered=True)
@@ -97,20 +97,24 @@ def poster(target, url, matrix):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("url", help="Production root, e.g. https://example.org")
-    parser.add_argument("--out", type=Path, default=WEB.parent / "output/pdf")
+    parser.add_argument("--out", type=Path, default=WEB / "qr")
     args = parser.parse_args()
     root = urlsplit(args.url)
     if (root.scheme != "https" or not root.hostname or root.hostname != root.netloc
             or root.path not in ("", "/") or root.query or root.fragment):
         parser.error("Provide a stable HTTPS origin without query parameters or paths.")
-    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, box_size=48, border=5)
-    qr.add_data(args.url)
-    qr.make(fit=True)
+    home = f"https://{root.hostname}/"
     args.out.mkdir(parents=True, exist_ok=True)
-    poster(args.out / "MediVoice-QR-A5.pdf", args.url, qr.get_matrix())
-    qr.make_image(fill_color=INK, back_color="white").save(
-        args.out / "MediVoice-QR.png", dpi=(600, 600)
-    )
+    for filename, url in [
+        ("MediVoice-QR.png", home),
+        ("MediVoice-QR-VSL-ASL.png", home + "app/?lang=vi#/ki-hieu"),
+    ]:
+        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, box_size=48, border=5)
+        qr.add_data(url)
+        qr.make(fit=True)
+        qr.make_image(fill_color=INK, back_color="white").save(args.out / filename, dpi=(600, 600))
+        if url == home:
+            poster(args.out / "MediVoice-QR-A5.pdf", home, qr.get_matrix())
 
 
 if __name__ == "__main__":

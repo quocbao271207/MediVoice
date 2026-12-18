@@ -6,7 +6,7 @@ import { pairs } from '../../public/phrases.js';
 import { webMT, nativeMT, sign } from './probes.mjs';
 
 const dir = import.meta.dirname;
-const resultsDir = join(dir, '../../../tmp/android-live-qa');
+const resultsDir = join(dir, '../../tmp/android-live-qa');
 mkdirSync(resultsDir, {recursive:true});
 process.env.TEMP = process.env.TMP = resultsDir;
 const web = 'https://medivoice-edge.vercel.app/app/?lang=vi';

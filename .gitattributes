@@ -1,0 +1,5 @@
+* text=auto eol=lf
+public/** -text
+# Preserve the upstream WASM runtime byte for byte for its integrity check.
+public/api/sign/assets/wasm/vision_wasm_internal.js binary
+qr/** binary

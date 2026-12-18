@@ -1,4 +1,28 @@
-# MediVoice Edge v2.1.1 tại quầy
+# MediVoice Edge · Web QR tại quầy
+
+[Trang quầy](https://medivoice-edge.vercel.app/) · [Thử camera kí hiệu](https://medivoice-edge.vercel.app/app/?lang=vi#/ki-hieu) · [QR trang quầy](qr/MediVoice-QR.png) · [Bảng A5](qr/MediVoice-QR-A5.pdf)
+
+Nhánh `codex/web-qr` chứa toàn bộ trang quầy, phim FINAL v2, mô hình chạy trong trình duyệt và công cụ dựng. Web giữ giao diện v2.1.1 đang dùng tại quầy. [Nhánh main](https://github.com/quocbao271207/MediVoice/tree/main) quản lý ứng dụng cài đặt đa nền tảng.
+
+## Chạy trên máy
+
+```sh
+git clone --single-branch --branch codex/web-qr https://github.com/quocbao271207/MediVoice.git MediVoice-web-QR
+cd MediVoice-web-QR
+python -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+Mở [trang đầu](http://127.0.0.1:8080/) hoặc [màn Kí hiệu](http://127.0.0.1:8080/app/?lang=vi#/ki-hieu). Bản đã dựng có sẵn trong `public/`. Có thể thay lệnh `python` bằng `python3` trên macOS hoặc Linux. Khi thử bằng điện thoại, dùng HTTPS để trình duyệt cho phép mở camera và mic.
+
+## Sửa và bàn giao
+
+1. Chạy `npm ci --ignore-scripts` với Node.js 24 ở thư mục gốc của nhánh này.
+2. Sửa trang chào và trình chiếu ở `public/index.html`, `public/style.css`, `public/app.js`. Sửa ứng dụng thử ở `app/`. Mã trong `app/` có ưu tiên cao hơn tệp cùng tên ở `base-2.1.1/src/`.
+3. Chạy `npm run check` để dựng giao diện, kiểm tra TypeScript và chạy các bộ kiểm thử. Xem lại trên máy, gồm camera, hai bộ kí hiệu, phim và dịch câu. Khi cập nhật tài nguyên đã lưu đệm, kiểm tra phiên bản trong `public/sw.js`.
+4. Kiểm tra `git status` và `git diff`, đưa cả mã đã sửa cùng bản dựng mới vào commit rồi chạy `git push origin HEAD:codex/web-qr`. Nếu cần người khác duyệt, tạo nhánh từ `codex/web-qr` và chọn chính nhánh này làm đích của pull request.
+5. Chỉ phát hành lên Vercel sau khi đã kiểm tra bản xem trước và được cấp quyền cho dự án. Giữ nguyên tên miền để mã QR đã in tiếp tục hoạt động. Không đưa `.vercel`, tệp môi trường, dữ liệu người dùng, khóa truy cập hoặc bản ghi camera vào Git.
+
+## Trải nghiệm tại quầy
 
 Trang tĩnh cho khách tham quan. Thư mục `public` chứa toàn bộ nội dung phục vụ khách. Không chạy dịch vụ Python của bản Windows hoặc kết nối RB3. Đây là bản trải nghiệm, không dùng để khám chữa bệnh.
 
@@ -16,7 +40,7 @@ Trong **Dịch → Hội thoại**, dùng một ô **Cặp dịch** để chọn
 
 ## Cập nhật giao diện Sign
 
-- [QR mở Kí hiệu](../output/pdf/MediVoice-QR-VSL-ASL.png) vào thẳng màn chọn bộ VSL/ASL. Khách chủ động bật camera và cấp quyền. Đổi camera trước hoặc sau trong Giao tiếp và Tập kí. Kết thúc luồng cũ trước khi nhận khung hình từ camera mới. Đổi người hoặc camera sẽ ngắt đoạn kí đang xử lý, bản nháp đã nhận được giữ lại.
+- [QR mở Kí hiệu](qr/MediVoice-QR-VSL-ASL.png) vào thẳng màn chọn bộ VSL/ASL. Khách chủ động bật camera và cấp quyền. Đổi camera trước hoặc sau trong Giao tiếp và Tập kí. Kết thúc luồng cũ trước khi nhận khung hình từ camera mới. Đổi người hoặc camera sẽ ngắt đoạn kí đang xử lý, bản nháp đã nhận được giữ lại.
 - Mục Kí hiệu chỉ dịch từ camera. Sửa nhãn khi cần rồi chọn Dịch. Tra một nhãn Việt–Anh theo bộ hướng dẫn trước khi dùng mô hình dịch câu, giữ tên đánh vần và số. Người dùng tự bấm Đọc sau khi đối chiếu. Các màn dịch thông thường vẫn có mic.
 - Trên iPhone, các mục Học được ghim trong khung, nội dung cuộn dọc. Đổi màn không thêm các mục vào lịch sử Safari. Không chặn thao tác Back chủ động trên thanh trình duyệt.
 - Xem [quy trình đo Android thật](tools/android/README.md). Kết quả kiểm thử WebKit trên Windows không thay cho số đo của iPhone hay Android.
@@ -49,21 +73,16 @@ Ba nhãn VSL chưa có mẫu kiểm thử là Khó chịu, Sợ hãi và Thoải
 
 ## Kiểm tra và phát hành
 
-Chạy trong thư mục này bằng Node 24 và npm. Thư mục `base-2.1.1` chứa các tệp nguồn mà bản quầy dùng từ ứng dụng 2.1.1. Trước khi dựng, khôi phục `models/sign`, `models/mediapipe` và `models/ort` tại gốc kho theo hướng dẫn ứng dụng. Python 3.12 tải phim, ảnh bìa, âm thanh tổng hợp và hai gói Vosk từ trang quầy công khai. Script đối chiếu kích thước và SHA-256 trước khi lưu. Có thể dùng `python tools/build_asr.py` để tạo lại hai gói Vosk từ nguồn chính thức khi cần. Công cụ build sao chép mã giao diện vào `.stage`, áp dụng các thay đổi từ `app` rồi xuất tệp tĩnh dưới `public`. Thư mục `public/app` được tạo lại mỗi lần build. Xem [giao tiếp nội bộ giữa các màn hình](contract.md).
+Công cụ dựng chép giao diện nền từ `base-2.1.1` vào `.stage`, ghép các thay đổi từ `app` và tạo lại `public/app`. Mọi thứ cần cho lần dựng nằm trong nhánh này sau khi cài các gói npm. Sửa các tệp nguồn vì lần dựng sau sẽ ghi đè `.stage` và `public/app`. Xem [giao tiếp nội bộ giữa các màn hình](contract.md).
 
 ```sh
-python tools/restore_public.py
 npm ci --ignore-scripts
-npm run bundle
-npx --no-install tsc --noEmit -p .stage
-npm test
-node --test .stage/src/sign/booth.test.mjs
-python -m http.server 8080 --bind 127.0.0.1 --directory public
+npm run check
 ```
 
-Để chạy thử tại máy, dùng `python -m http.server 8080 --bind 127.0.0.1 --directory public` rồi mở [trang quầy cục bộ](http://127.0.0.1:8080/).
+Kiểm tra riêng sáu tệp phim, ảnh, âm thanh và nhận giọng bằng `python tools/restore_public.py` với Python 3.11 trở lên. Công cụ lấy lại tệp còn thiếu từ trang quầy và xác minh theo `tools/media.json`. Khi thay tài nguyên, cập nhật mã băm và kích thước tương ứng.
 
-Lần build đầu tải các tệp từ Mozilla theo phiên bản và SHA-256 trong `public/mt/catalog.js`. Các lần sau dùng lại tệp hợp lệ. Nếu thay phiên bản, cập nhật đồng thời manifest, runtime, tên cache trong `public/mt/client.js` và `public/sw.js`. Tệp JavaScript của Bergamot lấy từ [mã nguồn Firefox](https://github.com/mozilla-firefox/firefox/blob/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/bergamot-translator.js). Công cụ build kiểm tra lại mã băm của hai mô hình kí hiệu trước khi sao chép.
+Mô hình dịch của Mozilla đã nằm trong `public/mt/weights`. Công cụ dựng chỉ tải lại tệp thiếu hoặc sai mã SHA-256 theo `public/mt/catalog.js`. Nếu thay phiên bản, cập nhật đồng thời manifest, runtime, tên cache trong `public/mt/client.js` và `public/sw.js`. Tệp JavaScript của Bergamot lấy từ [mã nguồn Firefox](https://github.com/mozilla-firefox/firefox/blob/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/bergamot-translator.js). Công cụ build kiểm tra mã băm của hai mô hình kí hiệu và sáu tệp chạy MediaPipe, ONNX Runtime trong `public/api/sign/assets`.
 
 Thử đủ sáu chiều bằng câu ngoài kho, hủy tải và mở lại khi mất mạng. Bật camera từng bộ, kiểm tra số nhãn trong Tập kí và xác nhận camera dừng khi chuyển mục. Thử hủy mic, xóa phiên, phát và dừng video. Kiểm tra từ chối quyền mic và camera. Đối chiếu danh sách tệp public trước khi phát hành.
 
@@ -71,8 +90,12 @@ Dự án Vercel có tên `medivoice-edge`. Kiểm tra `vercel deploy --prod --dr
 
 ## Tái tạo tài nguyên
 
-- Khi sửa câu, chạy `tools/build_speech.py` bằng môi trường Python dự án có Piper, PyAV và ONNX Runtime. Chuyển đồng thời hai MP3, speech.json và phrases.js, tăng phiên bản cache của sw.js. Kiểm tra lại giọng ở các câu đã sửa.
+- Khi sửa câu, đặt biến `MEDIVOICE_TTS_MODELS` trỏ tới thư mục `models/tts` của bộ giọng Piper rồi chạy `tools/build_speech.py` bằng môi trường Python dự án có Piper, PyAV và ONNX Runtime. Chuyển đồng thời hai MP3, speech.json và phrases.js, tăng phiên bản cache của sw.js. Kiểm tra lại giọng ở các câu đã sửa.
 - Nguồn và giấy phép nằm trong `public/assets/credits.txt` và `public/asr/NOTICE.txt`. Hai mô hình nhỏ giữ nguyên nội dung từng tệp, nén dạng tar.gz trong thư mục model. Đổi tên gói nếu thay mô hình vì Vosk lưu theo URL.
 - Nếu cần tải lại mô hình, chạy `python tools/build_asr.py` từ thư mục này để kiểm tra SHA-256 của hai bản phát hành và đóng lại gói.
 - `tools/split_worker.py` nhận đường dẫn dist/vosk.js của gói npm vosk-browser 0.0.8. Tệp worker tách biệt có chính sách thực thi riêng cho Emscripten. Trang chính chỉ chạy mã cùng nguồn.
-- `tools/make_qr.py` nhận địa chỉ HTTPS đã xác minh, dùng qrcode, Pillow và ReportLab để xuất PNG cùng bảng A5.
+- `tools/make_qr.py` nhận địa chỉ HTTPS đã xác minh, dùng qrcode, Pillow và ReportLab để xuất hai PNG cùng bảng A5 vào `qr/`.
+
+## Giấy phép
+
+Mã nguồn dùng [AGPL-3.0](LICENSE). Mô hình, thư viện và nội dung nghe nhìn có điều khoản riêng. Xem [thông báo thư viện](public/third-party.txt), [nguồn mô hình kí hiệu](public/assets/sign-notices.txt) và [ghi công nội dung](public/assets/credits.txt).

@@ -2,11 +2,11 @@
 
 Đặt MEDIVOICE_ADB nếu adb chưa có trong PATH. Kết quả chỉ ghi vào tmp/android-live-qa.
 
-Chạy từ thư mục `research` bằng Node 24 trong PowerShell. Lệnh đầu chỉ kiểm tra kết nối và câu thử. Lệnh thứ hai chạy phép đo.
+Chạy từ thư mục gốc nhánh web QR bằng Node 24 trong PowerShell. Lệnh đầu chỉ kiểm tra kết nối và câu thử. Lệnh thứ hai chạy phép đo.
 
 ~~~powershell
-node .\booth-web\tools\android\run.mjs
-node .\booth-web\tools\android\run.mjs --run
+node .\tools\android\run.mjs
+node .\tools\android\run.mjs --run
 ~~~
 
 Dùng một thiết bị Android thật đã cho phép ADB. Giữ màn hình mở và Chrome ở tiền cảnh khi đo web. Script loại các dấu hiệu giả lập phổ biến. Cần xác nhận đang dùng phần cứng thật trước khi công bố kết quả.

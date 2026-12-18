@@ -1,4 +1,4 @@
-// From booth-web after assembly: node --test .stage/src/sign/booth.test.mjs
+// From the repository root after npm run bundle: node --test .stage/src/sign/booth.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -6,9 +6,9 @@ import { signRequest, clearSignData } from "../signLocal.ts";
 import { loadGuidePack } from "./guideData.ts";
 import { loadModel, modelMeta } from "./models.ts";
 import { practiceSigns } from "./practice.ts";
+import { performSign, randomSigner, rng } from "./synth.ts";
 
-const release = "../..";
-const weights = (file) => readFile(release + "/models/sign/" + file);
+const weights = (file) => readFile("./public/api/sign/assets/model/" + file);
 const base = "/api/sign/templates/vsl";
 
 test("templates stay in RAM, validate landmarks, isolate copies and support deletion and reset", async (t) => {
@@ -74,29 +74,20 @@ test("the whole practice vocabulary is available before loading weights, includi
   assert.equal(vsl.size, 131);
   assert.equal(await loadModel("vsl_basic", "vi"), vsl);
   assert.deepEqual(requested.filter(n => n.endsWith(".onnx")), ["vsl_basic.onnx"]);
-  // Run both real ONNX models on a deterministic synthetic motion. If the original
-  // test fixture is installed, keep the parity check on its first clip too.
-  const frames = Array.from({ length: 68 }, (_, i) => ({
-    t: i * 40, w: 320, h: 360,
-    pose: [[.5,.25],[.55,.22],[.45,.22],[.58,.26],[.42,.26],[.7,.46],[.3,.46],
-      [.73,.72],[.29,.72],[.6,.56],[.36,.94],[.64,.97],[.36,.97]],
-    hands: [{ side: "R", lm: Array.from({length: 21}, (_, j) => [
-      .58 + .07 * Math.sin(i / 8) + .01 * (j % 5), .51 - .01 * (j % 4), -.005 * j,
-    ]) }],
-  }));
-  let fixture;
-  try {
-    const { clips } = JSON.parse(await readFile(release + "/web/tests/fixtures/viesign_test_clips.json"));
-    fixture = clips[0].frames;
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-  for (const input of fixture ? [frames, fixture] : [frames]) {
-    for (const model of [vsl, asl]) {
-      const result = await model.classify(input);
-      assert.ok(result.nbest.length > 0);
-      assert.ok(result.nbest.every(c => Number.isFinite(c.p) && c.p >= 0 && c.p <= 1));
-    }
+  // Exercise both real ONNX models with repeatable synthetic motion. No target gloss is implied.
+  const signer = randomSigner(rng(211));
+  const frames = performSign({
+    shape: "OPEN5", endShape: "B", orient: "palmOutUp", loc: "neutral", move: "arc", hands: "sym",
+  }, signer, 42);
+  const noHands = frames.map(frame => ({ ...frame, hands: [] }));
+  for (const model of [vsl, asl]) {
+    const result = await model.classify(frames);
+    assert.equal(result.nbest.length, 6);
+    assert.ok(result.nbest.every(c => Number.isFinite(c.p) && c.p >= 0 && c.p <= 1));
+    assert.ok(result.nbest.every((c, i, all) => !i || all[i - 1].p >= c.p));
+    const empty = await model.classify(noHands);
+    assert.equal(empty.rejected, true);
+    assert.deepEqual(empty.nbest, []);
   }
 });
 

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { prepareTranslation } from './prepare-translation.mjs';
 
 const site = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), '..'));
-const release = resolve(site, 'base-2.1.1');
+const release = join(site, 'base-2.1.1');
 const stage = join(site, '.stage');
 const app = join(site, 'public/app');
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
@@ -86,26 +86,22 @@ amend('screens/Settings.tsx',
   ['Cổng an toàn: {sys.settings.safety_gate === "block" ? "chặn câu sai số, liều, phủ định" : "cảnh báo vàng"}',
     'Bản thử chưa kiểm tra số, liều và phủ định. Hãy đối chiếu trước khi bấm phát.']);
 await prepareTranslation(site);
-// Copy only the release inference assets. Never publish videos, training data or visitor templates.
+// Validate the shipped inference assets in place. The booth is independent of the desktop kit.
 const signs = join(site, 'public/api/sign/assets');
-for (const folder of ['wasm', 'ort', 'model']) mkdirSync(join(signs, folder), { recursive: true });
-for (const file of ['hand_landmarker.task', 'pose_landmarker_lite.task', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm']) {
-  cpSync(join(site, '../../models/mediapipe', file), join(signs, file));
-}
-for (const file of ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) {
-  cpSync(join(site, '../../models/ort', file), join(signs, 'ort', file));
+const runtime = json(join(site, 'tools/sign-runtime.json'));
+for (const [file, hash] of Object.entries(runtime)) {
+  const bytes = readFileSync(join(signs, file));
+  if (createHash('sha256').update(bytes).digest('hex') !== hash) throw new Error('Unexpected runtime ' + file);
 }
 for (const [pack, count, hash] of [
   ['vsl_basic', 131, 'b3a8b37314dd3770ae25ae673db288177a8ee71c33d457cd96396ac7a40337e5'],
   ['asl_basic', 157, '4f1b0f474d0019895bd10a42053e353370a5f58e8de5600d333b57303d702572'],
 ]) {
-  const src = join(site, '../../models/sign', pack);
+  const src = join(signs, 'model', pack);
   const meta = json(src + '.json');
   const bytes = readFileSync(src + '.onnx');
   if (meta.pack !== pack || meta.labels.length !== count || !hash.startsWith(meta.sha) ||
       createHash('sha256').update(bytes).digest('hex') !== hash) throw new Error('Unexpected model ' + pack);
-  writeFileSync(join(signs, 'model', pack + '.onnx'), bytes);
-  cpSync(src + '.json', join(signs, 'model', pack + '.json'));
 }
 const mit = read(join(site, 'node_modules/react/LICENSE'));
 const credits = [

@@ -6,7 +6,12 @@ media
 *.md
 node_modules
 .stage
-base-2.1.1
 /app
 package*.json
 package-lock.json
+/base-2.1.1
+/qr
+/tmp
+LICENSE
+.gitattributes
+.gitignore
