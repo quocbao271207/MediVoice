@@ -107,6 +107,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     for filename, url in [
         ("MediVoice-QR.png", home),
+        ("MediVoice-QR-App.png", home + "app/?lang=vi"),
         ("MediVoice-QR-VSL-ASL.png", home + "app/?lang=vi#/ki-hieu"),
     ]:
         qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_Q, box_size=48, border=5)

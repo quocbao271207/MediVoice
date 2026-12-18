@@ -23,6 +23,36 @@ function updateBar() {
   });
 }
 updateBar();
+(function showChromeHintInWebView() {
+  const ua = navigator.userAgent || "";
+  if (!/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|BytedanceWebview|;\s*wv\)/i.test(ua)) return;
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua);
+  if (!android && !ios) return;
+  const target = location.href;
+  const chromeHref = android
+    ? `intent://${location.host}${location.pathname}${location.search}${location.hash}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(target)};end`
+    : `googlechromes://${location.host}${location.pathname}${location.search}${location.hash}`;
+  const bar = document.createElement("div");
+  bar.className = "open-chrome-bar";
+  bar.setAttribute("role", "region");
+  const msg = document.createElement("span");
+  msg.textContent = android
+    ? "Mở bằng Google Chrome để thu âm chuẩn nhất."
+    : "Mở bằng Chrome hoặc ••• → Safari để thu âm chuẩn nhất.";
+  const link = document.createElement("a");
+  link.className = "open-chrome-btn";
+  link.href = chromeHref;
+  link.textContent = "Mở bằng Chrome";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "open-chrome-close";
+  close.setAttribute("aria-label", "Đóng");
+  close.textContent = "✕";
+  close.addEventListener("click", () => bar.remove());
+  bar.append(msg, link, close);
+  document.body.prepend(bar);
+})();
 // A restored page must not reveal a previous visitor's in-memory drafts or open summary.
 window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 new MutationObserver(updateBar).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
