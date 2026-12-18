@@ -303,25 +303,14 @@ export async function speak(value, lang, slow = false) {
 }
 
 const recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
-const localNativeMic = new Set();
 
 export async function canListen(lang) {
   if (!globalThis.isSecureContext || !locale[lang]) return false;
   if (recognition) {
     nativeMic.add(lang);
-    if (recognition.available && 'processLocally' in recognition.prototype) {
-      try {
-        const result = await recognition.available({ langs: [locale[lang]], processLocally: true });
-        if (result === 'available') localNativeMic.add(lang);
-        else localNativeMic.delete(lang);
-      } catch {
-        localNativeMic.delete(lang);
-      }
-    }
     return true;
   }
   nativeMic.delete(lang);
-  localNativeMic.delete(lang);
   return Boolean(models[lang] && globalThis.WebAssembly && globalThis.AudioWorkletNode &&
     globalThis.Worker && globalThis.AudioContext && navigator.mediaDevices?.getUserMedia);
 }
@@ -347,12 +336,23 @@ async function micPermissionState() {
   }
 }
 
-function listenNative(lang, signal, onStart, knownGranted = false) {
+// Merge speech chunks safely without Android Chrome's cumulative duplication bug.
+function appendSpeechChunk(acc, piece) {
+  const clean = (piece || '').trim();
+  if (!clean) return acc;
+  if (!acc) return clean;
+  const a = acc.toLowerCase();
+  const b = clean.toLowerCase();
+  if (b === a) return acc;
+  if (b.startsWith(a)) return clean;
+  if (a.endsWith(b)) return acc;
+  return acc + ' ' + clean;
+}
+
+function listenNative(lang, signal, onStart, knownGranted = false, onInterim) {
   return new Promise((resolve, reject) => {
     const recognizer = new recognition();
-    if (localNativeMic.has(lang) && 'processLocally' in recognizer) {
-      try { recognizer.processLocally = true; } catch {}
-    }
+    // Always use the browser's full-accuracy SpeechRecognition (Google/Apple); do not force weak local packs.
     recognizer.lang = locale[lang];
     recognizer.continuous = false;
     recognizer.interimResults = true;
@@ -360,9 +360,11 @@ function listenNative(lang, signal, onStart, knownGranted = false) {
 
     let settled = false;
     let started = false;
+    let bestFinal = '';
     let bestTranscript = '';
     let startFallbackTimer = null;
     let captureTimer = null;
+    let finalSettleTimer = null;
     let stopFlushTimer = null;
     // Safety timeout only if the browser permission dialog is ignored forever.
     let permTimer = setTimeout(() => {
@@ -381,7 +383,7 @@ function listenNative(lang, signal, onStart, knownGranted = false) {
       try { onStart?.(); } catch {}
       captureTimer = setTimeout(() => {
         try { recognizer.stop(); } catch {}
-        stopFlushTimer = setTimeout(() => finish(bestTranscript), 600);
+        stopFlushTimer = setTimeout(() => finish(bestFinal || bestTranscript), 800);
       }, 8000);
     };
 
@@ -391,6 +393,7 @@ function listenNative(lang, signal, onStart, knownGranted = false) {
       clearTimeout(permTimer);
       clearTimeout(startFallbackTimer);
       clearTimeout(captureTimer);
+      clearTimeout(finalSettleTimer);
       clearTimeout(stopFlushTimer);
       signal.removeEventListener('abort', abort);
       recognizer.onstart = recognizer.onaudiostart = recognizer.onsoundstart =
@@ -422,18 +425,29 @@ function listenNative(lang, signal, onStart, knownGranted = false) {
       let interimText = '';
       for (let i = 0; i < event.results.length; i++) {
         const res = event.results[i];
-        const part = res[0]?.transcript || '';
-        if (res.isFinal) finalText += (finalText ? ' ' : '') + part.trim();
-        else interimText += (interimText ? ' ' : '') + part.trim();
+        const alt = res[0];
+        const part = alt?.transcript || '';
+        // Android Chrome sometimes emits interim chunks with isFinal=true and confidence=0.
+        const trulyFinal = res.isFinal && (alt?.confidence === undefined || alt.confidence > 0 || !interimText);
+        if (trulyFinal) finalText = appendSpeechChunk(finalText, part);
+        else interimText = appendSpeechChunk(interimText, part);
       }
-      bestTranscript = (finalText + (finalText && interimText ? ' ' : '') + interimText).trim();
-      if (finalText.trim()) finish(finalText);
+      if (finalText) bestFinal = appendSpeechChunk(bestFinal, finalText);
+      bestTranscript = appendSpeechChunk(bestFinal, interimText);
+      if (bestTranscript) {
+        try { onInterim?.(bestTranscript); } catch {}
+      }
+      // Let onend deliver the complete utterance cleanly; only use a short settle fallback if onend lags.
+      clearTimeout(finalSettleTimer);
+      if (bestFinal && !interimText) {
+        finalSettleTimer = setTimeout(() => finish(bestFinal), 450);
+      }
     };
 
     recognizer.onerror = event => {
       const code = event?.error || '';
-      if (bestTranscript && (code === 'no-speech' || code === 'aborted')) {
-        finish(bestTranscript);
+      if ((bestFinal || bestTranscript) && (code === 'no-speech' || code === 'aborted')) {
+        finish(bestFinal || bestTranscript);
         return;
       }
       const err = new Error(code || 'Speech error');
@@ -442,20 +456,21 @@ function listenNative(lang, signal, onStart, knownGranted = false) {
     };
 
     recognizer.onend = () => {
-      if (!started && !bestTranscript) {
+      const result = bestFinal || bestTranscript;
+      if (!started && !result) {
         const err = new Error('not-allowed');
         err.code = knownGranted ? 'no-speech' : 'not-allowed';
         finish('', err);
         return;
       }
-      finish(bestTranscript);
+      finish(result);
     };
 
     try { recognizer.start(); } catch (err) { finish('', err); }
   });
 }
 
-export async function listen(lang, onStart) {
+export async function listen(lang, onStart, onInterim, onFallback) {
   const signal = startAudio();
   const perm = await micPermissionState();
   signal.throwIfAborted();
@@ -466,12 +481,13 @@ export async function listen(lang, onStart) {
   }
   if (nativeMic.has(lang)) {
     try {
-      return await listenNative(lang, signal, onStart, perm === 'granted');
+      return await listenNative(lang, signal, onStart, perm === 'granted', onInterim);
     } catch (err) {
       signal.throwIfAborted();
       if (err?.code === 'not-allowed' || err?.code === 'audio-capture') throw err;
-      // Fall back to offline Vosk if browser speech service is unavailable (e.g. offline) and Vosk supports this language.
+      // Fall back to offline Vosk if browser speech service is unavailable (e.g. embedded Chromium/Brave/offline).
       if ((err?.code === 'network' || err?.code === 'service-not-allowed') && models[lang]) {
+        try { onFallback?.(err.code); } catch {}
         micEngine ??= await import('./local-mic.js');
         if (!micEngine.ready(lang)) {
           await micEngine.prepare(lang, new URL('./asr/' + models[lang] + '.tar.gz', import.meta.url).href);
@@ -482,6 +498,7 @@ export async function listen(lang, onStart) {
       throw err;
     }
   }
+  try { onFallback?.('unsupported'); } catch {}
   if (!micEngine?.ready(lang)) throw new Error('Download the local pack first');
   return micEngine.capture(lang, signal, onStart);
 }

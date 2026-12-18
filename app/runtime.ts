@@ -377,13 +377,13 @@ async function record(conversation: boolean) {
           continuous: { active: true, started_at: now, segments: [{ phase: "listening", source_text: "" }] },
           conv_run: { after: requestId, started: now, stopped: null },
           recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC", outcome: null,
-          models: { ...snap.models, asr: "READY" },
+          transcript: "", mismatch_warning: null, models: { ...snap.models, asr: "READY" },
         });
       } else {
         update({
           recording: { ...idleRecording, active: true }, busy: true, stage: "RECORDING_MIC",
           continuous: segment("listening"), outcome: null,
-          models: { ...snap.models, asr: "READY" },
+          transcript: "", mismatch_warning: null, models: { ...snap.models, asr: "READY" },
         });
       }
     };
@@ -391,8 +391,24 @@ async function record(conversation: boolean) {
 
     let text = "";
     let micErrorCode = "";
+    const onInterim = (liveText: string) => {
+      if (id !== operation || !liveText) return;
+      update({
+        transcript: liveText,
+        continuous: segment("listening", liveText),
+      });
+    };
+    const onFallback = () => {
+      if (id !== operation) return;
+      update({
+        mismatch_warning: label(
+          "Đang dùng gói offline Vosk (mở bằng Chrome hoặc Safari để nhận giọng chuẩn hơn)",
+          "Using offline Vosk fallback (open in Chrome or Safari for better accuracy)",
+        ),
+      });
+    };
     try {
-      text = (await listen(lang, onCaptureStart)).trim();
+      text = (await listen(lang, onCaptureStart, onInterim, onFallback)).trim();
     } catch (err) {
       micErrorCode = (err as { code?: string } | null)?.code || "";
     }

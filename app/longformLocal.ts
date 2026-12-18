@@ -116,7 +116,21 @@ async function capture(id: number, lang: string, target: string, pair: string) {
     let text = "";
     let micErrCode = "";
     try {
-      text = (await listen(lang, activateListening)).trim();
+      text = (await listen(
+        lang,
+        activateListening,
+        undefined,
+        () => {
+          if (id === session) {
+            update({
+              warning: label(
+                "Đang dùng gói offline Vosk (mở bằng Chrome hoặc Safari để nhận giọng chuẩn hơn).",
+                "Using offline Vosk fallback (open in Chrome or Safari for better accuracy).",
+              ),
+            });
+          }
+        },
+      )).trim();
     } catch (err) {
       micErrCode = (err as { code?: string } | null)?.code || "";
     }

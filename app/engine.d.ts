@@ -15,6 +15,11 @@ export function translate(input: string, from: string, target?: string): Promise
 export function canListen(lang: string): Promise<boolean>;
 export function micPackSize(lang: string): number;
 export function prepareMic(lang: string): Promise<void>;
-export function listen(lang: string, onStart?: () => void): Promise<string>;
+export function listen(
+  lang: string,
+  onStart?: () => void,
+  onInterim?: (text: string) => void,
+  onFallback?: (reason: string) => void,
+): Promise<string>;
 export function cancelAudio(): void;
 export function speak(value: string, lang: string, slow?: boolean): Promise<void>;
