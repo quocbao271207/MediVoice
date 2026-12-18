@@ -1,5 +1,6 @@
 ﻿param([switch]$VerifyOnly)
 $ErrorActionPreference = 'Stop'
+Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
 
 # Check everything before touching the USB device. Paths in the signed-off list
 # mirror the tablet's model directory and are independent of the build machine.

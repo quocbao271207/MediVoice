@@ -4,7 +4,7 @@ Chạy bước khôi phục trọng số nghiên cứu theo [hướng dẫn chí
 
 ## Kiểm tra bộ phát hiện người nói R4
 
-Sau khi cài các thư viện Python trong [requirements-local.txt](requirements-local.txt), chạy lệnh sau từ thư mục `research/`.
+Sau khi cài các thư viện Python trong [requirements-r4.txt](requirements-r4.txt), chạy lệnh sau từ thư mục `research/`.
 
 ```sh
 python -c "import numpy as np; from src.speaker_r4.candidate import CandidateDetector; print(CandidateDetector().detect(np.zeros(16000, dtype=np.float32), 16000))"

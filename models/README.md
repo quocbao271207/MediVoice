@@ -1,20 +1,18 @@
-# models/
+# MediVoice Edge 2.1.2 · Tài nguyên chạy ứng dụng
 
-Model weights are not stored in git. They ship inside the offline package
-(`MediVoiceEdge_<version>_win64_offline.zip`) or can be rebuilt online with
-`scripts/fetch_models.py`. Expected layout (≈1.85 GB):
+Từ thư mục gốc, chạy `01_CAI_MEDIVOICE.bat` để cài Windows. Trên máy có Python 3.11 trở lên, `python scripts/restore.py models` chỉ khôi phục mô hình. Xem [hướng dẫn theo nền tảng](../README.md) trước khi tải.
 
-```
-models/
-  asr/ct2/phowhisper-small-int8/     252 MB  Vietnamese ASR (faster-whisper INT8)
-  asr/ct2/distil-small-en-int8/      172 MB  English ASR (faster-whisper INT8)
-  mt/ct2/vinai-vi2en-v2-int8/        441 MB  VI→EN MT (CTranslate2 INT8) + tokenizer/
-  mt/ct2/vinai-en2vi-v2-int8/        441 MB  EN→VI MT (CTranslate2 INT8) + tokenizer/
-  tts/vieneu_hf/hub/...              285 MB  VieNeu-TTS v3 Turbo INT8 + MOSS codec (offline HF cache)
-  tts/en_GB-cori-high.onnx(.json)    114 MB  English female voice (Piper)
-  tts/en_US-ryan-high.onnx(.json)    121 MB  English male voice (Piper)
-  tts/vi_VN-vais1000-medium.onnx     63 MB   Vietnamese fallback voice (Piper)
-  mediapipe/                         28 MB   Sign language: MediaPipe hand + pose landmarkers, WASM runtime (browser)
-```
+| Thư mục | Chức năng |
+| --- | --- |
+| `asr` | Nhận diện tiếng nói, ngôn ngữ và đoạn có tiếng nói |
+| `mt` | Dịch Việt ↔ Anh, Trung và Hàn |
+| `tts` | Tổng hợp tiếng nói |
+| `health` | Đọc chữ từ ảnh thiết bị |
+| `sign` | Trọng số và nhãn của 131 kí hiệu VSL, 157 kí hiệu ASL |
+| `mediapipe`, `ort` | Xác định điểm mốc và chạy suy luận trên trình duyệt |
 
-Sources, revisions and licenses: `THIRD_PARTY_NOTICES.md`.
+Các thư mục `sign`, `mediapipe`, `ort` có sẵn trong Git. Trọng số R4 nằm ở [research/models/speaker_r4](../research/models/speaker_r4). Video người thật và ảnh VSL đã được duyệt nằm ở [web/public/ki-hieu-vsl](../web/public/ki-hieu-vsl).
+
+[Danh mục khôi phục](../release/manifest.json) liệt kê từng đường dẫn, kích thước và mã SHA-256. Tệp đưa vào gói phát hành được ghép theo thứ tự ghi trong danh mục. Các tệp dùng chung giữa nhiều nền tảng dùng cùng một mã băm để tránh tải trùng.
+
+Xem [thông báo bên thứ ba](../THIRD_PARTY_NOTICES.md), giấy phép đi kèm từng thư mục và [mô hình nghiên cứu](../research/README_MODELS.md).

@@ -6,7 +6,7 @@
 
 ## Cài trên Windows 10/11 x64
 
-Dùng Git và Internet cho lần đầu. Chọn một đường dẫn ngắn, chẳng hạn `D:\MediVoice`. Nên có 20 GB trống để giải nén và cài thư viện. Đọc [điều kiện của từng mô hình](THIRD_PARTY_NOTICES.md) trước khi tải. Chỉ dùng các thành phần phù hợp với quyền và khu vực của bạn.
+Dùng Git và Internet cho lần đầu. Lấy nhánh `main` để có các sửa lỗi trình cài sau khi đóng gói v2.1.2. Chọn một đường dẫn ngắn, chẳng hạn `D:\MediVoice`. Nên có 20 GB trống để giải nén và cài thư viện. Đọc [điều kiện của từng mô hình](THIRD_PARTY_NOTICES.md) trước khi tải. Chỉ dùng các thành phần phù hợp với quyền và khu vực của bạn.
 
 ```powershell
 git clone --depth 1 https://github.com/quocbao271207/MediVoice.git
@@ -52,4 +52,4 @@ Mã nguồn ứng dụng theo [AGPL-3.0](LICENSE). Trọng số, thư viện, vi
 
 Git chứa mã, giao diện, các mô hình kí hiệu, R4 và thư viện VSL đã cho phép công khai. Kho lưu kết quả huấn luyện và thành phần chạy ứng dụng. Dữ liệu huấn luyện, bản ghi cá nhân, thông tin đăng nhập và khóa kí thiết bị được loại khỏi bản phát hành. Các adapter nghiên cứu có thể cần mô hình nền riêng theo [danh mục nghiên cứu](research/README_MODELS.md).
 
-[Danh mục 2.1.2](release/manifest.json) ánh xạ đường dẫn sang SHA-256 và nguồn. Các gói lớn ở GitHub Releases. Một số trọng số bên thứ ba lấy trực tiếp từ phiên bản cố định trên Hugging Face, gồm HY-MT, Rosetta và NLLB 1.3B. Hãy dùng trình khôi phục để ghép các phần, kiểm tra tệp và đặt vào đúng thư mục. Các tài liệu phát triển có thể mô tả cách cài từ kho nội bộ cũ. Ưu tiên quy trình ở trang này khi dùng bản GitHub công khai.
+[Danh mục 2.1.2](release/manifest.json) ánh xạ đường dẫn sang SHA-256 và nguồn. Các gói lớn ở GitHub Releases. Một số trọng số bên thứ ba lấy trực tiếp từ phiên bản cố định trên Hugging Face, gồm HY-MT, Rosetta và NLLB 1.3B. Hãy dùng trình khôi phục để ghép các phần, kiểm tra tệp và đặt vào đúng thư mục. Kiểm tra trình tải trên máy phát triển bằng `python tests/test_release_restore.py`. Các tài liệu phát triển có thể mô tả cách cài từ kho nội bộ cũ. Ưu tiên quy trình ở trang này khi dùng bản GitHub công khai.
