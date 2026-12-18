@@ -1,0 +1,64 @@
+/* The RB3 portrait kiosk has a fixed header and a separate scrolling workspace. */
+.shell[data-mnav="portrait"] .single {
+  gap: 12px;
+  padding-bottom: 10px;
+}
+.shell[data-mnav="portrait"] .turn {
+  gap: 12px;
+}
+.shell[data-mnav="portrait"] .tx-cards {
+  gap: 10px;
+}
+.shell[data-mnav="portrait"] .target-card:not(.is-blocked):not(.is-advisory) {
+  background: var(--cobalt-mist);
+  border-color: var(--cobalt-tint);
+}
+.shell[data-mnav="portrait"] .target-top .field-label {
+  color: var(--cobalt-deep);
+}
+.shell[data-mnav="portrait"] .source-input::placeholder,
+.shell[data-mnav="portrait"] .tgt-placeholder {
+  color: var(--ink-3);
+}
+.shell[data-mnav="portrait"] .mic-pill {
+  min-height: 58px;
+  font-size: 18px;
+}
+.shell[data-mnav="portrait"] .session-empty {
+  padding: 14px;
+}
+.shell[data-mnav="portrait"] .settings-page {
+  padding-bottom: 16px;
+}
+.shell[data-mnav="portrait"] .df-head,
+.shell[data-mnav="portrait"] .df-top {
+  gap: 10px;
+}
+.shell[data-mnav="portrait"] .deaf:not(.df-practicing) .df-box {
+  padding: 10px;
+  gap: 8px;
+}
+.shell[data-mnav="portrait"] .df-micstage {
+  min-height: 72px;
+  flex-direction: row;
+  padding: 8px 12px;
+  gap: 16px;
+}
+.shell[data-mnav="portrait"] .df-mic {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.shell[data-mnav="portrait"] .df-mic svg {
+  width: 26px;
+  height: 26px;
+}
+.shell[data-mnav="portrait"] .df-mic-label {
+  font-size: 16px;
+}
+.shell[data-mnav="portrait"] .df-practicing .df-langs {
+  justify-content: center;
+}
+.shell[data-mnav="portrait"] .df-practicing .df-head {
+  justify-content: center;
+}
