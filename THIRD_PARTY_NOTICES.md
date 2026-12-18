@@ -139,6 +139,11 @@ residual risks.
 
 ## 5. Data
 
+- `web/public/ki-hieu-vsl/` contains 178 Vietnamese Sign Language (VSL) demonstration videos
+  and 356 stills for text-to-sign playback in v2.1.3. The 47 new entries in `extra.json`
+  each use one selected recording. The index excludes alternate takes and variant labels.
+  The camera models retain 131 VSL and 157 ASL labels. The release omits raw recording
+  sessions and their hand and pose landmark files.
 - `data/phase3_sample/` (VI-EN, `vi_zh/`, `vi_ko/`): OneVoice AI Challenge 2026 Round 3 sample sets
   published by the organizers (Saigon AI Hub), used to reproduce the benchmarks; `vi_zh/samples.jsonl`
   and `vi_ko/samples.jsonl` are also used by `configs/pairs.yaml` as style examples for HY-MT

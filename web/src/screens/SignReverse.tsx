@@ -410,10 +410,6 @@ function ReversePanel({ language, onChange }: {
                   aria-hidden
                 />
               )}
-              <div className="rv-caption-overlay">
-                <strong lang="vi">{activeStep.item.label}</strong>
-                {activeStep.item.cue && <p lang="vi">{activeStep.item.cue}</p>}
-              </div>
             </div>
           ) : (
             <div className="rv-empty-stage">
@@ -424,6 +420,9 @@ function ReversePanel({ language, onChange }: {
           )}
         </div>
 
+        {activeStep?.item.cue && (
+          <p className="rv-video-cue" lang="vi">{activeStep.item.cue}</p>
+        )}
         <div className="rv-controls">
           <div className="rv-ctrl-group">
             <div className="rv-transport" role="group" aria-label="Điều khiển phát">

@@ -144,3 +144,27 @@ test("only recorded videos play, even with a complete recording guide", () => {
   assert.equal(buildReverseCatalog({ guideData, runtimeVideos: user, pack: "asl" }).byLabel.get("hello")?.source, "runtime");
   assert.notEqual(buildReverseCatalog({ guideData, runtimeVideos: user }).byLabel.get("hello")?.source, "runtime");
 });
+
+test("all 47 additional VSL recordings resolve directly, with their own video and both stills", () => {
+  const coreIndex = JSON.parse(readFileSync(INDEX, "utf8"));
+  const extraManifest = JSON.parse(readFileSync(new URL("extra.json", INDEX), "utf8"));
+  const cat = buildReverseCatalog({ coreIndex, extraManifest });
+  assert.equal(cat.items.length, 178);
+  assert.equal(extraManifest.entries.length, 47);
+  const seen = new Set();
+  for (const { label, file, poster, endPoster } of extraManifest.entries) {
+    const parsed = parseTextToSignQueue(label.normalize("NFD"), cat);
+    assert.deepEqual(parsed.unmatched, [], label);
+    assert.deepEqual(parsed.steps.map(s => [s.item.label, s.via]), [[label, "exact"]], label);
+    const item = parsed.steps[0].item;
+    for (const [path, url] of [[file, item.videoUrl], [poster, item.posterUrl], [endPoster, item.endPosterUrl]]) {
+      assert.equal(url, "ki-hieu-vsl/" + path);
+      assert.ok(existsSync(new URL(path, INDEX)), path);
+      assert.ok(!seen.has(path), path);
+      seen.add(path);
+    }
+  }
+  assert.deepEqual(parseTextToSignQueue("đau bụng, đơn thuốc, nha ve sinh, ký tên", cat).steps.map(s => s.item.label),
+    ["Đau bụng", "Đơn thuốc", "Nhà vệ sinh", "Kí tên"]);
+  assert.equal(buildReverseCatalog({ coreIndex, extraManifest, pack: "asl" }).items.length, 0);
+});

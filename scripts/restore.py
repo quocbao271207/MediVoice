@@ -61,7 +61,7 @@ def fetch(url, path, size, expected):
             if start >= size:
                 path.unlink()
                 start = 0
-            headers = {"User-Agent": "MediVoice-restore/2.1.2", "Accept-Encoding": "identity"}
+            headers = {"User-Agent": "MediVoice-restore/2.1.3", "Accept-Encoding": "identity"}
             if start:
                 headers["Range"] = f"bytes={start}-"
             request = urllib.request.Request(url, headers=headers)

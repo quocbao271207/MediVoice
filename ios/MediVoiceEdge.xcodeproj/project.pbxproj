@@ -269,8 +269,8 @@
 				HEADER_SEARCH_PATHS = ("$(inherited)", "\"$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64/SherpaOnnxC.framework/Headers\"");
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-lz");
-				MARKETING_VERSION = "2.1.2";
-				CURRENT_PROJECT_VERSION = "3";
+				MARKETING_VERSION = "2.1.3";
+				CURRENT_PROJECT_VERSION = "4";
 			};
 		};
 		EC5E053742CFFCF6ACE7F2ED = {
@@ -290,8 +290,8 @@
 				HEADER_SEARCH_PATHS = ("$(inherited)", "\"$(PROJECT_DIR)/Frameworks/sherpa-onnx.xcframework/ios-arm64/SherpaOnnxC.framework/Headers\"");
 				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
 				OTHER_LDFLAGS = ("$(inherited)", "-lc++", "-lz");
-				MARKETING_VERSION = "2.1.2";
-				CURRENT_PROJECT_VERSION = "3";
+				MARKETING_VERSION = "2.1.3";
+				CURRENT_PROJECT_VERSION = "4";
 			};
 		};
 		714C1C109D604FF3CC9E7A7D = {

@@ -1,6 +1,6 @@
 # Giao tiếp với người Điếc (camera kí hiệu VSL · ASL)
 
-> **Mốc 2.1.2.** Xem [hướng dẫn hiện hành cho hai chiều và bản quay](THEM_VIDEO_CHIEU_NGUOC.md). Các mô tả bên dưới về giao diện cũ và mô hình thử nghiệm là lịch sử phát triển.
+> **Mốc 2.1.3.** Xem [hướng dẫn hiện hành cho hai chiều và bản quay](THEM_VIDEO_CHIEU_NGUOC.md). Các mô tả bên dưới về giao diện cũ và mô hình thử nghiệm là lịch sử phát triển.
 
 
 Màn hình **Người Điếc** (thanh bên trái, `#/ki-hieu`) là một màn hình dùng chung giữa người bệnh Điếc

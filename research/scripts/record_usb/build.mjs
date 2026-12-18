@@ -79,10 +79,11 @@ await build({root,base:'/',configFile:false,envDir:false,publicDir:false,
   define:{'import.meta.env.VITE_SIGN_RECORD':JSON.stringify('1')},
   oxc:{jsx:{runtime:'automatic'}},
   build:{outDir:dest,emptyOutDir:true,assetsInlineLimit:0,reportCompressedSize:false}})
-copyFileSync(join(web,'record-assets','huong-dan-quay.json'),join(dest,'huong-dan-quay.json'))
-copyFileSync(join(web,'public','favicon.svg'),join(dest,'favicon.svg'))
-const media=join(web,'public','ki-hieu-vsl')
-cpSync(media,join(dest,'ki-hieu-vsl'),{recursive:true,filter:p=>p===media||/^(?:[0-9]{3}\.mp4|[0-9]{3}-[12]\.jpg|index\.json)$/.test(p.slice(media.length+1))})
+const published=join(web,'dist-quay')
+copyFileSync(join(published,'huong-dan-quay.json'),join(dest,'huong-dan-quay.json'))
+copyFileSync(join(published,'favicon.svg'),join(dest,'favicon.svg'))
+const media=join(published,'ki-hieu-vsl')
+cpSync(media,join(dest,'ki-hieu-vsl'),{recursive:true,filter:p=>p===media||/^(?:(?:extra-)?[0-9]{3}(?:\.mp4|-[12]\.jpg)|(?:index|extra)\.json)$/.test(p.slice(media.length+1))})
 const js=readdirSync(join(dest,'assets')).filter(n=>n.endsWith('.js')).map(n=>read(join(dest,'assets',n))).join('\n')
 if(!js.includes('/api/sign/recordings') || !js.includes('huong-dan-quay.json') || /\/api\/(state|stream|board-camera|translate|sign\/(videos|status))/.test(js))throw Error('Check standalone API scope')
 console.log('Standalone ready', readdirSync(join(dest,'ki-hieu-vsl')).length, 'media files', js.match(/\/api\/[\w/-]+/g))

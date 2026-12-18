@@ -145,7 +145,7 @@ export function signSteps(sg,fm,video=false){
 /** Only the short local ID comes from the guide. Never use the label as a path. */
 export function recordingId(sign){
   const id=sign?.recording;
-  return typeof id==='string'&&/^[0-9]{3}$/.test(id)?id:null;
+  return typeof id==='string'&&/^(?:extra-)?[0-9]{3}$/.test(id)?id:null;
 }
 
 /** The same sample and two stills in Tập kí and the standalone guide. Mirror only the

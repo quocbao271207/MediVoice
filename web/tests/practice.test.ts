@@ -137,12 +137,13 @@ test("shared guide code: a shake mark replaces the hold step and is listed as th
   assert.deepEqual(plain, { steps: ["Nắm tay."], mark: null });
 });
 
-test("recording paths are three-digit local IDs only", () => {
+test("recording paths accept only local core and additional IDs", () => {
   const sign = { label: "A", vi: "A", en: "A", cat: "chu_cai", forms: [] };
   assert.equal(recordingId(null), null);
   assert.equal(recordingId(sign), null);
   assert.equal(recordingId({ ...sign, recording: "000" }), "000");
-  for (const recording of ["", "12", "0123", "../123", "A", "012.mp4", "123\n"]) {
+  assert.equal(recordingId({ ...sign, recording: "extra-131" }), "extra-131");
+  for (const recording of ["", "extra-1234", "../extra-131", "12", "0123", "../123", "A", "012.mp4", "123\n"]) {
     assert.equal(recordingId({ ...sign, recording }), null);
   }
 });

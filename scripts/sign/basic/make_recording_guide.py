@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import re
 import unicodedata
 from pathlib import Path
 
@@ -105,6 +106,23 @@ def build() -> dict:
     for lang in ("vsl", "asl"):
         full = json.loads((EXTENDED / f"{lang}_full.json").read_bytes())
         packs[lang] = merge_pack(lang, basic["packs"][lang], full, extras, ids)
+    # Filming uses the additional official recordings without expanding the camera model.
+    by_label = {s["label"]: s for s in packs["vsl"]["signs"]}
+    manifest = json.loads((PUBLIC / "ki-hieu-vsl/extra.json").read_bytes())
+    used = set()
+    for entry in manifest["entries"]:
+        if entry.get("pack", "vsl") != "vsl":
+            continue
+        label = unicodedata.normalize("NFC", entry["label"].strip())
+        filename = entry["file"]
+        if not re.fullmatch(r"extra-[0-9]{3}\.mp4", filename) or filename in used:
+            raise ValueError(f"Invalid or duplicate video for {label!r}")
+        if label not in by_label or by_label[label].get("recording"):
+            raise ValueError(f"Unknown or duplicate recording for {label!r}")
+        used.add(filename)
+        by_label[label]["recording"] = filename.removesuffix(".mp4")
+        if entry.get("cue"):
+            by_label[label]["cue"] = entry["cue"]
     return {"version": 1, "cats": cats, "packs": packs}
 
 
@@ -123,7 +141,7 @@ def main() -> None:
         signs = pack["signs"]
         videos = sum(bool(r.get("recording")) for r in signs)
         text_only = sum(not r["forms"] for r in signs)
-        print(f"{lang.upper()} {len(signs)} labels, {videos} core videos, {text_only} text only")
+        print(f"{lang.upper()} {len(signs)} labels, {videos} videos, {text_only} text only")
     print(OUTPUT.name, len(encoded), "bytes")
 
 

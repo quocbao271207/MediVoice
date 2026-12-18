@@ -63,6 +63,7 @@ export interface ExtraVideoEntry {
   label: string;
   file: string;
   poster?: string | null;
+  endPoster?: string | null;
   cat?: string;
   aliases?: string[];
   cue?: string;
@@ -275,7 +276,7 @@ export function buildReverseCatalog(input: {
         kind,
         videoUrl: joinAssetUrl(base, e.file),
         posterUrl: e.poster ? joinAssetUrl(base, e.poster) || null : null,
-        endPosterUrl: existing?.endPosterUrl ?? null,
+        endPosterUrl: e.endPoster ? joinAssetUrl(base, e.endPoster) || null : existing?.endPosterUrl ?? null,
         cue: (e.cue ?? existing?.cue ?? "").trim(),
         aliases,
         source, meaning: guideSigns.get(label)?.vi,
@@ -350,6 +351,8 @@ function buildLookupTables(catalog: SignVideoCatalog) {
     if (words.length > maxWords) maxWords = words.length;
 
     const existingExact = exactMap.get(clean);
+    // A recorded phrase supersedes an old alias in both accented and plain input.
+    if (via === "alias" && existingExact?.via === "exact") return;
     if (!existingExact || (via === "exact" && existingExact.via !== "exact") || allowOverwriteAlias) {
       exactMap.set(clean, { item, via });
     }

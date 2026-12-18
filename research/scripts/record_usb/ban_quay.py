@@ -66,7 +66,7 @@ def serve(port: int, output: Path) -> FastAPI:
 
     @app.get("/api/ban-quay")
     def identity():
-        return {"edition": "MediVoice USB 2.1.2", "folder": str(output)}
+        return {"edition": "MediVoice USB 2.1.3", "folder": str(output)}
 
     @app.get("/api/sign/videos")
     def extras():
@@ -123,10 +123,29 @@ def main() -> None:
             if bundle.testzip() is not None:
                 raise RuntimeError("Gói tài nguyên bị lỗi.")
             info = json.loads(bundle.read("huong-dan-quay.json"))
-            counts = [len(info["packs"][k]["signs"]) for k in ("vsl", "asl")]
-            if counts != [1087, 392] or sum(n.endswith(".mp4") for n in bundle.namelist()) != 131:
-                raise RuntimeError("Danh mục hoặc video không đầy đủ.")
-            print("OK 1.087 VSL + 392 ASL / 131 video gốc")
+            vsl, asl = (info["packs"][key]["signs"] for key in ("vsl", "asl"))
+            media = "ki-hieu-vsl/"
+            index = json.loads(bundle.read(media + "index.json"))
+            extras = json.loads(bundle.read(media + "extra.json"))["entries"]
+            published = {label: item["id"] for label, item in index.items()}
+            for row in extras:
+                stem = row["file"].removesuffix(".mp4")
+                if (row["pack"] != "vsl" or row["poster"] != stem + "-1.jpg"
+                        or row["endPoster"] != stem + "-2.jpg"):
+                    raise RuntimeError("Video mẫu và ảnh không khớp.")
+                published[row["label"]] = stem
+            guide = {row["label"]: row["recording"] for row in vsl if row.get("recording")}
+            if (len(vsl) != 1087 or len(asl) != 392 or any(row.get("recording") for row in asl)
+                    or len(index) != 131 or len(extras) != 47 or len(published) != 178
+                    or len(set(published.values())) != 178 or guide != published
+                    or sum(not row.get("recording") for row in vsl) != 909):
+                raise RuntimeError("Danh mục và video không khớp.")
+            expected = {media + stem + suffix for stem in published.values()
+                        for suffix in (".mp4", "-1.jpg", "-2.jpg")}
+            actual = {n for n in bundle.namelist() if n.endswith((".mp4", ".jpg"))}
+            if actual != expected or any(not bundle.getinfo(n).file_size for n in expected):
+                raise RuntimeError("Thiếu video mẫu hoặc ảnh.")
+            print("OK 1.087 VSL + 392 ASL / 178 video gốc, 356 ảnh / cần quay 909 VSL + 392 ASL")
         return
     output = HERE.parent / "VIDEO_GUI_DRIVE"
     if output.resolve() != output:

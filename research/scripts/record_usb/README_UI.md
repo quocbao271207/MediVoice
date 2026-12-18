@@ -4,7 +4,7 @@
 
 ## Dựng lại
 
-Giữ cùng thư mục bốn tệp nguồn `build.mjs`, `entry-head.tsx`, `index.html` và `portable.css`. Dùng Node.js 24 và các gói đã cài theo khóa pnpm của dự án web MediVoice. Phải có sẵn tệp `web/record-assets/huong-dan-quay.json` và video mẫu `web/public/ki-hieu-vsl`.
+Giữ cùng thư mục bốn tệp nguồn `build.mjs`, `entry-head.tsx`, `index.html` và `portable.css`. Dùng Node.js 24 và các gói đã cài theo khóa pnpm của dự án web MediVoice. Phải có sẵn tệp `web/dist-quay/huong-dan-quay.json` và video mẫu `web/dist-quay/ki-hieu-vsl`.
 
 Trong thư mục này, chạy `node build.mjs`. Trình dựng tự tìm thư mục web trong dự án hoặc dự án kế bên. Nếu bố trí khác, truyền đường dẫn tới thư mục web tương đối với nơi chạy lệnh, ví dụ `node build.mjs ../../web`.
 
@@ -12,6 +12,6 @@ Tệp `entry.tsx`, `camera.ts` và `ui.tsx` được sinh lại từ mã nguồn
 
 ## Kiểm tra
 
-Truy cập bằng HTTP ở địa chỉ loopback của máy chủ. Khi chưa có lần quay, bộ lọc Cần quay có 956 mục VSL và 392 mục ASL. Kiểm tra video mẫu, hướng dẫn từng bước, quyền camera, xác nhận đồng ý, phím Space, xem lại và khả năng đọc lại tiến độ sau khi tải lại trang. Kết quả quay ra video, JSON và CSV trên máy chủ cục bộ.
+Truy cập bằng HTTP ở địa chỉ loopback của máy chủ. Khi chưa có lần quay, bộ lọc Cần quay có 909 mục VSL và 392 mục ASL. Kiểm tra đủ 178 video mẫu VSL, hai ảnh mỗi mục, hướng dẫn từng bước, quyền camera, xác nhận đồng ý, phím Space, xem lại và khả năng đọc lại tiến độ sau khi tải lại trang. Kết quả quay ra video, JSON và CSV trên máy chủ cục bộ.
 
 Trang dùng các đường dẫn `/api/sign/recordings` cho bản ghi và `/api/sign/assets` cho mô hình. Ứng dụng không gọi máy chủ dịch, không dùng tài khoản trực tuyến.

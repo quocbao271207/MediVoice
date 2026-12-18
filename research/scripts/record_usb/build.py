@@ -2,22 +2,24 @@ from pathlib import Path
 import hashlib,shutil,zipfile,json,os
 base=Path.cwd()
 tmp=base/'tmp/sign-update'
-build=tmp/'portable-build'
+build=tmp/'portable-build-v2.1.3'
 src=base.parent
 runtime=tmp/'portable-runtime/python'
-out=base/'dist/QUAY_VIDEO_KY_HIEU_VSL_ASL_v2.1.2'
+out=base/'dist/QUAY_VIDEO_KY_HIEU_VSL_ASL_v2.1.3'
 tool=out/'UngDung'
 tool.mkdir(exist_ok=True,parents=True)
 assert out.resolve()==out and tool.resolve()==tool
-(out/'VIDEO_GUI_DRIVE').mkdir(exist_ok=True)
-assert not any((out/'VIDEO_GUI_DRIVE').iterdir())
+recordings=out/'VIDEO_GUI_DRIVE'
+if recordings.resolve()!=recordings or (recordings.exists() and any(recordings.iterdir())):
+ raise RuntimeError("Không thể đóng gói vào thư mục đã có bản quay hoặc bị chuyển hướng.")
+recordings.mkdir(exist_ok=True)
 bat="""@echo off
 setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
-title MediVoice - QUAY VIDEO KY HIEU VSL ASL
+title MediVoice 2.1.3 - QUAY VIDEO KY HIEU VSL ASL
 if not exist "UngDung\\python\\python.exe" (
-  echo Thieu tep. Hay chep day du thu muc QUAY_VIDEO_KY_HIEU_VSL_ASL_v2.1.2.
+  echo Thieu tep. Hay chep day du thu muc QUAY_VIDEO_KY_HIEU_VSL_ASL_v2.1.3.
   pause
   exit /b 1
 )
@@ -35,8 +37,8 @@ assert 'Run_MediVoice_Quay_Ki_Hieu.bat' in manual and 'Hình động' not in man
 for p in (base/'scripts/record_usb/ban_quay.py',src/'src/web/sign_recordings.py',src/'LICENSE',src/'THIRD_PARTY_NOTICES.md'):
  shutil.copyfile(p,tool/p.name)
 assets={p.relative_to(build/'dist').as_posix():p for p in (build/'dist').rglob('*') if p.is_file()}
-assert {'index.html','huong-dan-quay.json','ki-hieu-vsl/index.json'}<=assets.keys()
-assert sum(name.endswith('.mp4') for name in assets)==131 and sum(name.endswith('.jpg') for name in assets)==262
+assert {'index.html','huong-dan-quay.json','ki-hieu-vsl/index.json','ki-hieu-vsl/extra.json'}<=assets.keys()
+assert sum(name.endswith('.mp4') for name in assets)==178 and sum(name.endswith('.jpg') for name in assets)==356
 for rel in ('hand_landmarker.task','pose_landmarker_lite.task','wasm/vision_wasm_internal.js','wasm/vision_wasm_internal.wasm'):
  assets['api/sign/assets/'+rel]=src/'models/mediapipe'/rel
 for rel in ('ort-wasm-simd-threaded.wasm','ort-wasm-simd-threaded.mjs'):

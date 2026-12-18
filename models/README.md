@@ -1,4 +1,4 @@
-# MediVoice Edge 2.1.2 · Tài nguyên chạy ứng dụng
+# MediVoice Edge 2.1.3 · Tài nguyên chạy ứng dụng
 
 Từ thư mục gốc, chạy `01_CAI_MEDIVOICE.bat` để cài Windows. Trên máy có Python 3.11 trở lên, `python scripts/restore.py models` chỉ khôi phục mô hình. Xem [hướng dẫn theo nền tảng](../README.md) trước khi tải.
 

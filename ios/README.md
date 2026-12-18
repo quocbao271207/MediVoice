@@ -1,9 +1,9 @@
-**MediVoice Edge v2.1.2 · dự án iOS, build 3**
+**MediVoice Edge v2.1.3 · dự án iOS**
 
 Mở Kí hiệu → Chữ → Kí. Chọn VSL để gõ hoặc nói tiếng Việt.
 Kiểm tra nội dung và thứ tự phát. Thử phát lại, chỉnh tốc độ, bật Gương hoặc Lặp.
 Kho quay và danh sách nhận diện tách riêng. Camera giữ 131 kí hiệu VSL và 157 kí hiệu ASL.
-Bản này chỉ phát video người thật. 131 video VSL cần được bổ sung riêng nếu được phép. ASL chưa có video. Bộ quay bổ sung chạy riêng trên Windows.
+Chiều chữ → kí hiệu có 178 video VSL người thật và 356 ảnh, gồm 47 mục mới. Mỗi mục phát một video, không có nhãn biến thể theo lượt quay. ASL chưa có video. Bộ quay bổ sung chạy riêng trên Windows.
 
 Cần Mac và Xcode để dựng, ký và thử trên thiết bị. Quyền micro, camera, tốc độ và đường nghe tiếng Việt cục bộ chưa được xác minh trên iPhone.
 
@@ -17,7 +17,7 @@ Máy Mac phải có Xcode cùng SDK iOS phù hợp. Để cài lên máy thật 
 
 ## Cách dựng và cài
 
-1. Khôi phục mô hình iOS theo README ở gốc kho, rồi chép cả thư mục ios vào ổ trong của máy Mac, mở Terminal tại thư mục vừa chép.
+1. Tại gốc kho, chạy `python3 scripts/restore.py ios` để khôi phục mô hình và thư viện video. Chạy `python3 scripts/restore.py ios --check` để kiểm tra SHA-256. Sau đó chép cả thư mục `ios` vào ổ trong của máy Mac và mở Terminal tại thư mục vừa chép.
 2. Chạy `bash setup_mac.sh --check` để kiểm tra dữ liệu. Chạy `bash setup_mac.sh --build` nếu muốn thử biên dịch trước khi ký.
 3. Mở `MediVoiceEdge.xcodeproj`. Chọn target MediVoiceEdge, mục Signing & Capabilities. Chọn Team, mã ứng dụng và hồ sơ cấp phép đã chuẩn bị. Dùng cấu hình ký thủ công nếu làm việc ngoại tuyến. Hồ sơ cần hỗ trợ các quyền của ứng dụng, trong đó có Increased Memory Limit.
 4. Cắm iPhone hoặc iPad đã chuẩn bị cho phát triển, chọn thiết bị và chạy scheme MediVoiceEdge. Cho phép camera và micro khi sử dụng. Vào Kí hiệu → Tập kí để kiểm tra hình mẫu.

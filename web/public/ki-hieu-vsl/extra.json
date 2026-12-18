@@ -1,0 +1,453 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "giao_tiep",
+      "vi": "Giao tiếp đơn giản",
+      "en": "Simple communication"
+    },
+    {
+      "id": "gia_dinh",
+      "vi": "Gia đình",
+      "en": "Family"
+    },
+    {
+      "id": "hang_ngay",
+      "vi": "Sinh hoạt hằng ngày",
+      "en": "Daily life"
+    },
+    {
+      "id": "benh_vien",
+      "vi": "Bệnh viện",
+      "en": "Hospital"
+    },
+    {
+      "id": "cam_xuc",
+      "vi": "Cảm xúc",
+      "en": "Feelings"
+    },
+    {
+      "id": "co_the",
+      "vi": "Cơ thể",
+      "en": "Body"
+    },
+    {
+      "id": "thoi_gian",
+      "vi": "Thời gian",
+      "en": "Time"
+    },
+    {
+      "id": "truong_hoc",
+      "vi": "Trường học",
+      "en": "School"
+    },
+    {
+      "id": "di_lai",
+      "vi": "Đi lại",
+      "en": "Travel"
+    },
+    {
+      "id": "sinh_hoat",
+      "vi": "Đồ dùng & quần áo",
+      "en": "Household & clothing"
+    },
+    {
+      "id": "vi_tri",
+      "vi": "Địa điểm & vị trí",
+      "en": "Places & positions"
+    },
+    {
+      "id": "mo_rong",
+      "vi": "Từ khác",
+      "en": "Other signs"
+    }
+  ],
+  "entries": [
+    {
+      "pack": "vsl",
+      "label": "Bao giờ",
+      "file": "extra-131.mp4",
+      "poster": "extra-131-1.jpg",
+      "endPoster": "extra-131-2.jpg",
+      "cat": "thoi_gian"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bình thường",
+      "file": "extra-132.mp4",
+      "poster": "extra-132-1.jpg",
+      "endPoster": "extra-132-2.jpg",
+      "cat": "mo_rong"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bệnh",
+      "file": "extra-133.mp4",
+      "poster": "extra-133-1.jpg",
+      "endPoster": "extra-133-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bồn rửa mặt",
+      "file": "extra-134.mp4",
+      "poster": "extra-134-1.jpg",
+      "endPoster": "extra-134-2.jpg",
+      "cat": "sinh_hoat"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bồn tắm",
+      "file": "extra-135.mp4",
+      "poster": "extra-135-1.jpg",
+      "endPoster": "extra-135-2.jpg",
+      "cat": "sinh_hoat"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bộ y tế",
+      "file": "extra-136.mp4",
+      "poster": "extra-136-1.jpg",
+      "endPoster": "extra-136-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Bụng",
+      "file": "extra-137.mp4",
+      "poster": "extra-137-1.jpg",
+      "endPoster": "extra-137-2.jpg",
+      "cat": "co_the"
+    },
+    {
+      "pack": "vsl",
+      "label": "Chính xác",
+      "file": "extra-138.mp4",
+      "poster": "extra-138-1.jpg",
+      "endPoster": "extra-138-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Chú ý",
+      "file": "extra-139.mp4",
+      "poster": "extra-139-1.jpg",
+      "endPoster": "extra-139-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Chúng ta",
+      "file": "extra-140.mp4",
+      "poster": "extra-140-1.jpg",
+      "endPoster": "extra-140-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Chảy máu",
+      "file": "extra-141.mp4",
+      "poster": "extra-141-1.jpg",
+      "endPoster": "extra-141-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Chị",
+      "file": "extra-142.mp4",
+      "poster": "extra-142-1.jpg",
+      "endPoster": "extra-142-2.jpg",
+      "cat": "gia_dinh"
+    },
+    {
+      "pack": "vsl",
+      "label": "Hi vọng",
+      "file": "extra-143.mp4",
+      "poster": "extra-143-1.jpg",
+      "endPoster": "extra-143-2.jpg",
+      "cat": "cam_xuc",
+      "aliases": [
+        "hy vọng"
+      ]
+    },
+    {
+      "pack": "vsl",
+      "label": "Khám bệnh",
+      "file": "extra-144.mp4",
+      "poster": "extra-144-1.jpg",
+      "endPoster": "extra-144-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Không hiểu",
+      "file": "extra-145.mp4",
+      "poster": "extra-145-1.jpg",
+      "endPoster": "extra-145-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Khỏi bệnh",
+      "file": "extra-146.mp4",
+      "poster": "extra-146-1.jpg",
+      "endPoster": "extra-146-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Kiểm tra",
+      "file": "extra-147.mp4",
+      "poster": "extra-147-1.jpg",
+      "endPoster": "extra-147-2.jpg",
+      "cat": "truong_hoc"
+    },
+    {
+      "pack": "vsl",
+      "label": "Kí tên",
+      "file": "extra-148.mp4",
+      "poster": "extra-148-1.jpg",
+      "endPoster": "extra-148-2.jpg",
+      "cat": "giao_tiep",
+      "aliases": [
+        "ký tên"
+      ]
+    },
+    {
+      "pack": "vsl",
+      "label": "Kết quả",
+      "file": "extra-149.mp4",
+      "poster": "extra-149-1.jpg",
+      "endPoster": "extra-149-2.jpg",
+      "cat": "mo_rong"
+    },
+    {
+      "pack": "vsl",
+      "label": "Kết thúc",
+      "file": "extra-150.mp4",
+      "poster": "extra-150-1.jpg",
+      "endPoster": "extra-150-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Là gì",
+      "file": "extra-151.mp4",
+      "poster": "extra-151-1.jpg",
+      "endPoster": "extra-151-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Lúc nào",
+      "file": "extra-152.mp4",
+      "poster": "extra-152-1.jpg",
+      "endPoster": "extra-152-2.jpg",
+      "cat": "thoi_gian"
+    },
+    {
+      "pack": "vsl",
+      "label": "Miệng",
+      "file": "extra-153.mp4",
+      "poster": "extra-153-1.jpg",
+      "endPoster": "extra-153-2.jpg",
+      "cat": "co_the"
+    },
+    {
+      "pack": "vsl",
+      "label": "Mất trí",
+      "file": "extra-154.mp4",
+      "poster": "extra-154-1.jpg",
+      "endPoster": "extra-154-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Mắt",
+      "file": "extra-155.mp4",
+      "poster": "extra-155-1.jpg",
+      "endPoster": "extra-155-2.jpg",
+      "cat": "co_the"
+    },
+    {
+      "pack": "vsl",
+      "label": "Nguy hiểm",
+      "file": "extra-156.mp4",
+      "poster": "extra-156-1.jpg",
+      "endPoster": "extra-156-2.jpg",
+      "cat": "mo_rong"
+    },
+    {
+      "pack": "vsl",
+      "label": "Ngã",
+      "file": "extra-157.mp4",
+      "poster": "extra-157-1.jpg",
+      "endPoster": "extra-157-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Ngồi",
+      "file": "extra-158.mp4",
+      "poster": "extra-158-1.jpg",
+      "endPoster": "extra-158-2.jpg",
+      "cat": "hang_ngay"
+    },
+    {
+      "pack": "vsl",
+      "label": "Nhà vệ sinh",
+      "file": "extra-159.mp4",
+      "poster": "extra-159-1.jpg",
+      "endPoster": "extra-159-2.jpg",
+      "cat": "mo_rong"
+    },
+    {
+      "pack": "vsl",
+      "label": "Phiên dịch",
+      "file": "extra-160.mp4",
+      "poster": "extra-160-1.jpg",
+      "endPoster": "extra-160-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Quét",
+      "file": "extra-161.mp4",
+      "poster": "extra-161-1.jpg",
+      "endPoster": "extra-161-2.jpg",
+      "cat": "hang_ngay"
+    },
+    {
+      "pack": "vsl",
+      "label": "Rẽ phải",
+      "file": "extra-162.mp4",
+      "poster": "extra-162-1.jpg",
+      "endPoster": "extra-162-2.jpg",
+      "cat": "di_lai"
+    },
+    {
+      "pack": "vsl",
+      "label": "Rẽ trái",
+      "file": "extra-163.mp4",
+      "poster": "extra-163-1.jpg",
+      "endPoster": "extra-163-2.jpg",
+      "cat": "di_lai"
+    },
+    {
+      "pack": "vsl",
+      "label": "Sai",
+      "file": "extra-164.mp4",
+      "poster": "extra-164-1.jpg",
+      "endPoster": "extra-164-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Sức khỏe",
+      "file": "extra-165.mp4",
+      "poster": "extra-165-1.jpg",
+      "endPoster": "extra-165-2.jpg",
+      "cat": "benh_vien",
+      "aliases": [
+        "sức khoẻ"
+      ]
+    },
+    {
+      "pack": "vsl",
+      "label": "Tai",
+      "file": "extra-166.mp4",
+      "poster": "extra-166-1.jpg",
+      "endPoster": "extra-166-2.jpg",
+      "cat": "co_the"
+    },
+    {
+      "pack": "vsl",
+      "label": "Tai nạn",
+      "file": "extra-167.mp4",
+      "poster": "extra-167-1.jpg",
+      "endPoster": "extra-167-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Thuốc",
+      "file": "extra-168.mp4",
+      "poster": "extra-168-1.jpg",
+      "endPoster": "extra-168-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Trên",
+      "file": "extra-169.mp4",
+      "poster": "extra-169-1.jpg",
+      "endPoster": "extra-169-2.jpg",
+      "cat": "vi_tri"
+    },
+    {
+      "pack": "vsl",
+      "label": "Trạm y tế",
+      "file": "extra-170.mp4",
+      "poster": "extra-170-1.jpg",
+      "endPoster": "extra-170-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Vì sao",
+      "file": "extra-171.mp4",
+      "poster": "extra-171-1.jpg",
+      "endPoster": "extra-171-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Đau",
+      "file": "extra-172.mp4",
+      "poster": "extra-172-1.jpg",
+      "endPoster": "extra-172-2.jpg",
+      "cat": "benh_vien",
+      "cue": "Chạm đầu ngón trỏ vào đầu ngón cái ba lần."
+    },
+    {
+      "pack": "vsl",
+      "label": "Đau bụng",
+      "file": "extra-173.mp4",
+      "poster": "extra-173-1.jpg",
+      "endPoster": "extra-173-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Đúng",
+      "file": "extra-174.mp4",
+      "poster": "extra-174-1.jpg",
+      "endPoster": "extra-174-2.jpg",
+      "cat": "giao_tiep"
+    },
+    {
+      "pack": "vsl",
+      "label": "Đơn thuốc",
+      "file": "extra-175.mp4",
+      "poster": "extra-175-1.jpg",
+      "endPoster": "extra-175-2.jpg",
+      "cat": "benh_vien"
+    },
+    {
+      "pack": "vsl",
+      "label": "Đợi",
+      "file": "extra-176.mp4",
+      "poster": "extra-176-1.jpg",
+      "endPoster": "extra-176-2.jpg",
+      "cat": "mo_rong"
+    },
+    {
+      "pack": "vsl",
+      "label": "Ưu tiên",
+      "file": "extra-177.mp4",
+      "poster": "extra-177-1.jpg",
+      "endPoster": "extra-177-2.jpg",
+      "cat": "mo_rong"
+    }
+  ]
+}

@@ -34,20 +34,17 @@ do
   require_file "$path"
 done
 
-if [[ -d App/Resources/web/ki-hieu-vsl ]]; then
-  require_file "App/Resources/web/ki-hieu-vsl/index.json"
-  clips=(App/Resources/web/ki-hieu-vsl/[0-9][0-9][0-9].mp4)
-  [[ ${#clips[@]} -eq 131 ]] || fail "Cần đủ 131 video VSL."
-  for clip in "${clips[@]}"; do
-    require_file "$clip"
-    require_file "${clip%.mp4}-1.jpg"
-    require_file "${clip%.mp4}-2.jpg"
-  done
-  echo "Đã kiểm tra các tệp cần thiết, 131 video VSL và 262 ảnh."
-
-else
-  echo "Không có gói video VSL. Chiều chữ sang kí hiệu cần bổ sung video riêng."
-fi
+vsl=App/Resources/web/ki-hieu-vsl
+require_file "$vsl/index.json"
+require_file "$vsl/extra.json"
+for ((i=0; i<178; i++)); do
+  printf -v stem '%03d' "$i"
+  if ((i >= 131)); then stem="extra-$stem"; fi
+  require_file "$vsl/$stem.mp4"
+  require_file "$vsl/$stem-1.jpg"
+  require_file "$vsl/$stem-2.jpg"
+done
+echo "Đã kiểm tra các tệp cần thiết, 178 video VSL và 356 ảnh."
 
 if [[ "${1:-}" == --check ]]; then
   require_file "$project/project.pbxproj"

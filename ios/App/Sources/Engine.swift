@@ -708,7 +708,7 @@ final class Engine {
         uname(&info)
         let machine = withUnsafePointer(to: &info.machine) { $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) } }
         let (auto, voiceName) = read { (autoPlay, voice) }
-        var out: JSON = ["fake": false, "app_version": "iOS " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1.2")]
+        var out: JSON = ["fake": false, "app_version": "iOS " + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.1.3")]
         out["release_banner"] = "Bản thử nghiệm trên iPhone/iPad. Không thay thế phiên dịch viên hay đánh giá lâm sàng."
         out["hardware"] = "\(UIDevice.current.model) · \(machine)"
         out["manifest_verifying"] = false

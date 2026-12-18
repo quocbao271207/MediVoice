@@ -1,12 +1,17 @@
-# MediVoice Edge · v2.1.2
+# MediVoice Edge · v2.1.3
 
 Ứng dụng phiên dịch giọng nói Việt ↔ Anh, Trung, Hàn và hỗ trợ ngôn ngữ kí hiệu VSL, ASL. Sau lần cài đặt đầu tiên, ứng dụng Windows chạy cục bộ. Đây là bản nghiên cứu. Người sử dụng cần kiểm tra nội dung trước khi dùng, đặc biệt là tên thuốc, liều lượng và phủ định.
 
-[Trọng số và môi trường chạy](https://github.com/quocbao271207/MediVoice/releases/tag/v2.1.2) · [Mã băm](release/SHA256SUMS.txt) · [Điều kiện sử dụng mô hình](THIRD_PARTY_NOTICES.md) · [Hướng dẫn phát triển](README_DEVELOPMENT.md)
+[Trọng số và môi trường chạy v2.1.2](https://github.com/quocbao271207/MediVoice/releases/tag/v2.1.2) · [Mã băm](release/SHA256SUMS.txt) · [Điều kiện sử dụng mô hình](THIRD_PARTY_NOTICES.md) · [Hướng dẫn phát triển](README_DEVELOPMENT.md)
+
+## Kí hiệu trong v2.1.3
+
+* **Chữ → kí hiệu** có 178 video VSL người thật và 356 ảnh minh họa. Bản này bổ sung 47 từ và cụm từ. Mỗi mục có một video chính thức. Xem [hướng dẫn nhập chữ và quay thêm video](docs/THEM_VIDEO_CHIEU_NGUOC.md). ASL chưa có video phát lại.
+* **Kí hiệu → chữ** qua camera vẫn nhận diện 131 nhãn VSL và 157 nhãn ASL. Ứng dụng tra từ và cụm từ, chưa xử lý trọn ngữ pháp kí hiệu.
 
 ## Cài trên Windows 10/11 x64
 
-Dùng Git và Internet cho lần đầu. Lấy nhánh `main` để có các sửa lỗi trình cài sau khi đóng gói v2.1.2. Chọn một đường dẫn ngắn, chẳng hạn `D:\MediVoice`. Nên có 20 GB trống để giải nén và cài thư viện. Đọc [điều kiện của từng mô hình](THIRD_PARTY_NOTICES.md) trước khi tải. Chỉ dùng các thành phần phù hợp với quyền và khu vực của bạn.
+Dùng Git và Internet cho lần đầu. Lấy nhánh `main` để có thư viện video mới. Bản v2.1.3 dùng lại các gói trọng số và `python-01.zip` của v2.1.2. Chọn một đường dẫn ngắn, chẳng hạn `D:\MediVoice`. Nên có 20 GB trống để giải nén và cài thư viện. Đọc [điều kiện của từng mô hình](THIRD_PARTY_NOTICES.md) trước khi tải. Chỉ dùng các thành phần phù hợp với quyền và khu vực của bạn.
 
 ```powershell
 git clone --depth 1 https://github.com/quocbao271207/MediVoice.git
@@ -20,7 +25,6 @@ Cũng có thể nhấp đúp từng tệp BAT. Trình cài tải Python 3.12, c�
 * Mở `Run_MediVoice.bat` để dùng ứng dụng. Trình duyệt truy cập máy chủ cục bộ tại `http://127.0.0.1:8765/`.
 * Mở `Run_MediVoice_Quay_Ki_Hieu.bat` để bổ sung video. Người kí cần đồng ý trước khi ghi hình. Bản ghi mới nằm ngoài thư mục mã nguồn. [Hướng dẫn quay](docs/THEM_VIDEO_CHIEU_NGUOC.md).
 * Khi bộ cài đã tải xong, có thể chạy lại `CAI_DAT.bat` để cài thư viện từ ổ đĩa. Kiểm tra tài nguyên mà không tải thêm bằng `.\01_CAI_MEDIVOICE.bat -Check`.
-* Camera nhận diện 131 nhãn VSL và 157 nhãn ASL. Chiều chữ → kí hiệu hiện dùng 131 video VSL thật cùng 262 ảnh. Còn 956 mục VSL và 392 mục ASL cần quay. Ứng dụng tra từ và cụm từ, chưa xử lý trọn ngữ pháp kí hiệu.
 
 ## Chọn nền tảng hoặc tải riêng trọng số
 
@@ -52,4 +56,4 @@ Mã nguồn ứng dụng theo [AGPL-3.0](LICENSE). Trọng số, thư viện, vi
 
 Git chứa mã, giao diện, các mô hình kí hiệu, R4 và thư viện VSL đã cho phép công khai. Kho lưu kết quả huấn luyện và thành phần chạy ứng dụng. Dữ liệu huấn luyện, bản ghi cá nhân, thông tin đăng nhập và khóa kí thiết bị được loại khỏi bản phát hành. Các adapter nghiên cứu có thể cần mô hình nền riêng theo [danh mục nghiên cứu](research/README_MODELS.md).
 
-[Danh mục 2.1.2](release/manifest.json) ánh xạ đường dẫn sang SHA-256 và nguồn. Các gói lớn ở GitHub Releases. Trình cài lấy hai mô hình dịch HY-MT và Rosetta trực tiếp từ phiên bản cố định trên Hugging Face. Các giọng thử nghiệm Lessac và 25hours_single cũng lấy từ nguồn gốc. Cần kết nối tới GitHub và Hugging Face trong lần cài đầu. Hãy dùng trình khôi phục để ghép các phần, kiểm tra tệp và đặt vào đúng thư mục. Kiểm tra trình tải trên máy phát triển bằng `python tests/test_release_restore.py`. Các tài liệu phát triển có thể mô tả cách cài từ kho nội bộ cũ. Ưu tiên quy trình ở trang này khi dùng bản GitHub công khai.
+[Danh mục 2.1.3](release/manifest.json) ánh xạ đường dẫn sang SHA-256 và nguồn. Các gói lớn ở GitHub Releases. Trình cài lấy hai mô hình dịch HY-MT và Rosetta trực tiếp từ phiên bản cố định trên Hugging Face. Các giọng thử nghiệm Lessac và 25hours_single cũng lấy từ nguồn gốc. Cần kết nối tới GitHub và Hugging Face trong lần cài đầu. Hãy dùng trình khôi phục để ghép các phần, kiểm tra tệp và đặt vào đúng thư mục. Kiểm tra trình tải trên máy phát triển bằng `python tests/test_release_restore.py`. Các tài liệu phát triển có thể mô tả cách cài từ kho nội bộ cũ. Ưu tiên quy trình ở trang này khi dùng bản GitHub công khai.

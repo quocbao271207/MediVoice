@@ -22,6 +22,7 @@ def sha(data):
 class RestoreTests(unittest.TestCase):
     def test_release_catalog_is_complete(self):
         data = json.loads((restore.ROOT / "release/manifest.json").read_text("utf8"))
+        self.assertEqual(data["version"], "2.1.3")
         packed = {name for group in data["groups"] for name in group["files"]}
         sums = dict(line.split("  ")[::-1] for line in
                     (restore.ROOT / "release/SHA256SUMS.txt").read_text("ascii").splitlines())
@@ -46,6 +47,41 @@ class RestoreTests(unittest.TestCase):
                              for p, (_, label) in files.items()), 141)
         self.assertEqual(sum(label == "android" for _, label in files.values()), 62)
         self.assertEqual(sum(label == "r4" for _, label in files.values()), 4)
+
+    def test_vsl_playback_library_has_all_four_destinations(self):
+        catalog = json.loads((restore.ROOT / "release/manifest.json").read_text("utf8"))
+        directory = restore.ROOT / "web/public/ki-hieu-vsl"
+        base = json.loads((directory / "index.json").read_text("utf8"))
+        extras = json.loads((directory / "extra.json").read_text("utf8"))["entries"]
+        self.assertEqual({row["id"] for row in base.values()}, {f"{i:03d}" for i in range(131)})
+        self.assertEqual(len(base), 131)
+        self.assertEqual(len(extras), 47)
+        labels = [*base, *(row["label"] for row in extras)]
+        self.assertEqual(len({label.strip().casefold() for label in labels}), 178)
+
+        expected = {"index.json", "extra.json"}
+        for row in base.values():
+            stem = row["id"]
+            expected.update((f"{stem}.mp4", f"{stem}-1.jpg", f"{stem}-2.jpg"))
+        for i, row in enumerate(extras, start=131):
+            self.assertEqual(row["pack"], "vsl")
+            media = (row["file"], row["poster"], row["endPoster"])
+            self.assertEqual(media, (f"extra-{i}.mp4", f"extra-{i}-1.jpg", f"extra-{i}-2.jpg"))
+            expected.update(media)
+        self.assertEqual(len(expected), 536)
+        destinations = {
+            "web/public": "sign", "web/dist": "sign", "web/dist-quay": "sign",
+            "ios/App/Resources/web": "ios",
+        }
+        for folder, profile in destinations.items():
+            prefix = f"{folder}/ki-hieu-vsl/"
+            actual = {path.removeprefix(prefix): value for path, value in catalog["files"].items()
+                      if path.startswith(prefix)}
+            self.assertEqual(set(actual), expected, folder)
+            for name, (digest, group) in actual.items():
+                self.assertEqual(group, profile, prefix + name)
+                self.assertEqual(catalog["objects"][digest][1:],
+                                 ["git", f"web/public/ki-hieu-vsl/{name}"])
 
     def test_rejects_paths_outside_checkout(self):
         for path in ["../demo", "/absolute", "C:/outside","models/../../file", ".git/config", "x\\y"]:
