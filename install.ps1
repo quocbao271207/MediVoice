@@ -7,6 +7,7 @@ param(
     [string]$Source
 )
 $ErrorActionPreference='Stop'
+Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
 Set-Location -LiteralPath $PSScriptRoot
 $cache = Join-Path $PSScriptRoot '.download'
 $env:PYTHONHOME=$null
