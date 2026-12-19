@@ -39,8 +39,11 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 .deaf.df-practicing .pr-nav {
   max-width: none;
 }
+.deaf.df-practicing .df-cambox,
 .deaf.df-practicing .pr-ref-box {
   padding: 4px;
+}
+.deaf.df-practicing .pr-ref-box {
   gap: 0;
 }
 .deaf.df-practicing .pr-ref-media-full {
@@ -48,9 +51,9 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
   background: transparent;
 }
 .deaf.df-practicing .pr-ref-media > .pr-sample-fill {
-  padding: 2px;
-  gap: 6px;
-  grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+  padding: 0;
+  gap: 5px;
+  grid-template-rows: minmax(0, 1.85fr) minmax(0, 1fr);
 }
 .deaf.df-practicing .pr-sample-fill > button {
   display: flex;
@@ -87,7 +90,7 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 }
 @media (orientation: portrait) {
   .deaf.df-practicing .pr-dual-stage {
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1.68fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
 }

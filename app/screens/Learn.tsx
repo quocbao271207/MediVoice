@@ -237,7 +237,7 @@ function StudyMode({ skip, setSkip }: { skip: SkipKind[]; setSkip: (s: SkipKind[
       <button ref={btn} type="button" className="btn btn-quiet lx-mode-btn" popoverTarget="lx-study-mode">
         <SlidersHorizontal size={17} aria-hidden />
         Cách học
-        {skip.length > 0 && <span className="chip chip-warn">bớt {skip.length}</span>}
+        {skip.length > 0 && <span className="chip chip-warn">{`bớt ${skip.length}`}</span>}
       </button>
       <div
         id="lx-study-mode"

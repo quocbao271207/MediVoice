@@ -345,6 +345,7 @@
 }
 @media (max-width: 445px) {
   html[lang="en"] .tx-mode-seg > button { padding-inline: 3px; font-size: clamp(11px, 3.1vw, 13.5px); gap: 4px; }
+  html[lang="en"] .shell .learn .lx-tabs button { padding-inline: 2px !important; font-size: 10.5px !important; white-space: nowrap !important; overflow-wrap: normal !important; word-break: normal !important; }
 }
 @media (max-width: 403px) {
   html[lang="en"] .tx-mode-seg > button svg { display: none; }

@@ -102,7 +102,7 @@ export function ConversationView({
               <span className="conv-clock num" aria-label="Thời gian đã nghe">
                 <Elapsed since={started} />
               </span>
-              <span className="conv-count">{history.filter((t) => !!t.translated_text).length} câu đã dịch</span>
+              <span className="conv-count">{`${history.filter((t) => !!t.translated_text).length} câu đã dịch`}</span>
             </>
           ) : (
             <button
@@ -208,20 +208,22 @@ export function ConversationView({
 }
 
 function ConvIntro() {
+  const en = useUiLang() === "en";
   return (
     <div className="conv-intro">
       <AudioLines aria-hidden />
-      <strong>Hội thoại sẽ hiện ở đây</strong>
+      <strong>{en ? "Conversation will appear here" : "Hội thoại sẽ hiện ở đây"}</strong>
     </div>
   );
 }
 
 /** Listening, no sentence yet: a microphone ring that follows the real input level. */
 function ConvListening({ hearing, liveText }: { hearing: boolean; liveText?: string }) {
+  const en = useUiLang() === "en";
   return (
     <div className={`conv-listen ${hearing ? "is-hearing" : ""}`}>
       <ListenOrb />
-      <strong>{hearing ? "Đang nghe…" : "Sẵn sàng nghe"}</strong>
+      <strong>{hearing ? (en ? "Listening…" : "Đang nghe…") : (en ? "Ready to listen" : "Sẵn sàng nghe")}</strong>
       {liveText && <p className="conv-live-interim">{liveText}</p>}
     </div>
   );

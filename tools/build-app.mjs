@@ -117,7 +117,26 @@ const extraDict = [
   ["Góp ý", "Feedback", "反馈", "피드백"],
   ["Hủy", "Cancel", "取消", "취소"],
 ];
-amend('i18n-dict.ts', ['  // ---- Kí hiệu (sign language screen)', extraDict.map(row => '  ' + JSON.stringify(row) + ',').join('\n')]);
+const learnBook = json(join(site, 'app/learn/content/phrasebook.json'));
+const learnVocab = json(join(site, 'app/learn/content/vocab.json'));
+const learnDialogues = json(join(site, 'app/learn/content/dialogues.json'));
+const seenExtra = new Set(extraDict.map(r => r[0]));
+for (const entry of [
+  ...learnBook.units,
+  ...learnBook.lessons,
+  ...(learnBook.categories || []),
+  ...learnVocab.topics,
+  ...learnDialogues.dialogues,
+]) {
+  if (entry?.vi && entry?.en && !seenExtra.has(entry.vi)) {
+    seenExtra.add(entry.vi);
+    extraDict.push([entry.vi, entry.en, entry.en, entry.en]);
+  }
+}
+amend('i18n-dict.ts',
+  [/^/, 'import { registerExtraI18n } from "./i18n-extra";\n'],
+  ['  // ---- Kí hiệu (sign language screen)', extraDict.map(row => '  ' + JSON.stringify(row) + ',').join('\n')],
+  [/$/, '\nregisterExtraI18n(DICT, NAMES, PATTERNS);\n']);
 amend('clinical/Summary.tsx',
   ['bị cổng an toàn chặn.', 'chưa có bản dịch.'],
   ['blocked by safety gate.', 'translation unavailable.'],

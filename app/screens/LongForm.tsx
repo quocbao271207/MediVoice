@@ -104,7 +104,7 @@ export default function LongFormScreen({ snap }: Props) {
                     aria-pressed={lang === l}
                     onClick={() => setLang(l)}
                   >
-                    Nói tiếng {LANG_NAME[l] ?? l}
+                    {copy(`Nói tiếng ${LANG_NAME[l] ?? l}`, `Speak ${l === "vi" ? "Vietnamese" : "English"}`)}
                   </button>
                 ))}
               </div>
@@ -137,15 +137,14 @@ export default function LongFormScreen({ snap }: Props) {
       )}
       {lf?.error && (
         <div className="lf-note lf-note-bad" role="alert">
-          Lỗi: {lf.error}
+          {copy(`Lỗi: ${lf.error}`, `Error: ${lf.error}`)}
         </div>
       )}
       {alerts.length > 0 && (
         <div className="lf-alert" role="alert">
           <Siren size={20} aria-hidden />
           <span>
-            <strong>Cảnh báo cấp cứu:</strong> {alerts[alerts.length - 1].emergency!.label} · câu{" "}
-            {alerts[alerts.length - 1].no}
+            <strong>{copy("Cảnh báo cấp cứu:", "Emergency alert:")}</strong> {alerts[alerts.length - 1].emergency!.label} · {copy(`câu ${alerts[alerts.length - 1].no}`, `sentence ${alerts[alerts.length - 1].no}`)}
           </span>
         </div>
       )}
@@ -169,8 +168,8 @@ export default function LongFormScreen({ snap }: Props) {
           <div className="lf-doc">
             <div className="lf-head" aria-hidden>
               <span />
-              <span>{LANG_VI[shownLang] ?? shownLang} · câu gốc (nhận dạng)</span>
-              <span>{LANG_VI[shownTarget] ?? shownTarget} · bản dịch máy</span>
+              <span>{copy(`${LANG_VI[shownLang] ?? shownLang} · câu gốc (nhận dạng)`, `${shownLang === "vi" ? "Vietnamese" : "English"} · original (recognized)`)}</span>
+              <span>{copy(`${LANG_VI[shownTarget] ?? shownTarget} · bản dịch máy`, `${shownTarget === "vi" ? "Vietnamese" : "English"} · machine translation`)}</span>
             </div>
             {paragraphs.map((p, k) => (
               <section className="lf-para" key={`p-${k}`} aria-label={`Đoạn ${k + 1}`}>
@@ -219,7 +218,10 @@ function LiveStatus({ lf }: { lf: LFState }) {
         {lf.total_s ? <small className="lf-total"> / {clock(lf.total_s)}</small> : null}
       </span>
       <span className="conv-count">
-        {lf.stats.sentences} câu · {LANG_NAME[lf.lang] ?? lf.lang} → {LANG_NAME[lf.target] ?? lf.target}
+        {copy(
+          `${lf.stats.sentences} câu · ${LANG_NAME[lf.lang] ?? lf.lang} → ${LANG_NAME[lf.target] ?? lf.target}`,
+          `${lf.stats.sentences} sentences · ${lf.lang === "vi" ? "Vietnamese" : "English"} → ${lf.target === "vi" ? "Vietnamese" : "English"}`,
+        )}
         {lf.file_name ? ` · ${lf.file_name}` : ""}
       </span>
     </>
@@ -337,7 +339,7 @@ function Footer({ lf, finals }: { lf: LFState; finals: number }) {
           <>
             <span>{label("Thời gian", "Elapsed")} <b className="num">{clock(lf.elapsed_s)}</b></span>
             {st.mt_p50_ms !== null && <span>Dịch p50 <b className="num">{ms(st.mt_p50_ms)}</b></span>}
-            <span>{st.sentences} câu</span>
+            <span>{label(`${st.sentences} câu`, `${st.sentences} sentences`)}</span>
             {!complete && <span>{label("Chưa dịch đủ câu để đọc.", "Playback requires a complete translation.")}</span>}
           </>
         )}
