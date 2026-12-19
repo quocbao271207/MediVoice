@@ -256,7 +256,11 @@ function armAudioUnlock() {
   }
   events.forEach(type => document.addEventListener(type, unlock, true));
 }
-armAudioUnlock();
+// Not switched on yet: this has never run on a real iPhone or iPad, and its effect on the
+// microphone, on music from another app and on the silent switch is unknown. Until someone has
+// tested it there, iPhones keep the behaviour of the previous release (the device voice reads;
+// a recorded clip may not start after a failed voice). To switch it on: call armAudioUnlock()
+// here and remove the `skip` of the two "audio unlock" tests in tests/speak.test.mjs.
 
 let cachedVoices = [];
 let activeUtterance = null;

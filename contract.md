@@ -1,5 +1,7 @@
 # Giao diện MediVoice v2.1.1 tại /app/
 
+> Ghi chú 20/12/2026: tài liệu này mô tả lần ghép ban đầu. Bản web hiện chỉ có cặp Việt ⇄ Anh (không còn `vi-zh`, `vi-ko`), kho chọn nhanh 120 câu Việt–Anh, mô hình dịch tự tải khi mở mục Dịch, và gói nhận giọng Vosk tải ở lần bấm micro đầu tiên mà không có bước xác nhận riêng. Có bộ so chữ số, liều, phủ định (`app/safetyGuard.ts`), đây không phải kiểm tra lâm sàng. Xem README cho trạng thái hiện tại.
+
 Khi build, chép `app/` đè lên bản staging của `web/src/` và để Vite chuyển import `./engine.js` trong `runtime.ts` sang `/engine.js`. Cần khai báo kiểu cho engine, gồm `getPairs(lang)` và `translate(text, from, to)`, và cung cấp `extras.ts` bên cạnh `api.ts`. Không cần backend.
 
 Runtime xử lý `/api/system`, `/api/system/reverify`, `/api/settings`. Extras xử lý `/api/summary` và `/api/summary/qr`. Import `readSession` từ `./runtime`, gọi `const { snap, history } = readSession()` bên trong hàm xử lý. Đăng ký `window.addEventListener("booth-reset", ...)` để xóa dữ liệu phụ cùng phiên chính.

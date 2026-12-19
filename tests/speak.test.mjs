@@ -389,7 +389,9 @@ function makeDocument() {
   };
 }
 
-test('audio unlock is installed on iPhone/iPad inside the app only, and never speaks', async t => {
+const UNLOCK_OFF = { skip: 'the iPhone audio unlock is switched off until it has been tested on a real iPhone (public/engine.js)' };
+
+test('audio unlock is installed on iPhone/iPad inside the app only, and never speaks', UNLOCK_OFF, async t => {
   const synth = makeSynth([VI_LOCAL]);
   const audio = makeAudio();
   const page = makeDocument();
@@ -420,7 +422,7 @@ test('audio unlock is installed on iPhone/iPad inside the app only, and never sp
   assert.equal(audio.log.contexts, 1);
 });
 
-test('audio unlock keeps listening while the output stays blocked', async t => {
+test('audio unlock keeps listening while the output stays blocked', UNLOCK_OFF, async t => {
   const audio = makeAudio({ resume: 'never' });
   const page = makeDocument();
   await engine(t, { AudioContext: audio.Context, navigator: IPHONE, document: page, location: { pathname: '/app/' } });
