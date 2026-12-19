@@ -35,7 +35,7 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 .deaf .df-auto-hint { font-size: 12.5px; color: var(--ink-3); font-weight: 500; margin-left: auto; }
 .deaf .df-live-draft { list-style: none; border: 1px dashed var(--cobalt); background: var(--cobalt-mist); }
 
-/* Full-bleed VSL reference video (no stills, no black bars) + 3:7 Camera:Video split */
+/* Uncropped 16:9 full-width VSL reference video (zero crop, zero black bars) */
 .deaf.df-practicing .pr-nav {
   max-width: none;
 }
@@ -55,25 +55,31 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
   gap: 0;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  place-items: center;
 }
 .deaf.df-practicing .pr-sample-video-only > button {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
   border-radius: 10px;
-  background: var(--paper-2);
+  background: transparent;
   overflow: hidden;
 }
 .deaf.df-practicing .pr-sample-video-only > button video {
   width: 100%;
   height: 100%;
-  border-radius: 0;
-  object-fit: cover;
-  object-position: center center;
+  border-radius: 10px;
+  object-fit: contain;
 }
 @media (orientation: portrait) {
   .deaf.df-practicing .pr-dual-stage {
-    grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: 8px;
+  }
+  .deaf.df-practicing .pr-ref-box,
+  .deaf.df-practicing .pr-ref-media-full {
+    flex: none;
   }
 }
