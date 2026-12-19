@@ -1,7 +1,7 @@
 // Keep the small booth UI usable on a return visit if the venue Wi-Fi drops.
 // Only static files and explicit model versions are eligible. Never cache user input or videos.
 const prefix = 'medivoice-booth-';
-const name = prefix + '2.2.0-vi-en-vsl-7';
+const name = prefix + '2.2.0-vi-en-vsl-8';
 const shell = [
   '/', '/index.html', '/app.js', '/engine.js', '/phrases.js', '/style.css', '/signal.svg',
   '/webview-banner.js', '/feedback.js', '/feedback.css', '/feedback-config.js',

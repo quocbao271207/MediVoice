@@ -35,7 +35,7 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 .deaf .df-auto-hint { font-size: 12.5px; color: var(--ink-3); font-weight: 500; margin-left: auto; }
 .deaf .df-live-draft { list-style: none; border: 1px dashed var(--cobalt); background: var(--cobalt-mist); }
 
-/* Full-bleed VSL reference video (no stills, no black bars) + 7:3 Camera:Video split */
+/* Full-bleed VSL reference video (no stills, no black bars) + 3:7 Camera:Video split */
 .deaf.df-practicing .pr-nav {
   max-width: none;
 }
@@ -69,11 +69,11 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
   height: 100%;
   border-radius: 0;
   object-fit: cover;
-  object-position: center 32%;
+  object-position: center center;
 }
 @media (orientation: portrait) {
   .deaf.df-practicing .pr-dual-stage {
-    grid-template-rows: minmax(0, 7fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 3fr) minmax(0, 7fr);
     gap: 8px;
   }
 }
