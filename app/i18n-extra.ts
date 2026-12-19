@@ -19,6 +19,23 @@ export const EXTRA_EN_DICT: [string, string][] = [
   ["Không tìm thấy câu phù hợp.", "No matching phrases found."],
   ["Cảnh báo an toàn:", "Safety warning:"],
   ["Nên đối chiếu:", "Please double-check:"],
+  // ---- Emergency alert (labels come from clinical/emergency_terms.json) ----
+  ["Cấp cứu", "Emergency"],
+  ["Gọi bác sĩ", "Call a doctor"],
+  ["Khó thở", "Difficulty breathing"],
+  ["Đau ngực", "Chest pain"],
+  ["Bất tỉnh", "Unconscious"],
+  ["Co giật", "Seizure"],
+  ["Chảy máu nhiều", "Heavy bleeding"],
+  ["Đột quỵ", "Stroke"],
+  ["Sốc phản vệ", "Anaphylaxis"],
+  ["Tự hại", "Self-harm"],
+  ["Ngộ độc / quá liều", "Poisoning / overdose"],
+  ["Nguy kịch", "Critical"],
+  ["Khẩn", "Urgent"],
+  ["· người nói", "· speaker:"],
+  ["· từ ngữ đối chiếu lấy từ danh sách đã duyệt", "· wording from the reviewed list"],
+  ["· bản dịch của câu này bị cổng an toàn chặn", "· the translation of this sentence was held back by the safety check"],
   ["LỖI DỊCH", "TRANSLATION ERROR"],
   ["Ngôn ngữ nguồn", "Source language"],
   ["Ngôn ngữ đích", "Target language"],
@@ -573,6 +590,8 @@ export function registerExtraI18n(
   ];
 
   const extraPatterns: [RegExp, Make][] = [
+    enOnly(/^· còn (\d+) cảnh báo khác$/, (m) => `· ${m[1]} more alert${m[1] === "1" ? "" : "s"}`),
+    enOnly(/^· cũng nhắc: (.+)$/, (m) => `· also mentions: ${m[1].split(", ").map((x) => tr(x.charAt(0).toUpperCase() + x.slice(1)).toLowerCase()).join(", ")}`),
     enOnly(/^· chương (\d+): (.+)$/, (m) => `· Unit ${m[1]}: ${tr(m[2])}`),
     enOnly(/^Bài (\d+) · (\d+) câu(?: · chương (.+))?$/, (m) =>
       `Lesson ${m[1]} · ${m[2]} phrases${m[3] ? ` · Unit ${tr(m[3])}` : ""}`),
