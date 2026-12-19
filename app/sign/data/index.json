@@ -1,0 +1,526 @@
+{
+  "1": {
+    "id": "000",
+    "cue": "Duỗi ngón trỏ thẳng lên, các ngón còn lại gập vào lòng bàn tay."
+  },
+  "2": {
+    "id": "001",
+    "cue": "Giơ ngón trỏ và ngón giữa, tách thành hình chữ V rồi giữ yên."
+  },
+  "10": {
+    "id": "002",
+    "cue": "Giơ một ngón trỏ rồi khum các ngón thành hình số 0 cạnh mặt."
+  },
+  "5": {
+    "id": "003",
+    "cue": "Xòe cả năm ngón, lòng bàn tay hướng ra trước."
+  },
+  "B": {
+    "id": "004",
+    "cue": "Dựng bàn tay, khép bốn ngón và gập ngón cái vào lòng bàn tay."
+  },
+  "Buồn": {
+    "id": "005",
+    "cue": "Nắm nhẹ tay trước ngực rồi đưa xuống và vòng trở lên. Lặp lại động tác."
+  },
+  "4": {
+    "id": "006",
+    "cue": "Giơ bốn ngón, gập ngón cái vào lòng bàn tay."
+  },
+  "Bao nhiêu": {
+    "id": "007",
+    "cue": "Ngửa bàn tay, xòe các ngón rồi khép lại vài lần."
+  },
+  "Anh trai": {
+    "id": "008",
+    "cue": "Chạm hai đầu ngón tay vào cằm rồi giơ ngón cái lên cạnh mặt."
+  },
+  "Buổi chiều": {
+    "id": "009",
+    "cue": "Ngửa một bàn tay làm điểm tựa. Tay kia đi vòng qua phía trên rồi rủ các ngón xuống."
+  },
+  "8": {
+    "id": "010",
+    "cue": "Duỗi ngón cái sang ngang, giơ ngón trỏ và ngón giữa tách nhau."
+  },
+  "Biết": {
+    "id": "011",
+    "cue": "Khép các ngón, đưa cạnh bàn tay lên chạm nhẹ vào bên đầu vài lần."
+  },
+  "3": {
+    "id": "012",
+    "cue": "Giơ ngón trỏ, ngón giữa và ngón áp út, tách nhẹ ba ngón."
+  },
+  "6": {
+    "id": "013",
+    "cue": "Gập bốn ngón, duỗi ngón cái sang ngang."
+  },
+  "A": {
+    "id": "014",
+    "cue": "Nắm tay bên cạnh mặt, đặt ngón cái sát bên ngón trỏ."
+  },
+  "7": {
+    "id": "015",
+    "cue": "Giơ ngón trỏ và đưa ngón cái sang ngang tạo góc vuông."
+  },
+  "9": {
+    "id": "016",
+    "cue": "Gập các ngón vào lòng bàn tay, để ngón trỏ cong như móc câu."
+  },
+  "Buổi sáng": {
+    "id": "017",
+    "cue": "Đặt hai bàn tay gần nhau trước ngực rồi đưa một tay mở lên cao và sang bên."
+  },
+  "Buổi trưa": {
+    "id": "018",
+    "cue": "Đỡ khuỷu tay đang dựng đứng. Chụm đầu ngón cái và ngón trỏ thành vòng tròn."
+  },
+  "Chào": {
+    "id": "019",
+    "cue": "Xòe bàn tay ngang mặt, lòng bàn tay hướng ra trước rồi vẫy qua lại."
+  },
+  "Bạn": {
+    "id": "020",
+    "cue": "Nắm hai tay vào nhau trước ngực rồi xoay nhẹ qua lại."
+  },
+  "C": {
+    "id": "021",
+    "cue": "Khum bàn tay thành chữ C, giữ khoảng hở giữa ngón cái và các ngón còn lại."
+  },
+  "Bác sĩ": {
+    "id": "022",
+    "cue": "Đưa tay lên ngang trán, sau đó hạ tay đến gần mũi."
+  },
+  "Buổi tối": {
+    "id": "023",
+    "cue": "Dựng hai bàn tay ở hai bên, đưa sát vào nhau trước miệng."
+  },
+  "Bà": {
+    "id": "024",
+    "cue": "Đặt tay ở cằm rồi kéo nhẹ xuống trước ngực."
+  },
+  "Bàn tay": {
+    "id": "025",
+    "cue": "Dựng một bàn tay lên, dùng ngón trỏ tay kia chỉ vào lòng bàn tay."
+  },
+  "Bố": {
+    "id": "026",
+    "cue": "Khép các ngón, đưa các đầu ngón tay chạm vào cằm và giữ một nhịp."
+  },
+  "Băn khoăn": {
+    "id": "027",
+    "cue": "Đưa bàn tay từ bên vai lên gần trán và nghiêng nhẹ đầu."
+  },
+  "Chạy": {
+    "id": "028",
+    "cue": "Co hai khuỷu tay, nắm tay rồi đánh tay luân phiên như đang chạy."
+  },
+  "Chị gái": {
+    "id": "029",
+    "cue": "Đưa tay lên gần tai rồi chuyển sang giơ ngón cái lên bên cạnh mặt."
+  },
+  "Bệnh viện": {
+    "id": "030",
+    "cue": "Chụm đầu ngón hai tay thành mái nhà rồi đưa hai nắm tay lên ngang trán."
+  },
+  "Cho": {
+    "id": "031",
+    "cue": "Mở hai tay ở một bên mặt rồi khép các ngón lại khi đưa tay xuống phía trước."
+  },
+  "Bệnh nhân": {
+    "id": "032",
+    "cue": "Đưa bàn tay qua ngực rồi dùng ngón trỏ chỉ vào lòng bàn tay kia."
+  },
+  "Chân": {
+    "id": "033",
+    "cue": "Chúc hai ngón xuống rồi dùng ngón trỏ tay kia chỉ vào hai ngón đó."
+  },
+  "Chậm lại": {
+    "id": "034",
+    "cue": "Mở cả hai bàn tay, lần lượt hạ lòng bàn tay xuống ở mỗi bên rồi ở giữa."
+  },
+  "Cảm ơn": {
+    "id": "035",
+    "cue": "Chạm các đầu ngón tay vào cằm rồi đưa tay ra trước, lòng bàn tay ngửa lên."
+  },
+  "Con trai": {
+    "id": "036",
+    "cue": "Chụm ngón tay trước ngực, hạ bàn tay xuống rồi đưa các đầu ngón lên cằm."
+  },
+  "Em gái": {
+    "id": "037",
+    "cue": "Úp bàn tay ngang ngực, hạ xuống rồi đưa tay lên gần tai."
+  },
+  "Cứu": {
+    "id": "038",
+    "cue": "Giơ một nắm tay, đưa tay còn lại lên nắm lấy rồi kéo xuống."
+  },
+  "G": {
+    "id": "039",
+    "cue": "Duỗi ngón trỏ sang ngang, mở ngón cái và co ba ngón còn lại."
+  },
+  "D": {
+    "id": "040",
+    "cue": "Giơ ngón trỏ lên, khum các ngón còn lại chạm ngón cái thành vòng tròn."
+  },
+  "Em út": {
+    "id": "041",
+    "cue": "Úp bàn tay ngang cằm rồi xoay tay, giơ ngón út và hạ xuống trước ngực."
+  },
+  "Chồng": {
+    "id": "042",
+    "cue": "Đưa các đầu ngón tay lên cằm rồi đặt bàn tay lên tay kia ở trước ngực."
+  },
+  "Cảm cúm": {
+    "id": "043",
+    "cue": "Đặt tay trước mũi và miệng rồi hạ xuống, các ngón hơi cong."
+  },
+  "Cười": {
+    "id": "044",
+    "cue": "Đưa tay từ trước miệng sang bên má rồi lặp lại động tác."
+  },
+  "E": {
+    "id": "045",
+    "cue": "Hướng lòng bàn tay ra trước, gập các đầu ngón vào phía trong."
+  },
+  "Cấp cứu": {
+    "id": "046",
+    "cue": "Ngửa hai tay sang một bên rồi đưa về giữa. Sau đó đưa một tay lên gần trán."
+  },
+  "Em trai": {
+    "id": "047",
+    "cue": "Úp bàn tay ngang ngực, hạ xuống rồi đưa các đầu ngón lên cằm."
+  },
+  "Có thể": {
+    "id": "048",
+    "cue": "Nắm nhẹ hai tay, lòng bàn tay ngửa lên, lần lượt nâng tay này và hạ tay kia."
+  },
+  "Con gái": {
+    "id": "049",
+    "cue": "Chụm các ngón trước ngực rồi đưa tay lên sát tai."
+  },
+  "Ghét": {
+    "id": "050",
+    "cue": "Đặt bàn tay hơi khum trước ngực, kéo tay vào gần người và khép các ngón."
+  },
+  "Giúp": {
+    "id": "051",
+    "cue": "Giơ ngón cái trước ngực, duỗi ngón út ra rồi gập lại."
+  },
+  "Hiểu": {
+    "id": "052",
+    "cue": "Đặt bàn tay gần thái dương rồi bật ngón trỏ thẳng lên, ngón cái đưa ngang."
+  },
+  "Hôm qua": {
+    "id": "053",
+    "cue": "Đưa nắm tay từ vai lên cạnh đầu rồi vòng nhẹ về phía sau."
+  },
+  "Gia đình": {
+    "id": "054",
+    "cue": "Chạm hai đầu ngón trỏ, tách hai tay sang hai bên rồi đưa hai nắm tay sát lại, ngón út hướng lên."
+  },
+  "H": {
+    "id": "055",
+    "cue": "Duỗi ngón trỏ, ngón giữa và ngón út, gập ngón áp út xuống chạm ngón cái."
+  },
+  "Hỏi giờ": {
+    "id": "056",
+    "cue": "Ngửa tay, mở rồi khép các ngón. Sau đó đưa ngón trỏ chỉ vào cổ tay kia."
+  },
+  "I": {
+    "id": "057",
+    "cue": "Giơ ngón út thẳng lên, các ngón khác gập vào lòng bàn tay."
+  },
+  "Hôm nay": {
+    "id": "058",
+    "cue": "Đưa hai tay lên ngang mặt rồi xoay lòng bàn tay ngửa lên khi hạ xuống."
+  },
+  "Ho": {
+    "id": "059",
+    "cue": "Đưa bàn tay lên gần vai đối diện rồi khép tay lại vài lần."
+  },
+  "Khóc": {
+    "id": "060",
+    "cue": "Đặt tay ngang mắt rồi đưa các ngón qua lại trước mắt."
+  },
+  "Làm gì": {
+    "id": "061",
+    "cue": "Đưa một tay lên xuống trên nắm tay kia rồi giơ ngón trỏ và lắc qua lại."
+  },
+  "K": {
+    "id": "062",
+    "cue": "Dựng ngón trỏ, đưa ngón giữa sang ngang và đặt ngón cái ở giữa hai ngón."
+  },
+  "Khó chịu": {
+    "id": "063",
+    "cue": "Xòe bàn tay trước mặt rồi khép các ngón lại khi kéo tay xuống bên má."
+  },
+  "L": {
+    "id": "064",
+    "cue": "Giơ ngón trỏ thẳng lên, mở ngón cái sang ngang để tạo chữ L. Co ba ngón còn lại."
+  },
+  "Khẩu trang": {
+    "id": "065",
+    "cue": "Đặt ngón cái và ngón trỏ của hai tay trước miệng. Kéo hai tay về sát hai tai như đeo khẩu trang."
+  },
+  "Khỏe": {
+    "id": "066",
+    "cue": "Nắm hai tay, giơ lên ngang má rồi cùng kéo xuống ngang ngực."
+  },
+  "Mẹ": {
+    "id": "067",
+    "cue": "Khép các ngón tay, dựng bàn tay bên má rồi áp nhẹ vào má."
+  },
+  "Nhà": {
+    "id": "068",
+    "cue": "Đưa hai bàn tay lên ngang trán, nghiêng vào nhau cho các đầu ngón chạm nhau như mái nhà."
+  },
+  "M": {
+    "id": "069",
+    "cue": "Gập cổ tay, hướng ngón trỏ, ngón giữa và ngón áp út xuống dưới. Tách nhẹ ba ngón."
+  },
+  "Nghe": {
+    "id": "070",
+    "cue": "Nghiêng đầu và đưa ngón trỏ lên chạm nhẹ vào tai."
+  },
+  "Nhìn": {
+    "id": "071",
+    "cue": "Đưa ngón trỏ và ngón giữa lên gần mắt rồi hướng cả hai đầu ngón ra trước."
+  },
+  "Nghỉ ngơi": {
+    "id": "072",
+    "cue": "Nắm nhẹ một bàn tay, đưa lên ngang vai gần cổ rồi giữ yên."
+  },
+  "Mệt": {
+    "id": "073",
+    "cue": "Áp bàn tay mở lên ngực rồi vuốt xuống bụng."
+  },
+  "O": {
+    "id": "074",
+    "cue": "Cong các ngón tay cho đầu ngón chạm ngón cái, tạo một vòng tròn bên mặt."
+  },
+  "Ngủ": {
+    "id": "075",
+    "cue": "Áp lòng bàn tay vào má rồi nghiêng đầu tựa lên tay."
+  },
+  "Nói": {
+    "id": "076",
+    "cue": "Đưa ngón trỏ đến gần môi, di chuyển đầu ngón qua lại quanh miệng."
+  },
+  "Nôn ói": {
+    "id": "077",
+    "cue": "Đưa bàn tay lên che miệng rồi hất ra ngoài, lật lòng bàn tay lên."
+  },
+  "Năm": {
+    "id": "078",
+    "cue": "Chồng hai nắm tay trước ngực. Đưa nắm tay trên vòng xuống dưới rồi trở về vị trí ban đầu."
+  },
+  "N": {
+    "id": "079",
+    "cue": "Khép ngón trỏ và ngón giữa, co các ngón còn lại. Gập cổ tay cho hai đầu ngón chỉ xuống."
+  },
+  "Mời vào": {
+    "id": "080",
+    "cue": "Ngửa hai bàn tay trước ngực rồi cùng đưa sang một bên, các đầu ngón hướng ra ngoài."
+  },
+  "Ngày": {
+    "id": "081",
+    "cue": "Giơ một ngón trỏ chếch lên trước ngực rồi đưa ngang qua người, kết thúc với ngón trỏ hướng lên."
+  },
+  "Nhớ": {
+    "id": "082",
+    "cue": "Giơ một ngón cái trước ngực. Đưa ngón cái tay kia từ gần trán xuống chạm đầu ngón cái đang giơ."
+  },
+  "Thoải mái": {
+    "id": "083",
+    "cue": "Chỉ hai ngón trỏ vào hai bên thái dương rồi xòe tay ra hai bên đầu, lòng bàn tay hướng ra trước."
+  },
+  "Thời gian": {
+    "id": "084",
+    "cue": "Đưa một cẳng tay ngang ngực, úp bàn tay. Dùng ngón trỏ tay kia chỉ vào cổ tay đó vài lần."
+  },
+  "P": {
+    "id": "085",
+    "cue": "Đưa tay lên ngang mắt. Duỗi ngón trỏ nằm ngang, ngón giữa chếch xuống và ngón cái ở giữa hai ngón."
+  },
+  "R": {
+    "id": "086",
+    "cue": "Giơ ngón trỏ và ngón giữa, bắt chéo hai ngón rồi co các ngón còn lại."
+  },
+  "T": {
+    "id": "087",
+    "cue": "Chạm đầu ngón trỏ vào ngón cái thành vòng tròn. Xòe ba ngón còn lại lên trên."
+  },
+  "Sợ hãi": {
+    "id": "088",
+    "cue": "Đưa bàn tay chéo qua ngực, đặt lên vai đối diện rồi co các ngón tay lại."
+  },
+  "Tháng": {
+    "id": "089",
+    "cue": "Đặt hai nắm tay cạnh nhau trước ngực, hai ngón cái hướng lên. Trượt một tay xuống dọc theo tay kia."
+  },
+  "Tên là gì": {
+    "id": "090",
+    "cue": "Đan chéo hai cặp ngón trỏ và ngón giữa trước ngực. Sau đó giơ một ngón trỏ bên mặt và lắc nhẹ."
+  },
+  "Q": {
+    "id": "091",
+    "cue": "Đưa tay ra trước, gập cổ tay để ngón trỏ chỉ xuống. Mở ngón cái chếch ra ngoài."
+  },
+  "S": {
+    "id": "092",
+    "cue": "Co bốn ngón tay vào lòng bàn tay, duỗi ngón cái sang ngang và giữ tay bên mặt."
+  },
+  "Sốt": {
+    "id": "093",
+    "cue": "Đặt bàn tay lên trán. Hạ tay xuống rồi nắm cả hai tay, đưa lên xuống luân phiên trước ngực."
+  },
+  "Thế nào": {
+    "id": "094",
+    "cue": "Úp hai bàn tay gần nhau trước ngực. Nâng tay lên rồi mở sang hai bên, lòng bàn tay ngửa."
+  },
+  "Tuổi": {
+    "id": "095",
+    "cue": "Chồng hai nắm tay trước ngực. Mở bàn tay trên khi nâng lên ngang mặt rồi nắm lại và hạ xuống."
+  },
+  "Thức ăn": {
+    "id": "096",
+    "cue": "Ngửa một bàn tay trước bụng. Chụm các ngón tay kia gần miệng rồi đưa xuống chạm lòng bàn tay đang ngửa."
+  },
+  "Thức dậy": {
+    "id": "097",
+    "cue": "Đưa ngón cái và ngón trỏ gần nhau bên thái dương. Mở ngón trỏ lên trên, giữ ngón cái nằm ngang."
+  },
+  "Tiêm": {
+    "id": "098",
+    "cue": "Đưa một tay chéo qua ngực, chỉ vào bắp tay bên kia rồi chạm nhẹ các đầu ngón tay vào đó."
+  },
+  "Vui": {
+    "id": "099",
+    "cue": "Đưa hai bàn tay mở lên gần mặt, lòng bàn tay hướng vào người. Hạ xuống gần nhau trước ngực rồi lặp lại."
+  },
+  "Uống": {
+    "id": "100",
+    "cue": "Khum một bàn tay như cầm cốc, đưa lên môi rồi nâng tay và hơi ngửa đầu."
+  },
+  "Xuất viện": {
+    "id": "101",
+    "cue": "Đưa hai tay sát nhau trước trán rồi hạ xuống, tách sang hai bên và ngửa lòng bàn tay."
+  },
+  "Yêu": {
+    "id": "102",
+    "cue": "Duỗi ngón cái và ngón út, co ba ngón giữa. Đặt bàn tay lên ngực và giữ một nhịp."
+  },
+  "Tôi": {
+    "id": "103",
+    "cue": "Co các ngón khác và dùng ngón trỏ chỉ vào ngực mình."
+  },
+  "Xin lỗi": {
+    "id": "104",
+    "cue": "Ngửa một bàn tay trước ngực. Úp tay kia lên trên rồi vuốt nhẹ dọc lòng bàn tay vài lần."
+  },
+  "Xin phép": {
+    "id": "105",
+    "cue": "Dựng bàn tay trước ngực, xoay lòng bàn tay ngửa ra phía trước rồi đưa về vị trí cũ."
+  },
+  "U": {
+    "id": "106",
+    "cue": "Giơ ngón trỏ và ngón giữa thẳng lên, khép sát nhau. Co ba ngón còn lại vào lòng bàn tay."
+  },
+  "X": {
+    "id": "107",
+    "cue": "Đưa bàn tay lên ngang mắt, khum các ngón như trong hình rồi gập nhẹ đầu ngón tay."
+  },
+  "Y": {
+    "id": "108",
+    "cue": "Giơ ngón út lên, mở ngón cái sang ngang, co ba ngón giữa và hướng lòng bàn tay ra trước."
+  },
+  "Vợ": {
+    "id": "109",
+    "cue": "Chụm đầu ngón cái và ngón trỏ cạnh tai rồi hạ tay xuống, nắm lấy tay kia trước ngực."
+  },
+  "V": {
+    "id": "110",
+    "cue": "Giơ ngón trỏ và ngón giữa, tách ra thành chữ V. Co ba ngón còn lại."
+  },
+  "Xúc động": {
+    "id": "111",
+    "cue": "Ngửa một bàn tay trước bụng. Đưa tay kia từ gần vai về giữa ngực, chụm các đầu ngón lại."
+  },
+  "Y tá": {
+    "id": "112",
+    "cue": "Nắm một tay trước ngực rồi duỗi ngón trỏ chỉ ngang về phía bắp tay bên kia."
+  },
+  "Tắm": {
+    "id": "113",
+    "cue": "Mở hai bàn tay, một tay ngang vai và một tay ngang bụng. Xoa qua lại trước người."
+  },
+  "Yếu": {
+    "id": "114",
+    "cue": "Duỗi ngón cái và ngón út ở cả hai tay. Chạm hai đầu ngón cái rồi xoay hai bàn tay ra ngoài."
+  },
+  "Đầu": {
+    "id": "115",
+    "cue": "Dùng ngón trỏ chỉ vào một bên đầu rồi đưa đầu ngón lên gần đỉnh đầu."
+  },
+  "Â": {
+    "id": "116",
+    "cue": "Nắm tay như chữ A cạnh mặt. Hạ tay và gập cổ tay cho các đầu ngón hướng xuống."
+  },
+  "Ư": {
+    "id": "117",
+    "cue": "Giơ hai ngón trỏ và giữa sát nhau như chữ U. Co hai ngón này lại rồi giơ riêng ngón út lên."
+  },
+  "Đ": {
+    "id": "118",
+    "cue": "Chụm ngón cái với ngón giữa, áp út và út thành vòng tròn. Giơ ngón trỏ hơi cong phía trên."
+  },
+  "Đồng ý": {
+    "id": "119",
+    "cue": "Giơ nắm tay lên cao bên đầu. Hạ nhẹ tay, đồng thời mở ngón cái và ngón út."
+  },
+  "Ă": {
+    "id": "120",
+    "cue": "Nắm tay như chữ A cạnh mặt rồi mở các ngón, xoay lòng bàn tay ngửa lên và hơi khum lại."
+  },
+  "Đi": {
+    "id": "121",
+    "cue": "Gập cổ tay, hướng ngón trỏ và ngón giữa xuống dưới rồi cử động hai ngón như hai chân đang bước."
+  },
+  "Ê": {
+    "id": "122",
+    "cue": "Co các ngón tay như chữ E. Gập cổ tay xuống và duỗi ngón trỏ, ngón giữa hướng xuống, hơi tách nhau."
+  },
+  "Đêm": {
+    "id": "123",
+    "cue": "Mở hai bàn tay ngang vai rồi bắt chéo hai tay trước ngực, mỗi bàn tay đặt lên vai đối diện."
+  },
+  "Đi vệ sinh": {
+    "id": "124",
+    "cue": "Cho ngón trỏ và ngón giữa bước xuống như khi kí “Đi”. Sau đó chạm ngón trỏ vào ngón cái, xòe ba ngón kia."
+  },
+  "Ô": {
+    "id": "125",
+    "cue": "Chụm các ngón thành vòng tròn như chữ O cạnh mặt rồi gập cổ tay cho các đầu ngón hướng xuống."
+  },
+  "Ông": {
+    "id": "126",
+    "cue": "Đưa một bàn tay lên dưới cằm rồi vuốt xuống giữa ngực, các ngón tay hơi khum."
+  },
+  "Ơ": {
+    "id": "127",
+    "cue": "Tạo vòng tròn như chữ O cạnh mặt. Co các ngón lại, riêng ngón út đưa lên và hơi cong."
+  },
+  "Ở đâu": {
+    "id": "128",
+    "cue": "Đặt hai tay sát nhau trước ngực, hai ngón cái hướng vào nhau. Mở hai tay sang hai bên, lòng bàn tay ngửa lên."
+  },
+  "Ăn": {
+    "id": "129",
+    "cue": "Chụm các đầu ngón tay, đưa lên sát môi và giữ một nhịp."
+  },
+  "Đứng": {
+    "id": "130",
+    "cue": "Ngửa một bàn tay trước ngực. Đặt hai đầu ngón trỏ và ngón giữa của tay kia lên lòng bàn tay, hơi tách nhau."
+  }
+}

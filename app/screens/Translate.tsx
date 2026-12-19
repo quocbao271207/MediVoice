@@ -763,13 +763,6 @@ const TranslationCard = memo(function TranslationCard({
         </p>
         {o.engine === "phrase" && !hasSafetyMismatch ? (
           <span className="chip chip-info">{en ? "Phrasebook" : "Kho câu mẫu"}</span>
-        ) : hasSafetyMismatch ? (
-          <div className="safety safety-danger" role="alert">
-            <span>
-              <strong>{en ? "Safety check warning:" : "Cảnh báo an toàn:"}</strong>{" "}
-              {o.reasons.join(" · ")}
-            </span>
-          </div>
         ) : (
           <SafetyLine kind="advisory" reasons={o.reasons} />
         )}
@@ -780,7 +773,7 @@ const TranslationCard = memo(function TranslationCard({
 
   const canPlay = !!o && (o.kind === "ok" || o.kind === "advisory") && o.is_current && !working;
   return (
-    <div className={`target-card ${hasSafetyMismatch && !working ? "is-safety-danger" : ""} ${o?.kind === "advisory" && !working ? "is-advisory" : ""} ${o?.kind === "blocked" && !working ? "is-blocked" : ""}`}>
+    <div className={`target-card ${o?.kind === "advisory" && !working ? "is-advisory" : ""} ${o?.kind === "blocked" && !working ? "is-blocked" : ""}`}>
       <div className="target-top">
         <span className="field-label">{LANG_VI[tgt]}</span>
         {canPlay && (

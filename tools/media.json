@@ -22,5 +22,17 @@
   "asr/vi-04.tar.gz": {
     "bytes": 33493969,
     "sha256": "bca9609a2da7e12e0efe9469dc637c1bef69a1113b5027ccdf6cce339372a8cf"
+  },
+  "assets/sign-vi.mp3": {
+    "bytes": 1270638,
+    "sha256": "5d30e18618648ec450e56f85460708246fce92afb6a22ac9b4d4059a375b6830"
+  },
+  "assets/sign-en.mp3": {
+    "bytes": 2089212,
+    "sha256": "0bd46a98c668f6871d5bda0885a9ab28fba2620990b99e39c1079ebeccf5eb19"
+  },
+  "assets/sign-speech.json": {
+    "bytes": 13453,
+    "sha256": "d9de25306b035f88796901b90961fccde07383f9ff59a7318afa8f565d878fbf"
   }
 }

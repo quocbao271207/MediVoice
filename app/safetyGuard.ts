@@ -9,6 +9,19 @@ export type SafetyIssue = {
   message: string;
 };
 
+const BRIEF: Record<SafetyIssue['kind'], [string, string]> = {
+  number: ['con số', 'numbers'],
+  unit: ['đơn vị liều', 'dose unit'],
+  negation: ['ý phủ định', 'negation'],
+  timing: ['thời điểm uống', 'timing'],
+  drug: ['tên thuốc', 'drug name'],
+};
+
+/** A few words per issue for the small note under the translation ("con số", "ý phủ định"). */
+export function briefIssues(issues: SafetyIssue[], en = false): string[] {
+  return [...new Set(issues.map(i => BRIEF[i.kind][en ? 1 : 0]))];
+}
+
 export interface SafetyResult {
   passed: boolean;
   issues: SafetyIssue[];
@@ -135,8 +148,11 @@ function extractUnits(text: string): string[] {
 function hasNegation(text: string, lang: 'vi' | 'en'): boolean {
   const lower = text.trim().toLowerCase();
   if (lang === 'en') {
-    return /\b(?:no|not|never|none|neither|without|don't|doesn't|didn't|won't|wouldn't|can't|cannot|shouldn't|mustn't|avoid|stop taking)\b/i.test(lower)
-      || /\b(?:allergy|allergic)\s+to\s+nothing\b/i.test(lower);
+    // Every contraction counts ("couldn't", "hasn't", "isn't"), with a straight or a curly apostrophe.
+    const plain = lower.replace(/[\u2018\u2019\u02bc]/g, "'");
+    return /\b(?:no|not|never|none|neither|nor|without|cannot|unable|avoid|stop taking)\b/i.test(plain)
+      || /\b[a-z]+n't\b/i.test(plain)
+      || /\b(?:allergy|allergic)\s+to\s+nothing\b/i.test(plain);
   }
   // Ignore Vietnamese sentence-final question particle ("...không?" / "...chưa?").
   let cleaned = lower

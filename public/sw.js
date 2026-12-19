@@ -1,7 +1,8 @@
 // Keep the small booth UI usable on a return visit if the venue Wi-Fi drops.
-// Only static files and explicit model versions are eligible. Never cache user input or videos.
+// Only static files and explicit model versions are eligible. Never cache user input or videos:
+// the sign videos and their stills are left to the browser's own HTTP cache.
 const prefix = 'medivoice-booth-';
-const name = prefix + '2.2.0-vi-en-vsl-10';
+const name = prefix + '2.2.0-vi-en-vsl-13';
 const shell = [
   '/', '/index.html', '/app.js', '/engine.js', '/phrases.js', '/style.css', '/signal.svg',
   '/webview-banner.js', '/feedback.js', '/feedback.css', '/feedback-config.js',
@@ -10,7 +11,11 @@ const shell = [
   '/mt/client.js', '/mt/worker.js', '/mt/catalog.js', '/mt/fzstd.js',
   '/mt/bergamot-runtime.js', '/mt/bergamot-translator.js',
 ];
-const optional = ['/assets/vi.mp3', '/assets/en.mp3', '/assets/speech.json'];
+// Recorded sentences: kept after their first use, never downloaded ahead of it.
+const optional = [
+  '/assets/vi.mp3', '/assets/en.mp3', '/assets/speech.json',
+  '/assets/sign-vi.mp3', '/assets/sign-en.mp3', '/assets/sign-speech.json',
+];
 const assetPattern = /^\/app\/assets\/[\w.-]+\.(?:css|js|woff2|svg|png|webp)$/;
 
 // Cache the app after a visitor opens it. Landing on the QR page alone stays lightweight.

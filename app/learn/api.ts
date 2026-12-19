@@ -1,6 +1,7 @@
 // Calls to /api/learn/* and the one shared "what is playing" state of the module.
 // Route requests to the in-memory learning module.
 import { useSyncExternalStore } from "react";
+import { cancelAudio } from "../engine.js";
 import type { Lang, SpeakResult } from "./types";
 
 export class LearnError extends Error {
@@ -78,11 +79,17 @@ export interface PlayOutcome {
 }
 
 /** Run one play call under `key`. Never throws: the outcome says what happened. */
-export async function play(key: string, run: () => Promise<SpeakResult>): Promise<PlayOutcome> {
-  if (playing !== null) return { ok: false, skipped: true };
+export async function play(key: string, run: () => Promise<SpeakResult & { aborted?: boolean }>): Promise<PlayOutcome> {
+  if (playing !== null) {
+    // A second tap on the sound that is playing stops it; the first call then ends as "skipped".
+    if (playing === key) cancelAudio();
+    return { ok: false, skipped: true };
+  }
   setPlaying(key);
   try {
     const r = await run();
+    // Stopped by the learner (or by leaving the screen): not a failure, so no message.
+    if (!r.ok && r.aborted) return { ok: false, skipped: true };
     if (!r.ok) return { ok: false, message: r.message || "Không phát được âm thanh." };
     return { ok: true, seconds: r.seconds };
   } catch (e) {

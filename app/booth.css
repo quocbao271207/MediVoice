@@ -214,20 +214,13 @@
   opacity: 1;
 }
 
-/* High-visibility client-side safety guard warning */
-.safety-danger {
-  margin-top: 8px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: #fef2f2;
-  border: 1.5px solid #ef4444;
-  color: #991b1b;
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-.target-card.is-safety-danger {
-  border-color: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.14);
+/* The client-side check found something to compare: one small, quiet line under the
+   translation (no box, no banner above the source). */
+.safety-brief {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #8a5a00;
 }
 
 /* Conversation 1-tap swap button & live interim text */

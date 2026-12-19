@@ -3,7 +3,9 @@ import {
   pairs, translate, speak, listen, canListen, getSpeechSource, micPackSize, prepareMic, cancelAudio,
   mtState, subscribeMT, prepareMT, releaseMT, type MTState,
 } from "./engine.js";
-import { correctAsrDrugs, validateTranslation } from "./safetyGuard";
+import { briefIssues, correctAsrDrugs, validateTranslation } from "./safetyGuard";
+import { matchTurn } from "./clinical/emergencyMatch";
+import { reviewedEmergencyPhrase } from "./clinical/emergencyPhrases";
 import phrasebook from "./learn/content/phrasebook.json";
 
 type Lang = "vi" | "en";
@@ -45,9 +47,12 @@ export function isFeedbackBusy(): boolean {
   if (snap.recording.active || snap.busy || snap.continuous.active || snap.speaking || waitingMic || requestingMic) {
     return true;
   }
-  const activeVideo = document.querySelector<HTMLVideoElement>(".df-stage video, .sign-cam video");
-  if (activeVideo?.srcObject) return true;
-  return false;
+  // Sign camera: requested (permission prompt, models loading) or live. The camera <video> is the
+  // only one fed by a stream; practice guide videos play from a file and do not count.
+  if (document.querySelector(".df-cambox.df-active")) return true;
+  // Chữ → Kí microphone: its listen runs in signLocal, outside this snapshot.
+  if (document.querySelector(".rv-mic-btn.is-live")) return true;
+  return Array.from(document.querySelectorAll("video")).some((video) => !!video.srcObject);
 }
 
 function update(patch: Partial<Snapshot>) {
@@ -88,8 +93,8 @@ export function mtFailure(mt: MTState) {
 }
 
 export const aiReview = () => label(
-  "AI có thể dịch sai. Hãy kiểm tra bản dịch với câu gốc trước khi phát",
-  "AI can make mistakes. Check the translation against the original before playback",
+  "bản dịch máy chưa kiểm tra",
+  "unchecked machine translation",
 );
 
 export async function preloadMT() {
@@ -272,11 +277,9 @@ async function warmupActiveModels() {
   await prepareMT(from, to).catch(() => {});
   refreshMT();
   if (seq !== warmupSeq || document.hidden || from !== source() || !isOnTranslateRoute()) return;
-  const available = await checkMic();
-  if (seq !== warmupSeq || document.hidden || !available || from !== source()) return;
-  if (packMB(from)) {
-    void ensureMicReady(from).catch(() => {});
-  }
+  // Only the mic state is refreshed here. The offline speech pack (33-41 MB, browsers without
+  // SpeechRecognition) is never downloaded on its own: record() fetches it after the first mic tap.
+  await checkMic();
 }
 
 export function micLabel(s: Snapshot, conversation = false) {
@@ -332,6 +335,11 @@ async function play(requested?: unknown, slow = false) {
   } catch {
     if (id !== operation) return;
     update({ ...stopped(), models: { ...snap.models, tts: "UNLOADED" } });
+    // In-app browsers (Zalo, Messenger, Facebook…) often ship without speech synthesis.
+    if (!globalThis.speechSynthesis) throw new ApiError(422, label(
+      "Trình duyệt này không có giọng đọc. Hãy mở bằng Chrome hoặc Safari.",
+      "This browser has no voice playback. Please open it in Chrome or Safari.",
+    ));
     throw new ApiError(422, label(
       "Máy này chưa phát được giọng đích. Bạn có thể đọc bản dịch trên màn hình.",
       "No local voice available. You can still read the translation.",
@@ -343,6 +351,16 @@ function segment(phase: string, text = ""): Snapshot["continuous"] {
   return snap.continuous.active ? { ...snap.continuous, segments: [{ phase, source_text: text }] } : idleConversation;
 }
 
+/** The red "Cảnh báo cấp cứu" result of a turn (the app's matcher, ported to the browser);
+ *  null when nothing is mentioned or the browser cannot run it. */
+function emergencyOf(sourceText: string, translated: string, from: Lang, to: Lang): Outcome["emergency"] {
+  try {
+    return matchTurn(sourceText, translated, from, to);
+  } catch {
+    return null;
+  }
+}
+
 async function translateTurn(rawText: string, id: number, captureMs: number | null = null) {
   const from = source(), to = target();
   const origin = snap.continuous.active ? "conversation" : captureMs === null ? "text" : "mic";
@@ -352,7 +370,12 @@ async function translateTurn(rawText: string, id: number, captureMs: number | nu
     continuous: segment("translating", text),
   });
   const start = performance.now();
-  const answer = await translate(text, from, to).catch(() => null);
+  // A bare emergency phrase ("Lịm đi.", "Seizing.") is too short for the model: the reviewed
+  // wording is used when the whole utterance is one of them.
+  const reviewed = reviewedEmergencyPhrase(text, from, to);
+  const answer = reviewed !== null
+    ? { text: reviewed, mode: "phrase" as const }
+    : await translate(text, from, to).catch(() => null);
   if (id !== operation) return;
   const mt = performance.now() - start;
   refreshMT();
@@ -360,13 +383,18 @@ async function translateTurn(rawText: string, id: number, captureMs: number | nu
   const unverified = answer?.mode === "device";
   const error = translated ? "" : mtFailure(mtState(from, to));
 
-  const safety = translated ? validateTranslation(text, translated, from, to) : { passed: true, issues: [], warnings: [] };
+  // A reviewed phrase needs no automatic comparison (its wording was checked by hand; the
+  // number check would misread "one side" as the number 1).
+  const safety = translated && reviewed === null
+    ? validateTranslation(text, translated, from, to)
+    : { passed: true, issues: [], warnings: [] };
   const reasons: string[] = [];
   const codes: string[] = [];
   if (unverified) reasons.push(aiReview());
   if (!safety.passed) {
     codes.push("SAFETY_MISMATCH");
-    reasons.push(...safety.warnings);
+    // A few words per issue: the screens show them in one small line under the translation.
+    reasons.push(...briefIssues(safety.issues, document.documentElement.lang === "en"));
   }
 
   const outcome: Outcome = {
@@ -374,6 +402,7 @@ async function translateTurn(rawText: string, id: number, captureMs: number | nu
     kind: !translated ? "error" : (!safety.passed || unverified) ? "advisory" : "ok",
     origin, engine: answer?.mode ?? "",
     error, codes, reasons,
+    emergency: emergencyOf(text, translated, from, to),
     asr_ms: captureMs, mt_ms: mt, total_ms: (captureMs ?? 0) + mt, tts_first_ms: null, asr_confidence: null,
     is_current: true, confirmed: false, needs_confirm: !!translated,
   };
@@ -381,7 +410,8 @@ async function translateTurn(rawText: string, id: number, captureMs: number | nu
   history = [...history, { ...outcome, time }];
   update({
     outcome, busy: false, stage: "IDLE", history_tail: history.slice(-10), history_count: history.length,
-    mismatch_warning: !safety.passed ? safety.warnings[0] : null,
+    // The note under the translation says it once; no second banner above the source box.
+    mismatch_warning: null,
   });
   return outcome;
 }

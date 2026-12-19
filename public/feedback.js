@@ -288,7 +288,9 @@ function ensureDialog() {
     if (val === 'skip') {
       setFlag(KEYS.dismissed, '1');
       clearTimer();
-    } else if (val === 'snooze') {
+    } else if (val !== 'submitted') {
+      // "Remind me later", the × button, Esc and a tap outside all mean "not now". Remember each
+      // of them like a snooze, or the form returns after every tab switch and every reload.
       const until = Date.now() + cfg().snoozeMs;
       setFlag(KEYS.snoozeUntil, until);
       if (state.mode === 'app' && !state.paused && !isSilenced()) {
@@ -751,8 +753,10 @@ export function initFeedback(opts = {}) {
         document.head.appendChild(link);
       }
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && state.mode === 'app' && !state.paused && !isSilenced() && !state.timer) {
-          scheduleAuto(5_000);
+        if (!document.hidden && state.mode === 'app' && !state.paused && !isSilenced() && !state.timer &&
+            !state.dialog?.open) {
+          const snooze = Number(getFlag(KEYS.snoozeUntil) || 0);
+          scheduleAuto(snooze > Date.now() ? snooze - Date.now() : 5_000);
         }
       });
     }

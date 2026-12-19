@@ -37,10 +37,13 @@ def voice_for(name):
     return PiperVoice(config=PiperConfig.from_dict(config), session=session)
 
 
-def synthesize(voice, config, text):
+def synthesize(voice, config, text, least=None):
+    """`least`: fewest samples accepted (a sixth of a second unless the caller reads single letters)."""
     chunks = [part.audio_float_array for part in voice.synthesize(text, config)]
     samples = np.concatenate(chunks)
-    if len(samples) < voice.config.sample_rate // 6 or not np.isfinite(samples).all():
+    if least is None:
+        least = voice.config.sample_rate // 6
+    if len(samples) < least or not np.isfinite(samples).all():
         raise ValueError(f"Invalid synthesis for {text!r}")
     rms = np.sqrt(np.mean(samples ** 2))
     if rms < 0.001:
@@ -52,21 +55,21 @@ def synthesize(voice, config, text):
     return samples
 
 
-def render(lang, pairs):
-    voice = voice_for(VOICES[lang])
-    config = SynthesisConfig(length_scale=1.18 if lang == "vi" else 1.03,
-                             noise_scale=0.52, noise_w_scale=0.52)
-    rate = voice.config.sample_rate
+def settings(lang):
+    return SynthesisConfig(length_scale=1.18 if lang == "vi" else 1.03,
+                           noise_scale=0.52, noise_w_scale=0.52)
+
+
+def encode(target, rate, clips):
+    """Write the clips to one MP3 sprite. Returns [start, length] in seconds for each clip."""
     pad = np.zeros(round(rate * 0.15), dtype=np.float32)
     index = []
     position = 0
-    target = ASSETS / (lang + ".mp3")
     with av.open(str(target), "w") as output:
         stream = output.add_stream("libmp3lame", rate=rate)
         stream.layout = "mono"
         stream.bit_rate = 64000
-        for i, pair in enumerate(pairs):
-            pcm = synthesize(voice, config, pair[lang])
+        for i, pcm in enumerate(clips):
             # Leave 90 ms of safety on both sides for MP3 decoder offsets.
             start = (position + len(pad)) / rate - 0.09
             index.append([round(start, 6), round(len(pcm) / rate + 0.18, 6)])
@@ -77,14 +80,22 @@ def render(lang, pairs):
                 output.mux(packet)
             position += len(padded)
             if (i + 1) % 30 == 0:
-                print(lang, i + 1, "phrases", round(position / rate, 2), "seconds", flush=True)
+                print(target.stem, i + 1, "phrases", round(position / rate, 2), "seconds", flush=True)
         for packet in stream.encode():
             output.mux(packet)
     with av.open(str(target)) as audio:
         decoded = sum(frame.samples for frame in audio.decode(audio=0))
         if abs(decoded - position) > rate * 0.06:
-            raise ValueError(f"Wrong decoded MP3 length for {lang}")
+            raise ValueError(f"Wrong decoded MP3 length for {target.stem}")
     return index
+
+
+def render(lang, pairs):
+    voice = voice_for(VOICES[lang])
+    config = settings(lang)
+    # Each sentence is synthesized right before it is encoded, in phrasebook order.
+    clips = (synthesize(voice, config, pair[lang]) for pair in pairs)
+    return encode(ASSETS / (lang + ".mp3"), voice.config.sample_rate, clips)
 
 
 if __name__ == "__main__":

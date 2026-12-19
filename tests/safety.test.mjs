@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { correctAsrDrugs, validateTranslation } from '../app/safetyGuard.ts';
+import { briefIssues, correctAsrDrugs, validateTranslation } from '../app/safetyGuard.ts';
 
 test('correctAsrDrugs normalizes spoken Vietnamese and English drug names', () => {
   assert.equal(correctAsrDrugs('Uống pa ra xê ta môn 500 mg', 'vi'), 'Uống paracetamol 500 mg');
@@ -49,4 +49,30 @@ test('mt/worker.js tracks matchedUrl explicitly instead of synthetic Response.ur
   assert.ok(src.includes('let matchedUrl = null;'));
   assert.ok(!src.includes('cached.url === cacheUrl'));
   assert.ok(!src.includes('cache.delete(cached.url)'));
+});
+
+test('English contractions count as negation, with a straight or a curly apostrophe', () => {
+  for (const en of ["I couldn't eat.", 'She hasn\u2019t eaten.', "He isn't eating.", "We aren't eating.", 'I am unable to eat.', 'I cannot eat.']) {
+    const result = validateTranslation('Tôi không ăn được.', en, 'vi', 'en');
+    assert.equal(result.issues.some(i => i.kind === 'negation'), false, en);
+  }
+  // the sentence that showed a false "negation lost" warning on the public site
+  assert.equal(
+    validateTranslation('Tôi bị đau bụng từ hôm qua và không ăn được.', "I've had a stomachache since yesterday and couldn't eat.", 'vi', 'en').passed,
+    true,
+  );
+  // a dropped negation is still caught
+  assert.ok(validateTranslation('Tôi không ăn được.', 'I can eat.', 'vi', 'en').issues.some(i => i.kind === 'negation'));
+  assert.ok(validateTranslation('I can eat.', 'Tôi không ăn được.', 'en', 'vi').issues.some(i => i.kind === 'negation'));
+});
+
+test('briefIssues gives a few words per kind of issue, once', () => {
+  const result = validateTranslation('Uống 2 viên metformin trước ăn, không uống rượu.', 'Take metformin after meals and drink alcohol.', 'vi', 'en');
+  assert.equal(result.passed, false);
+  const vi = briefIssues(result.issues);
+  assert.equal(new Set(vi).size, vi.length);
+  assert.ok(vi.every(word => word.length <= 16), vi.join('|'));
+  assert.ok(vi.includes('con số') && vi.includes('ý phủ định') && vi.includes('thời điểm uống'), vi.join('|'));
+  assert.deepEqual(briefIssues(result.issues, true).length, vi.length);
+  assert.deepEqual(briefIssues([]), []);
 });

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Maximize2, Siren, Volume2, X } from "lucide-react";
 import { LANG_VI, type Snapshot, type Turn } from "../api";
-import { toast } from "../ui";
+import { Dots, toast } from "../ui";
+import { useUiLang } from "../i18n";
 import { cancelAudio, mtState, releaseMT, speak, subscribeMT, translate } from "../engine.js";
 import { PHRASES, type Lang, packById } from "../sign/lexicon.ts";
 import { CameraBox } from "../sign/CameraBox";
@@ -14,7 +15,9 @@ import "../sign/booth.css";
 
 const OUT_LANGS = ["vi", "en"] as const;
 type OutLang = (typeof OUT_LANGS)[number];
-type Mode = "talk" | "practice";
+type Mode = "talk" | "reverse" | "practice";
+// Chữ → Kí and its video catalogue load only when the visitor opens that mode.
+const SignReverse = lazy(() => import("./SignReverse").then((m) => ({ default: m.SignReverse })));
 const LANG_SHORT_VI: Record<OutLang, string> = { vi: "Việt", en: "Anh" };
 type Entry = { time: string; from: Lang; to: Lang; original: string; result: string | null; urgent: boolean; machine: boolean };
 const clockNow = () => new Date().toTimeString().slice(0, 5);
@@ -23,6 +26,15 @@ const isAppleTouch = () =>
     /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
     (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
   );
+
+/** Why a card could not be read aloud, in words the visitor can act on. */
+function readFailure(error: unknown, lang: Lang): string {
+  if ((error as { code?: string } | null)?.code !== "no-voice") return "Chưa đọc được câu này. Hãy thử lại.";
+  if (!globalThis.speechSynthesis) return "Trình duyệt này không có giọng đọc. Hãy mở bằng Chrome hoặc Safari.";
+  return lang === "en"
+    ? "Máy này chưa có giọng đọc tiếng Anh. Hãy đọc chữ trên màn hình."
+    : "Máy này chưa có giọng đọc tiếng Việt. Hãy đọc chữ trên màn hình.";
+}
 
 function savedOut(): OutLang {
   try {
@@ -50,6 +62,9 @@ function SignSession({ onReset }: { onReset: () => void }) {
   const [translating, setTranslating] = useState<{ from: Lang; to: Lang } | null>(null);
   const busy = !!translating;
   const [large, setLarge] = useState<{ text: string; lang: Lang } | null>(null);
+  // The card being read aloud. speak() lasts as long as the sound, so this is the real state.
+  const [reading, setReading] = useState<Entry | null>(null);
+  const en = useUiLang() === "en";
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const pack = packById("vsl");
@@ -72,6 +87,14 @@ function SignSession({ onReset }: { onReset: () => void }) {
     if (mode === "practice") setLiveDraft("");
     return () => cancelAudio();
   }, [mode]);
+  // Chữ → Kí plays recorded videos: it needs neither the camera nor the translation model.
+  const { stopCamera } = camera;
+  useEffect(() => {
+    if (mode !== "reverse") return;
+    stopCamera();
+    setLiveDraft("");
+    if (!busy) releaseMT();
+  }, [mode, stopCamera, busy]);
   useEffect(() => {
     const feed = list.current;
     if (!feed || (!entries.length && !liveDraft)) return;
@@ -86,7 +109,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
     const from = spoken;
     const to = out;
     const time = clockNow();
-    cancelAudio();
+    // No cancelAudio() here: a new card arriving must not cut the card the visitor asked to hear.
     setTranslating({ from, to });
     try {
       const key = original.normalize("NFC").toLowerCase();
@@ -103,7 +126,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
   }
 
   return (
-    <div className={`page deaf${mode === "practice" ? " df-practicing" : ""}`}>
+    <div className={`page deaf${mode === "practice" ? " df-practicing" : mode === "reverse" ? " df-reversing" : ""}`}>
       <header className="df-head">
         <h1 className="page-title">Kí hiệu VSL</h1>
         <div className="df-langs">
@@ -111,6 +134,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
             {(
               [
                 ["talk", "Giao tiếp", "Kí trước camera để dịch thành chữ"],
+                ["reverse", "Chữ → Kí", "Gõ hoặc nói tiếng Việt để xem video kí hiệu"],
                 ["practice", "Tập kí", "Chọn một kí hiệu và kí thử trước camera"],
               ] as const
             ).map(([m, label, title]) => (
@@ -119,7 +143,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
               </button>
             ))}
           </div>
-          <div className="df-pick df-pick-out" hidden={mode === "practice"}>
+          <div className="df-pick df-pick-out" hidden={mode !== "talk"}>
             <span className="field-label">Đầu ra</span>
             <div className="segmented segmented-sm df-out-seg" role="radiogroup" aria-label="Ngôn ngữ đầu ra">
               {OUT_LANGS.map((l) => (
@@ -132,6 +156,11 @@ function SignSession({ onReset }: { onReset: () => void }) {
         </div>
       </header>
       {mode === "practice" && <PracticeTopBar p={practice} />}
+      {mode === "reverse" ? (
+        <Suspense fallback={<div className="rv-loading"><Dots label="đang tải" /></div>}>
+          <SignReverse />
+        </Suspense>
+      ) : (
       <div className={mode === "practice" ? "pr-dual-stage" : "df-top"}>
         <CameraBox pack={pack} out={out} camera={camera} beforeCamera={() => { cancelAudio(); releaseMT(); }} busy={busy}
           practice={mode === "practice" ? practice : null} onTranslate={send} onDraftChange={setLiveDraft} />
@@ -159,13 +188,17 @@ function SignSession({ onReset }: { onReset: () => void }) {
                             <span className="lang-tag">{LANG_VI[row.from]}{lang !== row.from && " → " + LANG_VI[lang]}</span>
                             {row.urgent && <span className="em-chip"><Siren size={13} aria-hidden /> CẤP CỨU</span>}
                             <button className="btn btn-ghost" onClick={() => setLarge({ text, lang })}><Maximize2 size={16} /> Chữ to</button>
-                            {row.result && <button className="btn btn-ghost" onClick={() => {
-                              void speak(text, lang).catch(error => {
-                                if (error?.name !== "AbortError") toast("Máy chưa có giọng đọc phù hợp.");
-                              });
-                            }}>
-                              <Volume2 size={17} aria-hidden /> Đọc
-                            </button>}
+                            <button className={`btn btn-ghost df-read${reading === row ? " is-speaking" : ""}`}
+                              aria-busy={reading === row} title={reading === row ? "Dừng đọc" : undefined}
+                              onClick={() => {
+                                if (reading === row) { cancelAudio(); return; }
+                                setReading(row);
+                                void speak(text, lang).catch(error => {
+                                  if (error?.name !== "AbortError") toast(readFailure(error, lang));
+                                }).finally(() => setReading(current => (current === row ? null : current)));
+                              }}>
+                              <Volume2 size={17} aria-hidden /> {reading === row ? (en ? "Reading" : "Đang đọc") : (en ? "Read aloud" : "Đọc")}
+                            </button>
                           </div>
                           {lang !== row.from && <p className="conv-src" lang={row.from}>{row.original}</p>}
                           <p className="conv-tgt" lang={lang}>{text}</p>
@@ -187,6 +220,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
           </section>
         )}
       </div>
+      )}
       {mode === "talk" && (
         <dialog className="panel booth-large" ref={dialog} onClose={() => setLarge(null)} aria-label="Thẻ chữ to">
           <button className="btn btn-quiet" onClick={() => dialog.current?.close()}><X size={20} /> Đóng</button>

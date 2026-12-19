@@ -3,7 +3,7 @@ import book from "./learn/content/phrasebook.json";
 import vocab from "./learn/content/vocab.json";
 import scripts from "./learn/content/dialogues.json";
 import sounds from "./learn/content/sounds.json";
-import { canListen, hasLocalVoice, listen, micPackSize, pairs, speak } from "./engine.js";
+import { canListen, hasLocalVoice, listen, micPackSize, pairs, speak, voicesReady } from "./engine.js";
 import type { Turn } from "./api";
 import type { Exercise, Lang, MyCard, Role, Session, Skill, SrsItem, ReviewRow, SkipKind, Speaker, StatusMap } from "./learn/types";
 
@@ -22,6 +22,9 @@ const clips = perLang(l => new Set((pairs as Partial<Record<Lang, string>>[]).ma
 const hasVoice = (l: Lang) => hasLocalVoice(l);
 const canRead = (l: Lang, text: string) => hasVoice(l) || (clips[l].has(norm(text)) && !!globalThis.AudioContext);
 async function capabilities(lang: Lang): Promise<StatusMap> {
+  // The voice list can arrive a moment after the page opens; asked too early, a whole session
+  // would be built without listening exercises. One wait per page load (1.5 s at most).
+  await voicesReady();
   const ready = await canListen(lang) && micPackSize(lang) === 0;
   return perLang(l => {
     const local = hasVoice(l);
@@ -36,7 +39,9 @@ async function play(text: string, lang: Lang, slow = false) {
     if (!text) throw new Error();
     await speak(text, lang, slow);
     return { ok: true, seconds: (performance.now() - start) / 1000 };
-  } catch {
+  } catch (error) {
+    // Stopped on purpose (second tap on Nghe, another sound, leaving the screen): no message.
+    if ((error as { name?: string } | null)?.name === "AbortError") return { ok: false, aborted: true };
     return { ok: false, message: "Không phát được câu này. Hãy kiểm tra giọng đọc ngoại tuyến trên thiết bị." };
   }
 }

@@ -44,6 +44,22 @@ test('never triggers a language download or network fallback for free text', asy
   assert.equal(destroyed, 1);
 });
 
+test('a browser Translator that never answers does not block translation', async t => {
+  let created = 0;
+  globalThis.Translator = { availability: () => new Promise(() => {}), create: async () => { created++; } };
+  t.after(() => delete globalThis.Translator);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  let result = 'pending';
+  void translate('Ví dụ mới', 'vi').then(value => { result = value; });
+  await flush();
+  assert.equal(result, 'pending');
+  t.mock.timers.tick(2000);
+  await flush();
+  assert.equal(result, null, 'falls through to the bundled model path');
+  assert.equal(created, 0);
+});
+
 test('the web app resolves VI⇄EN pairs and registered EN phrasebook entries', async () => {
   registerPhrasebook(book.phrases.map(({ vi, en }) => ({ vi, en })));
   const entries = getPairs('en');

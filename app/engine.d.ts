@@ -14,6 +14,8 @@ export function releaseMT(): void;
 export function subscribeMT(listener: () => void): () => void;
 export function translate(input: string, from: string, target?: string): Promise<{text: string; mode: "phrase" | "device"} | null>;
 export function hasLocalVoice(lang: string): boolean;
+/** Resolves once the browser has reported its voice list (one wait per page load, 1.5 s at most). */
+export function voicesReady(): Promise<void>;
 export function getSpeechSource(lang: string): "browser" | "vosk" | "none";
 export function canListen(lang: string): Promise<boolean>;
 export function micPackSize(lang: string): number;
@@ -25,4 +27,6 @@ export function listen(
   onFallback?: (reason: string) => void,
 ): Promise<string>;
 export function cancelAudio(): void;
+/** Rejects with name "AbortError" when cancelled and with code "no-voice" when the device has
+ *  no voice for the language (and the sentence has no recorded clip). */
 export function speak(value: string, lang: string, slow?: boolean): Promise<void>;

@@ -34,6 +34,10 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 @media (max-width: 700px) { .deaf:not(.df-practicing) .df-top { flex: none; gap: 10px; } .deaf .df-feedbox { max-height: 43dvh; } .deaf .df-feed { padding: 10px; } }
 .deaf .df-auto-hint { font-size: 12.5px; color: var(--ink-3); font-weight: 500; margin-left: auto; }
 .deaf .df-live-draft { list-style: none; border: 1px dashed var(--cobalt); background: var(--cobalt-mist); }
+/* Đọc on a card: shows that this card is being read aloud; a second tap stops it. */
+.deaf .df-read.is-speaking { color: var(--cobalt-deep); background: var(--cobalt-tint); }
+/* Chữ → Kí while its code loads (the screen's own styles are in reverse-web.css). */
+.deaf .rv-loading { flex: 1; display: grid; place-items: center; min-height: 160px; }
 
 /* Uncropped 16:9 full-width VSL reference video (zero crop, zero black bars) */
 .deaf.df-practicing .pr-nav {

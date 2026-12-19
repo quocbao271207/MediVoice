@@ -421,7 +421,13 @@ amend('clinical/Summary.tsx',
   ['机器翻译 — 需由医护人员确认', '仅供演示 · 不用于诊疗'],
   ['기계 번역 — 의료진 확인 필요', '시연용 · 진료에 사용 금지']);
 amend('ui.tsx',
-  ['Đạt kiểm tra số · liều · đơn vị · phủ định', 'Đã kiểm tra số · liều · đơn vị · phủ định (client-side)']);
+  ['Đạt kiểm tra số · liều · đơn vị · phủ định', 'Đã kiểm tra số · liều · đơn vị · phủ định (client-side)'],
+  // The advisory note is one small, soft line under the translation (no box, no icon, no
+  // second sentence): the same look as .safety-brief in Translate.tsx.
+  [/<div className="safety safety-warn">[\s\S]*?<\/div>/,
+    '<p className="safety-brief" role="status"><span>Nên đối chiếu:</span> {reasons.join(", ")}</p>'],
+  ['import { AlertTriangle, Ban,', 'import { Ban,'],
+  ['{ kind, reasons, autoPlay }: {', '{ kind, reasons }: {']);
 
 await prepareTranslation(site);
 
@@ -441,6 +447,31 @@ for (const [pack, count, hash] of [
   if (meta.pack !== pack || meta.labels.length !== count || !hash.startsWith(meta.sha) ||
       createHash('sha256').update(bytes).digest('hex') !== hash) throw new Error('Unexpected model ' + pack);
 }
+
+// Validate the published VSL videos and stills against tools/sign-videos.json, and the bundled
+// Chữ → Kí catalogue against them: a partial copy, a wrong take or a stray file stops the build.
+const signMedia = join(site, 'public/ki-hieu-vsl');
+const signPins = json(join(site, 'tools/sign-videos.json'));
+const signName = /^(?:\d{3}|extra-\d{3})(?:-[12])?\.(?:mp4|jpg)$/;
+for (const name of readdirSync(signMedia)) {
+  if (!signName.test(name) || !signPins[name]) throw new Error('Unexpected sign media ' + name);
+}
+for (const [name, pin] of Object.entries(signPins)) {
+  if (!signName.test(name)) throw new Error('Unexpected sign media entry ' + name);
+  if (!existsSync(join(signMedia, name))) throw new Error('Missing sign media ' + name);
+  const bytes = readFileSync(join(signMedia, name));
+  if (bytes.length !== pin.bytes || createHash('sha256').update(bytes).digest('hex') !== pin.sha256) {
+    throw new Error('Unexpected sign media ' + name);
+  }
+}
+const signCatalogue = [
+  ...Object.values(json(join(site, 'app/sign/data/index.json'))).flatMap(({ id }) => [id + '.mp4', id + '-1.jpg', id + '-2.jpg']),
+  ...json(join(site, 'app/sign/data/extra.json')).entries.flatMap(entry => [entry.file, entry.poster, entry.endPoster]),
+];
+for (const name of signCatalogue) {
+  if (!signPins[name]) throw new Error('Sign catalogue names a file that is not published: ' + name);
+}
+if (new Set(signCatalogue).size !== Object.keys(signPins).length) throw new Error('Sign media and catalogue differ');
 
 const mit = read(join(site, 'node_modules/react/LICENSE'));
 const credits = [

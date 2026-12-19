@@ -6,7 +6,7 @@
   "scripts": {
     "bundle": "node tools/build-app.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "npm run bundle && tsc --noEmit -p .stage && npm test && node --test .stage/src/sign/booth.test.mjs"
+    "check": "npm run bundle && tsc --noEmit -p .stage && npm test && node --test .stage/src/sign/booth.test.mjs .stage/src/sign/reverse.test.mjs .stage/src/sign/speech.test.mjs"
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "5.3.0",

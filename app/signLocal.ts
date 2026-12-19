@@ -66,8 +66,94 @@ function cleanTemplate(value: unknown): SignTemplate {
   };
 }
 
+// ---- Chữ → Kí microphone: the in-tab stand-in for the installed app's /api/sign/listen.
+// The browser engine is loaded on the first tap, never at module load (the tests have no engine).
+type MicEngine = Pick<typeof import("./engine.js"), "canListen" | "micPackSize" | "prepareMic" | "listen" | "cancelAudio">;
+export type SignListenResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "not_ready" | "no_speech" | "not_allowed" | "no_mic" | "stopped" | "busy"; message: string };
+
+/** Fired on window while a listen is open: "loading" (offline pack), then "listening" (mic is live). */
+export const SIGN_LISTEN_EVENT = "mv-sign-listen";
+let loadMicEngine: () => Promise<MicEngine> = () => import("./engine.js");
+let micEngine: MicEngine | null = null;
+let listening = false;
+let stopRequested = false;
+let releaseStop: (() => void) | null = null;
+let heard = "";
+
+/** For tests only: replace the browser engine. */
+export function setSignMicEngine(loader: () => Promise<MicEngine>): void {
+  loadMicEngine = loader;
+  micEngine = null;
+}
+
+function listenPhase(detail: "loading" | "listening") {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(SIGN_LISTEN_EVENT, { detail }));
+}
+
+const fail = (reason: Exclude<SignListenResult, { ok: true }>["reason"], message = ""): SignListenResult =>
+  ({ ok: false, reason, message });
+// Whatever was heard before a stop is still useful: play it rather than throw it away.
+const stoppedResult = (): SignListenResult => {
+  const text = heard.trim();
+  return text ? { ok: true, text: text.slice(0, 500) } : fail("stopped");
+};
+
+async function signListen(lang: unknown): Promise<SignListenResult> {
+  if (lang !== undefined && lang !== "vi") return fail("not_ready", "Mục này chỉ nhận giọng tiếng Việt. Bạn có thể nhập chữ.");
+  if (listening) return fail("busy");
+  listening = true;
+  stopRequested = false;
+  heard = "";
+  const stop = new Promise<void>((resolve) => { releaseStop = resolve; });
+  try {
+    micEngine ??= await loadMicEngine();
+    const engine = micEngine;
+    if (!(await engine.canListen("vi"))) {
+      return fail("not_ready", "Trình duyệt này chưa nhận được giọng nói. Bạn có thể nhập chữ.");
+    }
+    if (stopRequested) return stoppedResult();
+    if (engine.micPackSize("vi") > 0) {
+      listenPhase("loading");
+      let failed = false;
+      // A stop returns at once; the download itself goes on and is kept for the next tap.
+      await Promise.race([engine.prepareMic("vi").catch(() => { failed = true; }), stop]);
+      if (stopRequested) return stoppedResult();
+      if (failed) return fail("not_ready", "Chưa tải được bộ nhận giọng. Hãy thử lại hoặc nhập chữ.");
+    }
+    const text = (await engine.listen("vi", () => listenPhase("listening"), (live) => { heard = live || heard; })).trim();
+    return text ? { ok: true, text: text.slice(0, 500) } : fail("no_speech", "Chưa nhận được lời nói. Bạn có thể nhập chữ.");
+  } catch (error) {
+    const { code, name } = (error ?? {}) as { code?: string; name?: string };
+    if (code === "not-allowed" || code === "service-not-allowed") {
+      return fail("not_allowed", "Bạn chưa cấp quyền micro. Hãy cho phép micro trong trình duyệt rồi thử lại.");
+    }
+    if (code === "audio-capture") return fail("no_mic", "Không tìm thấy micro trên thiết bị. Bạn có thể nhập chữ.");
+    if (stopRequested || name === "AbortError") return stoppedResult();
+    return fail("no_speech", "Chưa nhận được lời nói. Bạn có thể nhập chữ.");
+  } finally {
+    listening = false;
+    stopRequested = false;
+    releaseStop = null;
+    heard = "";
+  }
+}
+
+function signListenStop(): { ok: true } {
+  // Only an open listen is cancelled: a card being read aloud elsewhere is left alone.
+  if (listening) {
+    stopRequested = true;
+    releaseStop?.();
+    micEngine?.cancelAudio();
+  }
+  return { ok: true };
+}
+
 export async function signRequest(path: string, body?: unknown): Promise<unknown> {
   const endpoint = path.split("?")[0];
+  if (endpoint === "/api/sign/listen") return signListen((body as { lang?: unknown } | undefined)?.lang);
+  if (endpoint === "/api/sign/listen/stop") return signListenStop();
   if (endpoint === "/api/sign/status" && body === undefined) {
     const models = await availableModels();
     const missing = ["vsl_basic"].filter(id => !models.some(m => m === id));

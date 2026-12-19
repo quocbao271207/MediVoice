@@ -19,14 +19,14 @@ function getLang(explicit) {
 function copyText(lang) {
   return lang === 'en'
     ? {
-        msg: 'Open in Chrome or Safari for full microphone & camera access.',
+        msg: 'Open in Chrome or Safari for full microphone, camera and voice playback.',
         openChrome: 'Open in Chrome',
         copy: 'Copy link',
         copied: 'Copied',
         close: 'Dismiss notice',
       }
     : {
-        msg: 'Mở bằng Chrome hoặc Safari để dùng mic và camera ổn định nhất.',
+        msg: 'Mở bằng Chrome hoặc Safari để dùng mic, camera và giọng đọc ổn định nhất.',
         openChrome: 'Mở bằng Chrome',
         copy: 'Sao chép link',
         copied: 'Đã chép',
