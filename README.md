@@ -2,9 +2,9 @@
 
 [Trang quầy](https://medivoice-edge.vercel.app/) · [Màn Kí hiệu VSL](https://medivoice-edge.vercel.app/app/?lang=vi#/ki-hieu) · [QR trang quầy](qr/MediVoice-QR.png) · [Bảng A5](qr/MediVoice-QR-A5.pdf)
 
-Nhánh `feat/web-qr-vi-en-v2` (tách từ `codex/web-qr`) tối ưu web tĩnh 0 đồng trên Vercel Hobby:
+Nhánh `codex/web-qr` (bản nâng cấp gọn nhẹ Việt ⇄ Anh & VSL — đã bàn giao) tối ưu web tĩnh 0 đồng trên Vercel Hobby:
 - **1 cặp dịch hai chiều duy nhất `Việt ⇄ Anh`** (đã gỡ toàn bộ trọng số Trung/Hàn, giảm hơn 145 MB dung lượng).
-- **Kí hiệu khóa về `VSL` (131 nhãn)**, đầu ra chỉ **`Việt | Anh`** (đã gỡ `asl_basic.onnx`/`.json`).
+- **Kí hiệu khóa về `VSL` (131 nhãn)**, đầu ra chỉ **`Việt | Anh`** (đã gỡ `asl_basic.onnx`/`.json`). Tự động dịch ngay khi dừng tay / hạ tay (không cần bấm nút `Dịch`), và camera có fallback tự mở video không ràng buộc trên webcam máy tính.
 - **3 tab gọn nhẹ:** `Dịch` · `Kí hiệu` · `Học` (đã bỏ `Sức khỏe · Trạm Xa` và `Cài đặt`), chuyển ngôn ngữ giao diện `VI | EN` ngay trên header.
 - **Học câu cơ bản:** chỉ **English & Vietnamese**, ẩn bộ chọn ngôn ngữ nghĩa 3 thứ tiếng.
 - **Safety Guard client-side** (`app/safetyGuard.ts` + `app/drugLexicon.ts`): chuẩn hóa tên thuốc ASR và kiểm tra số, đơn vị, phủ định, thời điểm uống thuốc (trước/sau ăn, sáng/tối), và tên thuốc.
@@ -75,7 +75,7 @@ Trang tĩnh cho khách tham quan. Thư mục `public` chứa toàn bộ nội du
 
 Trong **Dịch → Hội thoại**, dùng một ô **Cặp dịch** để chọn cả ngôn ngữ và chiều dịch. Sáu lựa chọn nối tiếng Việt với tiếng Anh, Trung hoặc Hàn. Khi micro đang nghe, bấm **Dừng** trước khi đổi. Trong **Kí hiệu**, chỉ có camera VSL/ASL cùng bản dịch. Khung bác sĩ, ô nhập lời đáp và nút thuốc đã được bỏ.
 
-- QR hiện có trỏ tới [trang quầy](https://medivoice-edge.vercel.app/). Khách chọn [phim FINAL v2 dài 2 phút](https://medivoice-edge.vercel.app/#demo) hoặc [dùng thử v2.1.1](https://medivoice-edge.vercel.app/app/). Đường dẫn cũ `/#try` chuyển sang ứng dụng. Trang đầu không tải trước phim hay mô hình.
+- QR hiện có trỏ tới [trang quầy](https://medivoice-edge.vercel.app/). Khách chọn [phim MediVoice FINAL (Tung Dang · 02:00)](https://medivoice-edge.vercel.app/#demo) hoặc [dùng thử v2.1.1](https://medivoice-edge.vercel.app/app/). Đường dẫn cũ `/#try` chuyển sang ứng dụng. Trang đầu không tải trước phim hay mô hình.
 - Khi mở ứng dụng, trình duyệt tải giao diện gốc v2.1.1 và lưu đệm tài nguyên tĩnh để mở lại khi mất mạng. Kho chọn nhanh có 120 câu Việt–Anh, 234 câu Việt–Trung và 234 câu Việt–Hàn theo cả hai chiều.
 - Với câu tự do tối đa 500 ký tự, chọn chiều dịch và bấm **Tải AI** hoặc gõ câu rồi bấm **Dịch**. Web có thể dùng Translator tích hợp nếu máy đã có cặp ngôn ngữ. Khi cần, trình duyệt hỏi tải mô hình [Mozilla Firefox Translations](https://github.com/mozilla/translations) và dịch ngay tại máy bằng Bergamot WebAssembly. Không gọi dịch vụ dịch từ xa. Việt–Anh dịch trực tiếp. Việt–Trung và Việt–Hàn dịch qua tiếng Anh, có thể sai nghĩa. Chỉ mở một worker mỗi lần để hạn chế RAM.
 - Nhận giọng ưu tiên chế độ cục bộ của trình duyệt. Khi không có, khách chủ động tải Vosk theo ngôn ngữ, sau đó nhấn Nói để cấp quyền. Bộ nhận dạng và âm thanh chạy trong trình duyệt. Thiết bị yếu, bộ nhớ thiếu hoặc trình duyệt tích hợp có thể không chạy được mô hình. Khi đó hãy mở bằng Chrome hoặc Safari và dùng kho câu.

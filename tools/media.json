@@ -1,11 +1,11 @@
 {
   "assets/demo.mp4": {
-    "bytes": 76706493,
-    "sha256": "51c8316d41b1b270aad77c600b2865a5bd292c3a38cc1c4ab7b6377742e553ac"
+    "bytes": 80653560,
+    "sha256": "050ebb8444fc8c57e0ce050bafcd123abe65e14a9fc3ec340cc4200aa52d92fa"
   },
   "assets/poster.jpg": {
-    "bytes": 80784,
-    "sha256": "baad0d997fb2e58ce32f0a914cb4c1086e3a79beca97f0962cc19acb32152655"
+    "bytes": 171404,
+    "sha256": "f9da5258b3ca57341ee4dc793a13d88cec4b264f5436c14886e001a161576414"
   },
   "assets/en.mp3": {
     "bytes": 1715138,

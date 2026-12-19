@@ -111,8 +111,8 @@ function navigate(play = false) {
   if (page === 'demo') {
     pauseFeedbackTimer();
     $('#video-error').hidden = true;
-    video.poster = './assets/poster.jpg?v=final2';
-    video.src = './assets/demo.mp4?v=final2';
+    video.poster = './assets/poster.jpg?v=final3';
+    video.src = './assets/demo.mp4?v=final3';
     if (play) video.play().catch(() => { $('#video-error').hidden = !video.error; });
   } else {
     resumeFeedbackTimer();
