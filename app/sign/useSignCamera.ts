@@ -67,16 +67,28 @@ export function useSignCamera(pack: Pack) {
   }, [id, live]);
 
   useEffect(() => {
-    const hide = () => { if (document.hidden) stopCamera(); };
+    const isAppleTouch = typeof navigator !== "undefined" && (
+      /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+    );
+    const suspend = () => {
+      if (isAppleTouch) {
+        live.dispose();
+        setRequested("");
+      } else {
+        stopCamera();
+      }
+    };
+    const hide = () => { if (document.hidden) suspend(); };
     document.addEventListener("visibilitychange", hide);
-    window.addEventListener("pagehide", stopCamera);
+    window.addEventListener("pagehide", suspend);
     window.addEventListener("hashchange", stopCamera);
     return () => {
       document.removeEventListener("visibilitychange", hide);
-      window.removeEventListener("pagehide", stopCamera);
+      window.removeEventListener("pagehide", suspend);
       window.removeEventListener("hashchange", stopCamera);
     };
-  }, [stopCamera]);
+  }, [live, stopCamera]);
 
   useEffect(() => {
     live.mirror = cam.actualFacing === "user";

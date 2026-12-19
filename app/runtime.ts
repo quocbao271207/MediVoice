@@ -1,7 +1,7 @@
 import { ApiError, type Outcome, type Snapshot, type Turn } from "./api";
 import {
   pairs, translate, speak, listen, canListen, getSpeechSource, micPackSize, prepareMic, cancelAudio,
-  mtState, subscribeMT, prepareMT, type MTState,
+  mtState, subscribeMT, prepareMT, releaseMT, type MTState,
 } from "./engine.js";
 import { correctAsrDrugs, validateTranslation } from "./safetyGuard";
 import phrasebook from "./learn/content/phrasebook.json";
@@ -253,6 +253,13 @@ function isOnTranslateRoute() {
   return !h || h === "dich";
 }
 
+function isAppleTouch() {
+  return typeof navigator !== "undefined" && (
+    /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+  );
+}
+
 function isLowBandwidth() {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   return Boolean(conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g");
@@ -283,16 +290,26 @@ export function startRuntime() {
   subscribeMT(refreshMT);
   refreshMT();
   void checkMic();
-  window.setTimeout(() => void warmupActiveModels(), 250);
+  const initialDelay = isAppleTouch() ? 1200 : 250;
+  window.setTimeout(() => void warmupActiveModels(), initialDelay);
   window.addEventListener("pagehide", reset);
   window.addEventListener("hashchange", () => {
     cancel();
     if (isOnTranslateRoute()) {
-      window.setTimeout(() => void warmupActiveModels(), 120);
+      window.setTimeout(() => void warmupActiveModels(), isAppleTouch() ? 600 : 120);
+    } else {
+      warmupSeq++;
+      releaseMT();
     }
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && (snap.continuous.active || snap.stage !== "TRANSLATING_MT")) cancel();
+    if (document.hidden) {
+      if (snap.continuous.active || snap.stage !== "TRANSLATING_MT") cancel();
+      if (isAppleTouch()) {
+        warmupSeq++;
+        releaseMT();
+      }
+    }
   });
 }
 

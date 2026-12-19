@@ -4,6 +4,12 @@ type Facing = "user" | "environment";
 type CameraFrame = HTMLImageElement | HTMLVideoElement;
 type CameraState = "off" | "starting" | "on" | "error";
 
+const isAppleTouch = () =>
+  typeof navigator !== "undefined" && (
+    /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+  );
+
 export function frameSize(frame: CameraFrame) {
   return frame instanceof HTMLVideoElement
     ? { width: frame.videoWidth, height: frame.videoHeight }
@@ -19,7 +25,9 @@ function openCamera(
   function stop() {
     if (stopped) return;
     stopped = true;
+    try { video.pause(); } catch {}
     video.srcObject = null;
+    try { video.load(); } catch {}
     stream?.getTracks().forEach((track) => {
       track.onended = null;
       track.stop();
@@ -44,15 +52,19 @@ function openCamera(
       let fallback = facing;
       const open = (video: MediaTrackConstraints | boolean) =>
         navigator.mediaDevices.getUserMedia({ video, audio: false });
+      const mobile = isAppleTouch();
+      const preferred: MediaTrackConstraints = mobile
+        ? { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } }
+        : { width: { ideal: 1280 }, height: { ideal: 720 } };
       try {
-        stream = await open({ width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: switching ? { exact: facing } : facing });
+        stream = await open({ ...preferred, facingMode: switching ? { exact: facing } : facing });
       } catch (err) {
         const name = (err as DOMException).name;
         if (stopped || !["NotFoundError", "OverconstrainedError", "NotReadableError"].includes(name)) throw err;
         if (switching) {
           fallback = facing === "user" ? "environment" : "user";
           try {
-            stream = await open({ width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: fallback });
+            stream = await open({ ...preferred, facingMode: fallback });
           } catch {
             if (stopped) throw err;
             stream = await open(true);

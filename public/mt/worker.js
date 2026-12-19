@@ -39,7 +39,7 @@ async function fetchVerified(url, expectedBytes, expectedSha, advance) {
   }
 }
 
-async function readRuntime(cache, runtime, advance, bgSaves) {
+async function readRuntime(cache, runtime, advance) {
   const baseUrl = new URL('./weights/' + runtime.file, location.href).href;
   const cacheUrl = baseUrl + '?v=' + runtime.sha;
   if (cache) {
@@ -57,11 +57,8 @@ async function readRuntime(cache, runtime, advance, bgSaves) {
         // Fast path for SHA-keyed cache entry; legacy URL entry is verified once then migrated.
         if (matchedUrl === cacheUrl || await digest(data) === runtime.sha) {
           if (matchedUrl !== cacheUrl) {
-            bgSaves.push(
-              cache.put(cacheUrl, new Response(data))
-                .then(() => cache.delete(baseUrl).catch(() => {}))
-                .catch(() => {})
-            );
+            await cache.put(cacheUrl, new Response(data)).catch(() => {});
+            await cache.delete(baseUrl).catch(() => {});
           }
           advance(runtime.bytes);
           return data;
@@ -72,16 +69,14 @@ async function readRuntime(cache, runtime, advance, bgSaves) {
   }
   const data = await fetchVerified(baseUrl, runtime.bytes, runtime.sha, advance);
   if (cache) {
-    bgSaves.push(
-      cache.put(cacheUrl, new Response(data))
-        .then(() => postMessage({ kind: 'stored', file: runtime.file }))
-        .catch(() => {})
-    );
+    await cache.put(cacheUrl, new Response(data))
+      .then(() => postMessage({ kind: 'stored', file: runtime.file }))
+      .catch(() => {});
   }
   return data;
 }
 
-async function readModelPart(cache, part, advance, bgSaves) {
+async function readModelPart(cache, part, advance) {
   const baseUrl = new URL('./weights/' + part.file, location.href).href;
   const unpackedUrl = baseUrl + '?unpacked=' + part.rawSha;
 
@@ -104,12 +99,10 @@ async function readModelPart(cache, part, advance, bgSaves) {
         const unpacked = fzstd.decompress(compressed, new Uint8Array(part.unpacked));
         if (await digest(unpacked) === part.rawSha) {
           advance(part.bytes);
-          bgSaves.push(
-            cache.put(unpackedUrl, new Response(unpacked))
-              .then(() => cache.delete(baseUrl).catch(() => {}))
-              .then(() => postMessage({ kind: 'stored', file: part.file }))
-              .catch(() => {})
-          );
+          await cache.put(unpackedUrl, new Response(unpacked))
+            .then(() => cache.delete(baseUrl).catch(() => {}))
+            .then(() => postMessage({ kind: 'stored', file: part.file }))
+            .catch(() => {});
           return unpacked;
         }
       }
@@ -117,15 +110,14 @@ async function readModelPart(cache, part, advance, bgSaves) {
     }
   }
 
-  const compressed = await fetchVerified(baseUrl, part.bytes, part.sha, advance);
+  let compressed = await fetchVerified(baseUrl, part.bytes, part.sha, advance);
   const unpacked = fzstd.decompress(compressed, new Uint8Array(part.unpacked));
+  compressed = null;
   if (await digest(unpacked) !== part.rawSha) throw Error('integrity');
   if (cache) {
-    bgSaves.push(
-      cache.put(unpackedUrl, new Response(unpacked))
-        .then(() => postMessage({ kind: 'stored', file: part.file }))
-        .catch(() => {})
-    );
+    await cache.put(unpackedUrl, new Response(unpacked))
+      .then(() => postMessage({ kind: 'stored', file: part.file }))
+      .catch(() => {});
   }
   return unpacked;
 }
@@ -140,23 +132,21 @@ async function initialize({ runtime, route, cacheName }) {
     if (percent !== previous) postMessage({ kind: 'progress', progress: percent / 100 });
     previous = percent;
   };
-  const bgSaves = [];
 
-  // Download & decompress runtime + all model files in parallel instead of sequentially.
-  const [wasm, models] = await Promise.all([
-    readRuntime(cache, runtime, advance, bgSaves),
-    Promise.all(route.map(async step => {
-      const pack = { from: step.from, to: step.to };
-      await Promise.all(step.files.map(async part => {
-        pack[part.type] = await readModelPart(cache, part, advance, bgSaves);
-      }));
-      return pack;
-    })),
-  ]);
+  // Load and cache one artifact at a time so compressed + Response buffers never overlap with WASM heap on mobile.
+  let wasm = await readRuntime(cache, runtime, advance);
+  let models = [];
+  for (const step of route) {
+    const pack = { from: step.from, to: step.to };
+    for (const part of step.files) {
+      pack[part.type] = await readModelPart(cache, part, advance);
+    }
+    models.push(pack);
+  }
 
   run = await createBergamot(wasm, models);
-  // Ensure background cache writes (already running in parallel with createBergamot) commit cleanly.
-  await Promise.all(bgSaves);
+  wasm = null;
+  models = null;
 }
 
 self.onmessage = async ({ data }) => {

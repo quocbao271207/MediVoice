@@ -46,7 +46,279 @@ function amend(file, ...changes) {
 }
 amend('main.tsx', [/^/, 'import "./bootstrap";\n'], ['import "./styles/portrait.css";', 'import "./styles/portrait.css";\nimport "./booth.css";']);
 amend('App.tsx', [/^/, "import { appleTouch } from \"./mobile\";\n"], ["    window.location.hash = `/${r}`;", "    if (appleTouch) window.location.replace(`#/${r}`);\n    else window.location.hash = `/${r}`;"]);
-amend('sign/engine.ts', ['made = await make("GPU");', 'made = await make("GPU");\n        if (withPose && !made.pose) throw new Error("Pose GPU unavailable");']);
+amend('sign/engine.ts',
+  [
+    'const BASE = "/api/sign/assets";',
+    `const BASE = "/api/sign/assets";
+const APPLE_TOUCH = typeof navigator !== "undefined" && (
+  /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+  (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+);
+function releaseCanvas(c: HTMLCanvasElement | null | undefined) {
+  if (!c) return;
+  try {
+    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {}
+  c.width = 0;
+  c.height = 0;
+}`,
+  ],
+  [
+    `  private boardCanvas: HTMLCanvasElement | null = null;
+
+  private constructor(hand: HandLandmarker, pose: PoseLandmarker | null, info: EngineInfo) {
+    this.hand = hand;
+    this.pose = pose;
+    this.info = info;
+  }`,
+    `  private boardCanvas: HTMLCanvasElement | null = null;
+  private mobileCanvas: HTMLCanvasElement | null = null;
+  private canvases: HTMLCanvasElement[];
+
+  private constructor(hand: HandLandmarker, pose: PoseLandmarker | null, info: EngineInfo, canvases: HTMLCanvasElement[]) {
+    this.hand = hand;
+    this.pose = pose;
+    this.info = info;
+    this.canvases = canvases;
+  }`,
+  ],
+  [
+    `    const make = async (delegate: "GPU" | "CPU") => {
+      const hand = await vision.HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: \`\${BASE}/hand_landmarker.task\`, delegate },
+        canvas: document.createElement("canvas"),
+        runningMode: "VIDEO",
+        numHands: 2 * MAX_PEOPLE,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+      let pose: PoseLandmarker | null = null;
+      if (withPose) {
+        try {
+          pose = await vision.PoseLandmarker.createFromOptions(files, {
+            baseOptions: { modelAssetPath: \`\${BASE}/pose_landmarker_lite.task\`, delegate },
+            canvas: document.createElement("canvas"),
+            runningMode: "VIDEO",
+            numPoses: MAX_PEOPLE,
+          });
+        } catch {
+          pose = null; // hands alone still work (location then comes from the palm size)
+        }
+      }
+      return { hand, pose };
+    };`,
+    `    const make = async (delegate: "GPU" | "CPU") => {
+      const canvases: HTMLCanvasElement[] = [];
+      const handCanvas = document.createElement("canvas");
+      canvases.push(handCanvas);
+      const hand = await vision.HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: \`\${BASE}/hand_landmarker.task\`, delegate },
+        canvas: handCanvas,
+        runningMode: "VIDEO",
+        numHands: APPLE_TOUCH ? 2 : 2 * MAX_PEOPLE,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+      let pose: PoseLandmarker | null = null;
+      if (withPose) {
+        const poseCanvas = document.createElement("canvas");
+        canvases.push(poseCanvas);
+        try {
+          pose = await vision.PoseLandmarker.createFromOptions(files, {
+            baseOptions: { modelAssetPath: \`\${BASE}/pose_landmarker_lite.task\`, delegate },
+            canvas: poseCanvas,
+            runningMode: "VIDEO",
+            numPoses: APPLE_TOUCH ? 1 : MAX_PEOPLE,
+          });
+        } catch {
+          releaseCanvas(poseCanvas);
+          pose = null; // hands alone still work (location then comes from the palm size)
+        }
+      }
+      return { hand, pose, canvases };
+    };`,
+  ],
+  [
+    `    if (!boardCamera) {
+      try {
+        made = await make("GPU");
+        gpuProbeMs = probeMs(made.hand);
+        if (gpuProbeMs > GPU_TOO_SLOW_MS) throw new Error(\`GPU hand frame \${gpuProbeMs.toFixed(0)} ms\`);
+      } catch {
+        made?.hand.close();
+        made?.pose?.close();
+        made = null;
+      }
+    }
+    const delegate = made ? "GPU" : "CPU";
+    made ??= await make("CPU");
+    return new LandmarkEngine(made.hand, made.pose, {
+      delegate,
+      pose: !!made.pose,
+      loadMs: performance.now() - t0,
+      gpuProbeMs,
+    });`,
+    `    // iOS Safari WebKit crashes or hits Jetsam OOM when running dual MediaPipe WebGL2 GPU pipelines.
+    if (!boardCamera && !APPLE_TOUCH) {
+      try {
+        made = await make("GPU");
+        if (withPose && !made.pose) throw new Error("Pose GPU unavailable");
+        gpuProbeMs = probeMs(made.hand);
+        if (gpuProbeMs > GPU_TOO_SLOW_MS) throw new Error(\`GPU hand frame \${gpuProbeMs.toFixed(0)} ms\`);
+      } catch {
+        made?.hand.close();
+        made?.pose?.close();
+        made?.canvases.forEach(releaseCanvas);
+        made = null;
+      }
+    }
+    const delegate = made ? "GPU" : "CPU";
+    made ??= await make("CPU");
+    return new LandmarkEngine(made.hand, made.pose, {
+      delegate,
+      pose: !!made.pose,
+      loadMs: performance.now() - t0,
+      gpuProbeMs,
+    }, made.canvases);`,
+  ],
+  [
+    `    const res = this.hand.detectForVideo(input, ts);`,
+    `    if (APPLE_TOUCH && input instanceof HTMLVideoElement && Math.max(w, h) > 480) {
+      const scale = 480 / Math.max(w, h);
+      const mw = Math.max(2, Math.round(w * scale));
+      const mh = Math.max(2, Math.round(h * scale));
+      if (!this.mobileCanvas) this.mobileCanvas = document.createElement("canvas");
+      if (this.mobileCanvas.width !== mw || this.mobileCanvas.height !== mh) {
+        this.mobileCanvas.width = mw;
+        this.mobileCanvas.height = mh;
+      }
+      const mctx = this.mobileCanvas.getContext("2d");
+      if (mctx) {
+        mctx.drawImage(input, 0, 0, mw, mh);
+        input = this.mobileCanvas;
+        w = mw;
+        h = mh;
+      }
+    }
+    const res = this.hand.detectForVideo(input, ts);`,
+  ],
+  [
+    `  close(): void {
+    try {
+      this.hand.close();
+      this.pose?.close();
+    } catch {
+      /* already closed */
+    }
+  }`,
+    `  close(): void {
+    try {
+      this.hand.close();
+      this.pose?.close();
+    } catch {
+      /* already closed */
+    }
+    this.canvases.forEach(releaseCanvas);
+    this.canvases = [];
+    releaseCanvas(this.mobileCanvas);
+    this.mobileCanvas = null;
+    releaseCanvas(this.boardCanvas);
+    this.boardCanvas = null;
+  }`,
+  ],
+);
+amend('sign/live.ts',
+  [
+    'let shared: Promise<LandmarkEngine> | null = null;',
+    `const APPLE_TOUCH = typeof navigator !== "undefined" && (
+  /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+  (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+);
+let shared: Promise<LandmarkEngine> | null = null;`,
+  ],
+  [
+    '  private lastTick = 0;',
+    '  private lastTick = 0;\n  private lastInfer = 0;',
+  ],
+  [
+    '    this.lastTick = 0;',
+    '    this.lastTick = 0;\n    this.lastInfer = 0;',
+  ],
+  [
+    `          if (src instanceof HTMLVideoElement) {
+            if (src.readyState >= 2 && src.currentTime !== this.lastVideoTime) {
+              this.lastVideoTime = src.currentTime;
+              r = this.engine.detect(src, now);
+            }
+          }`,
+    `          if (src instanceof HTMLVideoElement) {
+            if (src.readyState >= 2 && src.currentTime !== this.lastVideoTime && (!APPLE_TOUCH || now - this.lastInfer >= 55)) {
+              this.lastVideoTime = src.currentTime;
+              this.lastInfer = now;
+              r = this.engine.detect(src, now);
+            }
+          }`,
+  ],
+);
+amend('sign/neural.ts',
+  [
+    `    const res = await this.session.run({ x: new this.ort.Tensor("float32", x, [ok.length, T_OUT, DIM]) });
+    const logits = (res.logits as Tensor).data as Float32Array;
+    const C = this.meta.labels.length;
+    const ms = (performance.now() - t0) / ok.length;
+    ok.forEach((i, k) => {
+      out[i] = { ...this.decode(logits.subarray(k * C, (k + 1) * C)), ms };
+    });
+    return out;`,
+    `    const input = new this.ort.Tensor("float32", x, [ok.length, T_OUT, DIM]);
+    let res: Record<string, Tensor> | null = null;
+    try {
+      res = await this.session.run({ x: input });
+      const logits = (res.logits as Tensor).data as Float32Array;
+      const C = this.meta.labels.length;
+      const ms = (performance.now() - t0) / ok.length;
+      ok.forEach((i, k) => {
+        out[i] = { ...this.decode(logits.subarray(k * C, (k + 1) * C)), ms };
+      });
+      return out;
+    } finally {
+      input.dispose();
+      (res?.logits as Tensor | undefined)?.dispose();
+    }`,
+  ],
+  [
+    `    const out = await this.session.run({ x: new this.ort.Tensor("float32", x, [feats.length, T_OUT, DIM]) });
+    const all = (out.logits as Tensor).data as Float32Array;
+    const C = this.meta.labels.length;
+    const sums = clips.map(() => new Float32Array(C));
+    const counts = clips.map(() => 0);
+    owner.forEach((i, k) => {
+      counts[i]++;
+      for (let c = 0; c < C; c++) sums[i][c] += all[k * C + c];
+    });
+    const ms = (performance.now() - t0) / clips.length;`,
+    `    const input = new this.ort.Tensor("float32", x, [feats.length, T_OUT, DIM]);
+    let out: Record<string, Tensor> | null = null;
+    const C = this.meta.labels.length;
+    const sums = clips.map(() => new Float32Array(C));
+    const counts = clips.map(() => 0);
+    try {
+      out = await this.session.run({ x: input });
+      const all = (out.logits as Tensor).data as Float32Array;
+      owner.forEach((i, k) => {
+        counts[i]++;
+        for (let c = 0; c < C; c++) sums[i][c] += all[k * C + c];
+      });
+    } finally {
+      input.dispose();
+      (out?.logits as Tensor | undefined)?.dispose();
+    }
+    const ms = (performance.now() - t0) / clips.length;`,
+  ],
+);
 amend('sign/guideDraw.js', ['const base="ki-hieu-vsl/"+id;', 'const base="/ki-hieu-vsl/"+id;']);
 amend('screens/SignPractice.tsx', [
 `      {p.markCount > 0 && (

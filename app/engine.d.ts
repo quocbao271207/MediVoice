@@ -10,6 +10,7 @@ export interface MTState {
 }
 export function mtState(from: string, to: string): MTState;
 export function prepareMT(from: string, to: string): Promise<boolean>;
+export function releaseMT(): void;
 export function subscribeMT(listener: () => void): () => void;
 export function translate(input: string, from: string, target?: string): Promise<{text: string; mode: "phrase" | "device"} | null>;
 export function hasLocalVoice(lang: string): boolean;

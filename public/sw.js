@@ -1,7 +1,7 @@
 // Keep the small booth UI usable on a return visit if the venue Wi-Fi drops.
 // Only static files and explicit model versions are eligible. Never cache user input or videos.
 const prefix = 'medivoice-booth-';
-const name = prefix + '2.2.0-vi-en-vsl-9';
+const name = prefix + '2.2.0-vi-en-vsl-10';
 const shell = [
   '/', '/index.html', '/app.js', '/engine.js', '/phrases.js', '/style.css', '/signal.svg',
   '/webview-banner.js', '/feedback.js', '/feedback.css', '/feedback-config.js',
@@ -22,7 +22,9 @@ self.addEventListener('message', event => {
       .filter(url => assetPattern.test(url));
     const missing = [];
     for (const file of assets) if (!await cache.match(file)) missing.push(file);
-    if (missing.length) await cache.addAll(missing);
+    for (let i = 0; i < missing.length; i += 4) {
+      await cache.addAll(missing.slice(i, i + 4)).catch(() => {});
+    }
     const page = await fetch('/app/');
     if (page.ok) await cache.put('/app/', page);
   })().catch(() => {}));

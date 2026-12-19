@@ -67,6 +67,10 @@ function reset() {
   errors.clear();
   release();
 }
+export function releaseMT() {
+  generation++;
+  release();
+}
 globalThis.addEventListener?.('booth-reset', reset);
 globalThis.addEventListener?.('pagehide', reset);
 

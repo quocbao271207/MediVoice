@@ -1,6 +1,6 @@
 import { pairs } from './phrases.js';
 import { translateWithModel, mtState } from './mt/client.js';
-export { prepareMT, subscribeMT, mtState } from './mt/client.js';
+export { prepareMT, releaseMT, subscribeMT, mtState } from './mt/client.js';
 export { pairs };
 
 const locale = { vi: 'vi-VN', en: 'en-US' };

@@ -95,7 +95,17 @@ async function createRecognizer(id: SignModelId, file?: File): Promise<NeuralRec
   const ort = await import("onnxruntime-web/wasm");
   if (typeof location !== "undefined") ort.env.wasm.wasmPaths = new URL(`${BASE}/ort/`, location.origin).href;
   ort.env.wasm.numThreads = 1;
-  const session = await ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ["wasm"] });
+  ort.env.wasm.proxy = false;
+  const isAppleTouch = typeof navigator !== "undefined" && (
+    /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+  );
+  const session = await ort.InferenceSession.create(
+    new Uint8Array(bytes),
+    isAppleTouch
+      ? { executionProviders: ["wasm"], enableCpuMemArena: false, enableMemPattern: true }
+      : { executionProviders: ["wasm"] },
+  );
   return NeuralRecognizer.fromSession(ort, session, meta, expected.lang);
 }
 

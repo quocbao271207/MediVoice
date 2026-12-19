@@ -21,12 +21,19 @@ export function PracticeGuide({ p }: { p: Practice }) {
 
   useEffect(() => {
     const v = videoRef.current;
-    if (!hasVideo || !v) return;
+    if (!hasVideo || !v || !id) return;
+    if (!v.getAttribute("src")) {
+      v.setAttribute("src", `/ki-hieu-vsl/${id}.mp4`);
+    }
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       void v.play().catch(() => setPlaying(false));
     }
     return () => {
-      v.pause();
+      try {
+        v.pause();
+        v.removeAttribute("src");
+        v.load();
+      } catch {}
     };
   }, [hasVideo, id]);
 
@@ -59,6 +66,7 @@ export function PracticeGuide({ p }: { p: Practice }) {
                 key={id}
                 src={`/ki-hieu-vsl/${id}.mp4`}
                 poster={`/ki-hieu-vsl/${id}-1.jpg`}
+                preload="metadata"
                 loop
                 muted
                 playsInline

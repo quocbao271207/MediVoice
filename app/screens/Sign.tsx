@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Maximize2, Siren, Volume2, X } from "lucide-react";
 import { LANG_VI, type Snapshot, type Turn } from "../api";
 import { toast } from "../ui";
-import { cancelAudio, mtState, speak, subscribeMT, translate } from "../engine.js";
+import { cancelAudio, mtState, releaseMT, speak, subscribeMT, translate } from "../engine.js";
 import { PHRASES, type Lang, packById } from "../sign/lexicon.ts";
 import { CameraBox } from "../sign/CameraBox";
 import { PracticeGuide } from "../sign/PracticeGuide";
@@ -18,6 +18,11 @@ type Mode = "talk" | "practice";
 const LANG_SHORT_VI: Record<OutLang, string> = { vi: "Việt", en: "Anh" };
 type Entry = { time: string; from: Lang; to: Lang; original: string; result: string | null; urgent: boolean; machine: boolean };
 const clockNow = () => new Date().toTimeString().slice(0, 5);
+const isAppleTouch = () =>
+  typeof navigator !== "undefined" && (
+    /iPhone|iPad|iPod/.test(navigator.userAgent || "") ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1)
+  );
 
 function savedOut(): OutLang {
   try {
@@ -49,6 +54,9 @@ function SignSession({ onReset }: { onReset: () => void }) {
   const list = useRef<HTMLDivElement>(null);
   const pack = packById("vsl");
   const [out, setOut] = useState<OutLang>(savedOut);
+  useEffect(() => {
+    releaseMT();
+  }, []);
   useEffect(() => {
     try { localStorage.setItem("mv.sign.out", out); } catch {}
   }, [out]);
@@ -89,6 +97,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
       const row: Entry = { original, result, from, to, time, urgent, machine: answer?.mode === "device" };
       setEntries(rows => [...rows.slice(-119), row]);
     } finally {
+      if (isAppleTouch() && camera.camOn) releaseMT();
       setTranslating(null);
     }
   }
@@ -124,7 +133,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
       </header>
       {mode === "practice" && <PracticeTopBar p={practice} />}
       <div className={mode === "practice" ? "pr-dual-stage" : "df-top"}>
-        <CameraBox pack={pack} out={out} camera={camera} beforeCamera={cancelAudio} busy={busy}
+        <CameraBox pack={pack} out={out} camera={camera} beforeCamera={() => { cancelAudio(); releaseMT(); }} busy={busy}
           practice={mode === "practice" ? practice : null} onTranslate={send} onDraftChange={setLiveDraft} />
         {mode === "practice" && <PracticeGuide p={practice} />}
         {mode === "talk" && (
