@@ -42,17 +42,26 @@ function openCamera(
         return;
       }
       let fallback = facing;
-      const open = (mode: ConstrainDOMString) => navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: mode }, audio: false,
-      });
+      const open = (video: MediaTrackConstraints | boolean) =>
+        navigator.mediaDevices.getUserMedia({ video, audio: false });
       try {
-        stream = await open(switching ? { exact: facing } : facing);
+        stream = await open({ width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: switching ? { exact: facing } : facing });
       } catch (err) {
         const name = (err as DOMException).name;
-        if (stopped || !switching || !["NotFoundError", "OverconstrainedError", "NotReadableError"].includes(name)) throw err;
-        fallback = facing === "user" ? "environment" : "user";
-        stream = await open(fallback);
-        if (!stopped) setError("Không mở được camera đã chọn. Đang dùng camera có sẵn.");
+        if (stopped || !["NotFoundError", "OverconstrainedError", "NotReadableError"].includes(name)) throw err;
+        if (switching) {
+          fallback = facing === "user" ? "environment" : "user";
+          try {
+            stream = await open({ width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: fallback });
+          } catch {
+            if (stopped) throw err;
+            stream = await open(true);
+          }
+          if (!stopped) setError("Không mở được camera đã chọn. Đang dùng camera có sẵn.");
+        } else {
+          // Desktop/USB webcams may reject facingMode or 1280×720 constraints.
+          stream = await open(true);
+        }
       }
       if (stopped) {
         stream.getTracks().forEach((track) => track.stop());
@@ -73,7 +82,7 @@ function openCamera(
         name === "NotAllowedError"
           ? "Chưa được phép dùng camera. Cho phép camera trong trình duyệt rồi thử lại."
           : name === "NotFoundError"
-            ? "Không tìm thấy camera trên máy này. Có thể thử trên điện thoại."
+            ? "Không tìm thấy camera (webcam có thể đang tắt/chưa cắm hoặc bị ẩn trong khung xem trước). Hãy mở bằng Chrome/Edge hoặc thử trên điện thoại."
             : name === "NotReadableError"
               ? "Camera đang được ứng dụng khác dùng. Đóng ứng dụng đó rồi thử lại."
               : `Không mở được camera (${name ?? "lỗi"}).`,

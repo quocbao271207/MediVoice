@@ -41,6 +41,7 @@ export function SignScreen(_props: { snap: Snapshot; history: Turn[] }) {
 function SignSession({ onReset }: { onReset: () => void }) {
   const [mode, setMode] = useState<Mode>("talk");
   const [entries, setEntries] = useState<Entry[]>([]);
+  const [liveDraft, setLiveDraft] = useState("");
   const [translating, setTranslating] = useState<{ from: Lang; to: Lang } | null>(null);
   const busy = !!translating;
   const [large, setLarge] = useState<{ text: string; lang: Lang } | null>(null);
@@ -59,12 +60,15 @@ function SignSession({ onReset }: { onReset: () => void }) {
   });
   const practiceLabel = mode === "practice" ? practice.target?.label : undefined;
   useEffect(() => camera.live.resetSegmenter(), [camera.live, mode, practiceLabel]);
-  useEffect(() => () => cancelAudio(), [mode]);
+  useEffect(() => {
+    if (mode === "practice") setLiveDraft("");
+    return () => cancelAudio();
+  }, [mode]);
   useEffect(() => {
     const feed = list.current;
-    if (!feed || !entries.length) return;
+    if (!feed || (!entries.length && !liveDraft)) return;
     feed.scrollTop = feed.scrollHeight;
-  }, [entries]);
+  }, [entries, liveDraft]);
   useEffect(() => {
     if (large) dialog.current?.showModal();
   }, [large]);
@@ -125,15 +129,15 @@ function SignSession({ onReset }: { onReset: () => void }) {
       <div className={mode === "practice" ? "pr-dual-stage" : "df-top"}>
         {mode === "practice" && <PracticeGuide p={practice} />}
         <CameraBox pack={pack} out={out} camera={camera} beforeCamera={cancelAudio} busy={busy}
-          practice={mode === "practice" ? practice : null} onTranslate={send} />
+          practice={mode === "practice" ? practice : null} onTranslate={send} onDraftChange={setLiveDraft} />
         {mode === "talk" && (
           <section className="panel df-feedbox" aria-label="Bản dịch">
             <div className="booth-feed-header"><strong>Bản dịch</strong>
-              {!!entries.length && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={onReset}>Xóa lịch sử</button>}
+              {!!entries.length && <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => { setLiveDraft(""); onReset(); }}>Xóa lịch sử</button>}
             </div>
             {translating && <TranslationStatus {...translating} />}
             <div className="conv-feed df-feed" ref={list} aria-live="polite">
-              {!entries.length ? (busy ? null : <div className="conv-empty">Kí trước camera rồi bấm Dịch để xem kết quả.</div>) : (
+              {!entries.length && !liveDraft ? (busy ? null : <div className="conv-empty">Bật camera và kí VSL — bản dịch sẽ tự động hiện ngay khi bạn kí xong.</div>) : (
                 <ol className="conv-list">
                   {entries.map((row, i) => {
                     const text = row.result || row.original;
@@ -165,6 +169,12 @@ function SignSession({ onReset }: { onReset: () => void }) {
                       </li>
                     );
                   })}
+                  {liveDraft && (
+                    <li className="conv-pending df-live-draft" aria-live="polite">
+                      <span className="pending-phase">Đang nhận kí hiệu…</span>
+                      <span className="pending-src" lang="vi">{liveDraft}</span>
+                    </li>
+                  )}
                 </ol>
               )}
             </div>

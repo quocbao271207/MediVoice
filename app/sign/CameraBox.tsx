@@ -1,6 +1,6 @@
-// Camera and editable token composition from the v2.1.1 Sign screen.
+// Camera and auto-translated token composition for VSL (QR web edition).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Camera, CameraOff, SwitchCamera, Eraser, Hand, Send, TriangleAlert, Undo2, Users, X } from "lucide-react";
+import { Camera, CameraOff, SwitchCamera, Eraser, Hand, TriangleAlert, Undo2, Users, X } from "lucide-react";
 import { Dots, toast } from "../ui";
 import { type Practice, PracticeResult } from "../screens/SignPractice";
 import { type Token, compose, spell } from "./compose.ts";
@@ -13,22 +13,44 @@ import type { Candidate, FrameObs, Recognition } from "./types.ts";
 import type { useSignCamera } from "./useSignCamera.ts";
 
 type Item = Token & { id: number };
+const AUTO_FLUSH_MS = 1800;
 
-export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, practice }: {
+export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, onDraftChange, busy, practice }: {
   pack: Pack;
   out: Lang;
   camera: ReturnType<typeof useSignCamera>;
   beforeCamera: () => void;
   onTranslate: (spoken: string, outText: string | null, urgent?: boolean) => Promise<void>;
+  onDraftChange?: (text: string) => void;
   busy: boolean;
   practice: Practice | null;
 }) {
-  const { cam, camOn, startCamera, stopCamera, canvasRef, view, live, neural, issue, loaded, id, localOnly, openingFile, openFile } = camera;
-  const picker = useRef<HTMLInputElement>(null);
+  const { cam, camOn, startCamera, stopCamera, canvasRef, view, live, neural, issue, loaded } = camera;
   const practicing = !!practice;
   const [items, setItems] = useState<Item[]>([]);
   const [pending, setPending] = useState<Recognition | null>(null);
   const [splitting, setSplitting] = useState(false);
+
+  const itemsRef = useRef<Item[]>([]);
+  const outRef = useRef(out);
+  const busyRef = useRef(busy);
+  const onTranslateRef = useRef(onTranslate);
+  const onDraftChangeRef = useRef(onDraftChange);
+  const splittingRef = useRef(false);
+  const autoFlushTimer = useRef<number | undefined>(undefined);
+
+  outRef.current = out;
+  busyRef.current = busy;
+  onTranslateRef.current = onTranslate;
+  onDraftChangeRef.current = onDraftChange;
+
+  const updateItems = useCallback((updater: (prev: Item[]) => Item[]): Item[] => {
+    const next = updater(itemsRef.current);
+    itemsRef.current = next;
+    setItems(next);
+    return next;
+  }, []);
+
   const nextId = useRef(1);
   const spellId = useRef(0);
   /** Signs of the open sentence and the token each one produced (null: none, or not a word). */
@@ -53,11 +75,63 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
     (alts: Candidate[], uncertain: boolean, confirmed = false): number => {
       const id = nextId.current++;
       if (confirmed) fixedIds.current.add(id);
-      setItems((p) => redecode([...p, { id, kind: "sign", concept: alts[0].concept, alts, uncertain }]));
+      updateItems((p) => redecode([...p, { id, kind: "sign", concept: alts[0].concept, alts, uncertain }]));
       return id;
     },
-    [redecode],
+    [redecode, updateItems],
   );
+
+  const clearTimer = useCallback(() => {
+    if (autoFlushTimer.current !== undefined) {
+      window.clearTimeout(autoFlushTimer.current);
+      autoFlushTimer.current = undefined;
+    }
+  }, []);
+
+  const clearDraft = useCallback((resetSegmenter = true) => {
+    clearTimer();
+    draftVersion.current++;
+    if (resetSegmenter) live.resetSegmenter();
+    liveSigns.current = [];
+    fixedIds.current.clear();
+    itemsRef.current = [];
+    setItems([]);
+    setPending(null);
+  }, [clearTimer, live]);
+
+  const flushDraftRef = useRef<(candidateItems?: Item[]) => void>(() => {});
+  const scheduleAutoFlush = useCallback((delay = AUTO_FLUSH_MS) => {
+    clearTimer();
+    autoFlushTimer.current = window.setTimeout(() => {
+      autoFlushTimer.current = undefined;
+      if (!splittingRef.current) flushDraftRef.current();
+    }, delay);
+  }, [clearTimer]);
+
+  const flushDraft = useCallback((candidateItems?: Item[]) => {
+    clearTimer();
+    const list = candidateItems ?? itemsRef.current;
+    if (!list.length) return;
+    if (busyRef.current) {
+      autoFlushTimer.current = window.setTimeout(() => {
+        autoFlushTimer.current = undefined;
+        flushDraftRef.current();
+      }, 300);
+      return;
+    }
+    const composedSrc = compose(list, spoken);
+    const composedTgt = compose(list, outRef.current);
+    if (!composedSrc.text || composedSrc.text.length > 500) return;
+    clearDraft(true);
+    onDraftChangeRef.current?.("");
+    void onTranslateRef.current(
+      composedSrc.text,
+      signTranslation(list, pack.id, outRef.current, composedTgt),
+      composedSrc.urgent,
+    );
+  }, [clearDraft, clearTimer, pack.id, spoken]);
+
+  flushDraftRef.current = flushDraft;
 
   useEffect(() => {
     if (practice) {
@@ -66,6 +140,7 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
     }
     live.cb = {
       onStart: () => {
+        clearTimer();
         setPending(null);
       },
       onSign: (rec, frames, _body, info) => {
@@ -80,93 +155,107 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
         const num = /^(?:Số )?(\d+)$/i.exec(g);
         if (num) {
           entry.plain = false;
-          setItems((p) => [...p, { id: nextId.current++, kind: "number", n: Number(num[1]) }]);
+          updateItems((p) => [...p, { id: nextId.current++, kind: "number", n: Number(num[1]) }]);
+          scheduleAutoFlush();
           return;
         }
         if (g && [...g].length === 1 && /\p{Lu}/u.test(g)) {
           entry.plain = false;
-          setItems((p) => {
+          updateItems((p) => {
             const last = p[p.length - 1];
             if (last && last.kind === "word" && last.id === -spellId.current) return [...p.slice(0, -1), { ...last, text: last.text + g }];
             spellId.current = nextId.current++;
             return [...p, { id: -spellId.current, kind: "word", text: g }];
           });
+          scheduleAutoFlush();
           return;
         }
         entry.itemId = addSign(rec.nbest, rec.ambiguous || rec.nbest[0].p < 0.5);
+        scheduleAutoFlush();
       },
       onUtterance: (frames: FrameObs[], body) => {
+        clearTimer();
         const signs = liveSigns.current;
         liveSigns.current = [];
         const nn = live.neural;
-        // The sentence is decided again as a whole (stream.ts): signs split by a pause inside
-        // them are joined, a long sign that hid two is cut, a stray movement is dropped.
-        if (!nn || !signs.length || signs.some((x) => !x.plain || (x.itemId !== null && fixedIds.current.has(x.itemId)))) return;
+        if (!nn || !signs.length || signs.some((x) => !x.plain || (x.itemId !== null && fixedIds.current.has(x.itemId)))) {
+          flushDraft();
+          return;
+        }
         const version = draftVersion.current;
+        splittingRef.current = true;
         setSplitting(true);
         void decodeSentence(frames, signs, (c) => nn.classifyMany(c), "R", body)
           .then((dec) => {
-            if (version !== draftVersion.current || !changed(signs, dec)) return;
-            const ids = new Set(signs.map((x) => x.itemId).filter((x): x is number => x !== null));
-            const good = dec.filter((d) => d.rec.nbest.length && !d.rec.rejected);
-            setItems((p) => {
-              // the user corrected, removed or cleared one of these words meanwhile: keep theirs
-              const present = new Set(p.map((t) => t.id));
-              if ([...ids].some((id) => !present.has(id) || fixedIds.current.has(id))) return p;
-              let at = p.findIndex((t) => ids.has(t.id));
-              if (at < 0) at = p.length;
-              const rest = p.filter((t) => !ids.has(t.id));
-              const fresh = good.map((d) => ({
-                id: nextId.current++,
-                kind: "sign" as const,
-                concept: d.rec.nbest[0].concept,
-                alts: d.rec.nbest,
-                uncertain: d.rec.ambiguous || d.rec.nbest[0].p < 0.5,
-              }));
-              return redecode([...rest.slice(0, at), ...fresh, ...rest.slice(at)]);
-            });
+            if (version !== draftVersion.current) return;
+            let finalList = itemsRef.current;
+            if (changed(signs, dec)) {
+              const ids = new Set(signs.map((x) => x.itemId).filter((x): x is number => x !== null));
+              const good = dec.filter((d) => d.rec.nbest.length && !d.rec.rejected);
+              finalList = updateItems((p) => {
+                const present = new Set(p.map((t) => t.id));
+                if ([...ids].some((id) => !present.has(id) || fixedIds.current.has(id))) return p;
+                let at = p.findIndex((t) => ids.has(t.id));
+                if (at < 0) at = p.length;
+                const rest = p.filter((t) => !ids.has(t.id));
+                const fresh = good.map((d) => ({
+                  id: nextId.current++,
+                  kind: "sign" as const,
+                  concept: d.rec.nbest[0].concept,
+                  alts: d.rec.nbest,
+                  uncertain: d.rec.ambiguous || d.rec.nbest[0].p < 0.5,
+                }));
+                return redecode([...rest.slice(0, at), ...fresh, ...rest.slice(at)]);
+              });
+            }
+            flushDraft(finalList);
           })
-          .catch(() => undefined)
-          .finally(() => setSplitting(false));
+          .catch(() => {
+            if (version === draftVersion.current) flushDraft();
+          })
+          .finally(() => {
+            splittingRef.current = false;
+            setSplitting(false);
+          });
       },
     };
   });
 
   useEffect(() => {
-    // Results from an earlier signer, vocabulary or camera session cannot edit a new draft.
+    clearTimer();
     draftVersion.current++;
     liveSigns.current = [];
     setPending(null);
+    splittingRef.current = false;
     setSplitting(false);
-  }, [camOn, practicing, pack.id, camera.switchId]);
+  }, [camOn, practicing, pack.id, camera.switchId, clearTimer]);
+
   useEffect(() => {
     fixedIds.current.clear();
+    itemsRef.current = [];
     setItems([]);
   }, [pack.id]);
 
+  useEffect(() => () => {
+    clearTimer();
+    onDraftChangeRef.current?.("");
+  }, [clearTimer]);
+
   const src = compose(items, spoken);
-  const tgt = compose(items, out);
-  const clearDraft = () => {
-    draftVersion.current++;
-    live.resetSegmenter();
-    liveSigns.current = [];
-    fixedIds.current.clear();
-    setItems([]);
-    setPending(null);
-  };
-  const sendSigned = () => {
-    clearDraft();
-    void onTranslate(src.text, signTranslation(items, pack.id, out, tgt), src.urgent);
-  };
+  useEffect(() => {
+    onDraftChangeRef.current?.(practicing ? "" : src.text);
+  }, [practicing, src.text]);
+
   const setAlt = (id: number, concept: string) => {
     fixedIds.current.add(id);
-    setItems((p) =>
+    updateItems((p) =>
       p.map((t) =>
         t.id === id && t.kind === "sign"
           ? { ...t, concept, uncertain: false, alts: [...t.alts.filter((a) => a.concept === concept), ...t.alts.filter((a) => a.concept !== concept)] }
           : t,
       ),
     );
+    scheduleAutoFlush();
   };
 
   const framing: Record<LiveView["framing"], string> = {
@@ -184,7 +273,6 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
       <div
         className="viewport df-cam"
         onClick={(e) => {
-          // several people in the picture: a tap on someone makes them the signer
           if (!view.running || view.people < 2) return;
           const r = e.currentTarget.getBoundingClientRect();
           if (!live.lockAtCanvas(e.clientX - r.left, e.clientY - r.top, r.width, r.height)) toast("Chạm vào người đang kí (thân người, không phải nền).");
@@ -196,26 +284,12 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
           <div className="viewport-msg">
             <div>
               {issue ? <TriangleAlert size={32} aria-hidden /> : <Hand size={44} aria-hidden />}
-              <p role="status">{openingFile ? "Đang mở mô hình…" : issue || (localOnly
-                ? `Web chưa có mô hình ${pack.short}. Chọn ${id}.onnx trong models/sign của bản cài v2.1.1.`
-                : `${practice ? "Tập kí" : "Kí"} ${pack.short} · ${pack.id === "vsl" ? 131 : 157} kí hiệu`)}</p>
-              {!localOnly && (
-                <button className="btn btn-primary btn-lg" disabled={openingFile || !!(practice && !practice.target)}
-                  onClick={() => { beforeCamera(); startCamera(); }}>
-                  <Camera size={20} aria-hidden /> Bật camera
-                </button>
-              )}
-              {!loaded && (localOnly || issue) && (
-                <button className="btn btn-primary" disabled={openingFile} onClick={() => picker.current?.click()}>
-                  Chọn tệp {id}.onnx
-                </button>
-              )}
-              <input ref={picker} type="file" accept=".onnx" hidden onChange={e => {
-                const file = e.currentTarget.files?.[0];
-                e.currentTarget.value = "";
-                if (file) void openFile(file);
-              }} />
-              {!issue && <small>Hình ảnh chỉ xử lý trên máy{!loaded && !localOnly && " · Lần đầu tải khoảng 48 MB"}</small>}
+              <p role="status">{issue || `${practice ? "Tập kí" : "Kí"} VSL · 131 kí hiệu`}</p>
+              <button className="btn btn-primary btn-lg" disabled={!!(practice && !practice.target)}
+                onClick={() => { beforeCamera(); startCamera(); }}>
+                <Camera size={20} aria-hidden /> {issue ? "Thử bật lại camera" : "Bật camera"}
+              </button>
+              {!issue && <small>Hình ảnh chỉ xử lý trên máy{!loaded && " · Lần đầu tải khoảng 48 MB"}</small>}
             </div>
           </div>
         )}
@@ -280,7 +354,11 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
                 </span>
               )}
               {items.map((t) => (
-                <TokenChip key={t.id} t={t} pack={pack} onAlt={setAlt} onRemove={(id) => setItems((p) => p.filter((x) => x.id !== id))} />
+                <TokenChip key={t.id} t={t} pack={pack} onAlt={setAlt} onRemove={(id) => {
+                  const next = updateItems((p) => p.filter((x) => x.id !== id));
+                  if (next.length) scheduleAutoFlush();
+                  else clearTimer();
+                }} />
               ))}
             </div>
           )}
@@ -294,6 +372,7 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
                   const entry = liveSigns.current.find((s) => s.rec === pending);
                   if (entry) entry.itemId = id;
                   setPending(null);
+                  scheduleAutoFlush(1200);
                 }}>
                   {gloss(pack, c.concept)}
                 </button>
@@ -310,15 +389,17 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, busy, 
                 {src.text}
               </div>
               <div className="df-compose-actions">
-                <button className="btn btn-ghost btn-sm" onClick={() => setItems((p) => p.slice(0, -1))}>
+                <button className="btn btn-ghost btn-sm" onClick={() => {
+                  const next = updateItems((p) => p.slice(0, -1));
+                  if (next.length) scheduleAutoFlush();
+                  else clearTimer();
+                }}>
                   <Undo2 size={16} aria-hidden /> Bỏ cuối
                 </button>
-                <button className="btn btn-ghost btn-sm" onClick={clearDraft}>
+                <button className="btn btn-ghost btn-sm" onClick={() => clearDraft(true)}>
                   <Eraser size={16} aria-hidden /> Xóa
                 </button>
-                <button className="btn btn-primary" onClick={sendSigned} disabled={busy || splitting || src.text.length > 500}>
-                  <Send size={18} aria-hidden /> Dịch
-                </button>
+                <span className="df-auto-hint">Tự dịch khi dừng tay…</span>
               </div>
             </div>
           )}
