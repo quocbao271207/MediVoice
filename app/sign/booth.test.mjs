@@ -1,6 +1,6 @@
 // From the repository root after node tools/build-app.mjs: node --test .stage/src/sign/booth.test.mjs
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { signRequest, clearSignData } from "../signLocal.ts";
 import { loadGuidePack } from "./guideData.ts";
@@ -60,7 +60,12 @@ test("VSL practice vocabulary and ONNX model match 131 labels", async (t) => {
   const { signs } = await loadGuidePack("vsl");
   assert.equal(labels.length, 131);
   assert.deepEqual(practiceSigns(signs, labels).map(s => s.label).sort(), [...labels].sort());
-  assert.ok(signs.every(s => s.cue && !s.recording && !s.forms.length));
+  assert.ok(signs.every(s => s.cue && typeof s.recording === "string" && /^[0-9]{3}$/.test(s.recording) && !s.forms.length));
+  await Promise.all(signs.flatMap(s => [
+    access(`./public/ki-hieu-vsl/${s.recording}.mp4`),
+    access(`./public/ki-hieu-vsl/${s.recording}-1.jpg`),
+    access(`./public/ki-hieu-vsl/${s.recording}-2.jpg`),
+  ]));
   await assert.rejects(loadGuidePack("asl"), /chỉ hỗ trợ/);
 
   assert.deepEqual((await signRequest("/api/sign/status")).models, ["vsl_basic"]);

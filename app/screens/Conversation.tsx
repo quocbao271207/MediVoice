@@ -198,10 +198,6 @@ export function ConversationView({
           <button type="submit" className="btn btn-primary" disabled={!draft.trim() || snap.busy}>Dịch</button>
         </form>
       )}
-      <p className="muted small" style={{ textAlign: "center", margin: "4px 10px 8px" }}>
-        {en ? "Translation runs on your device. Mic prefers browser speech recognition when online. Demo only."
-          : "Bản dịch chạy trên máy. Micro ưu tiên nhận diện trình duyệt khi có mạng. Bản thử trưng bày."}
-      </p>
       {!pinned && history.length > 0 && (
         <button className="btn btn-quiet btn-sm conv-jump" onClick={follow}>
           Xuống câu mới nhất

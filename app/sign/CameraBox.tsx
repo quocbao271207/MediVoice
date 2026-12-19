@@ -25,7 +25,7 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, onDraf
   busy: boolean;
   practice: Practice | null;
 }) {
-  const { cam, camOn, startCamera, stopCamera, canvasRef, view, live, neural, issue, loaded } = camera;
+  const { cam, camOn, startCamera, stopCamera, canvasRef, view, live, neural, issue } = camera;
   const practicing = !!practice;
   const [items, setItems] = useState<Item[]>([]);
   const [pending, setPending] = useState<Recognition | null>(null);
@@ -289,7 +289,6 @@ export function CameraBox({ pack, out, camera, beforeCamera, onTranslate, onDraf
                 onClick={() => { beforeCamera(); startCamera(); }}>
                 <Camera size={20} aria-hidden /> {issue ? "Thử bật lại camera" : "Bật camera"}
               </button>
-              {!issue && <small>Hình ảnh chỉ xử lý trên máy{!loaded && " · Lần đầu tải khoảng 48 MB"}</small>}
             </div>
           </div>
         )}

@@ -96,10 +96,7 @@ function SignSession({ onReset }: { onReset: () => void }) {
   return (
     <div className={`page deaf${mode === "practice" ? " df-practicing" : ""}`}>
       <header className="df-head">
-        <div className="df-title-row">
-          <h1 className="page-title">Kí hiệu VSL</h1>
-          <span className="vsl-badge">VSL · 131</span>
-        </div>
+        <h1 className="page-title">Kí hiệu VSL</h1>
         <div className="df-langs">
           <div className="segmented segmented-sm df-mode" role="radiogroup" aria-label="Chế độ">
             {(
@@ -127,9 +124,9 @@ function SignSession({ onReset }: { onReset: () => void }) {
       </header>
       {mode === "practice" && <PracticeTopBar p={practice} />}
       <div className={mode === "practice" ? "pr-dual-stage" : "df-top"}>
-        {mode === "practice" && <PracticeGuide p={practice} />}
         <CameraBox pack={pack} out={out} camera={camera} beforeCamera={cancelAudio} busy={busy}
           practice={mode === "practice" ? practice : null} onTranslate={send} onDraftChange={setLiveDraft} />
+        {mode === "practice" && <PracticeGuide p={practice} />}
         {mode === "talk" && (
           <section className="panel df-feedbox" aria-label="Bản dịch">
             <div className="booth-feed-header"><strong>Bản dịch</strong>

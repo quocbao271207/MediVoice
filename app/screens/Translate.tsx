@@ -488,7 +488,7 @@ function ModelControl({ snap }: { snap: Snapshot }) {
           <span>{mtProgressText(model)}</span>
         </>
       ) : model.status === "ready" ? (
-        <span className="mt-ready">{en ? "AI ready" : "AI sẵn sàng"}</span>
+        <span className="mt-ready">{en ? "Model ready" : "Mô hình sẵn sàng"}</span>
       ) : model.status === "idle" ? (
         <button type="button" className="btn btn-quiet btn-sm" title={downloadLabel} aria-label={downloadLabel}
           disabled={snap.busy} onClick={() => void act(preloadMT)}>
@@ -622,10 +622,6 @@ function SingleLive({
           quiet={pendingText}
           disabled={disabled || (!working && snap.models.asr === "UNAVAILABLE")}
         />
-        <p className="muted small tx-disclaimer" style={{ textAlign: "center", margin: "4px 8px 0" }}>
-          {en ? "Limited demo for exhibition only — not for clinical use."
-            : "Bản thử trưng bày · Không thay thế phiên dịch viên y tế hay chẩn đoán lâm sàng."}
-        </p>
       </section>
 
       <SessionAside history={history} />

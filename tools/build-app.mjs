@@ -33,7 +33,7 @@ ts.include = ['src/main.tsx', 'src/vite-env.d.ts'];
 save('tsconfig.json', JSON.stringify(ts, null, 2));
 save('index.html', read(join(release, 'index.html'))
   .replace('<title>MediVoice Edge</title>', '<title>MediVoice Edge · Việt ⇄ Anh & VSL</title>')
-  .replace('<div id="root">', '<nav class="booth-return" translate="no"><a href="/">‹ Trang đầu</a><span>Bản thử Việt ⇄ Anh · Không dùng khám bệnh</span><a href="/#demo">Demo 2 phút</a></nav>\n    <div id="root">'));
+  .replace('<div id="root">', '<nav class="booth-return" translate="no"><a href="/">‹ Trang đầu</a><a href="/#demo">Demo final ›</a></nav>\n    <div id="root">'));
 
 function amend(file, ...changes) {
   let source = read(join(stage, 'src', file));
@@ -47,6 +47,40 @@ function amend(file, ...changes) {
 amend('main.tsx', [/^/, 'import "./bootstrap";\n'], ['import "./styles/portrait.css";', 'import "./styles/portrait.css";\nimport "./booth.css";']);
 amend('App.tsx', [/^/, "import { appleTouch } from \"./mobile\";\n"], ["    window.location.hash = `/${r}`;", "    if (appleTouch) window.location.replace(`#/${r}`);\n    else window.location.hash = `/${r}`;"]);
 amend('sign/engine.ts', ['made = await make("GPU");', 'made = await make("GPU");\n        if (withPose && !made.pose) throw new Error("Pose GPU unavailable");']);
+amend('sign/guideDraw.js', ['const base="ki-hieu-vsl/"+id;', 'const base="/ki-hieu-vsl/"+id;']);
+amend('screens/SignPractice.tsx', [
+`      {p.markCount > 0 && (
+        <label className="pr-filter" title="Động tác thêm">
+          <input type="checkbox" checked={p.marksOnly} onChange={(e) => p.setMarksOnly(e.target.checked)} />
+          <span className="pr-filter-label">{\`Động tác thêm (\${p.markCount})\`}</span>
+          <span className="pr-filter-short" aria-hidden>＋ ({p.markCount})</span>
+        </label>
+      )}\n`,
+  '',
+]);
+amend('learn/common.tsx', [
+`export function placeUnder(pop: HTMLElement, anchor: HTMLElement | null): void {
+  if (!anchor) return;
+  const r = anchor.getBoundingClientRect();
+  pop.style.top = \`\${Math.round(r.bottom + 8)}px\`;
+  pop.style.right = \`\${Math.max(12, Math.round(window.innerWidth - r.right))}px\`;
+}`,
+`export function placeUnder(pop: HTMLElement, anchor: HTMLElement | null): void {
+  if (!anchor) return;
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const pad = 12;
+  const popWidth = Math.min(380, vw - pad * 2);
+  const preferredLeft = r.left + popWidth <= vw - pad ? r.left : r.right - popWidth;
+  const left = Math.max(pad, Math.min(preferredLeft, vw - pad - popWidth));
+  const top = Math.max(pad, Math.min(Math.round(r.bottom + 8), Math.max(pad, vh - 220)));
+  pop.style.left = \`\${Math.round(left)}px\`;
+  pop.style.right = "auto";
+  pop.style.top = \`\${top}px\`;
+  pop.style.maxHeight = \`\${Math.max(180, vh - top - 80)}px\`;
+}`,
+]);
 const extraDict = [
   ["Dịch ngôn ngữ kí hiệu", "Sign language translation", "手语翻译", "수어 번역"],
   ["Kí hiệu VSL", "VSL Sign", "VSL 手语", "VSL 수어"],

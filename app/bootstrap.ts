@@ -17,8 +17,8 @@ const initialLang = paramLang === "en" || paramLang === "vi"
 setUiLang(initialLang);
 
 const labels = {
-  vi: ["‹ Trang đầu", "Bản thử Việt ⇄ Anh · Không dùng khám bệnh", "Demo 2 phút"],
-  en: ["‹ Home", "VI ⇄ EN demo · Not for clinical use", "Demo 2 min"],
+  vi: ["‹ Trang đầu", "Demo final ›"],
+  en: ["‹ Home", "Demo final ›"],
 };
 
 const banner = mountWebviewBanner({
@@ -29,9 +29,9 @@ function updateBar() {
   const lang = getUiLang() === "en" ? "en" : "vi";
   try { localStorage.setItem(LANG_KEY, lang); } catch {}
   const prefix = lang === "en" ? "/?lang=en" : "/";
-  document.querySelectorAll<HTMLElement>(".booth-return > *").forEach((el, i) => {
+  document.querySelectorAll<HTMLAnchorElement>(".booth-return > a").forEach((el, i) => {
     el.textContent = labels[lang][i];
-    if (el instanceof HTMLAnchorElement) el.href = prefix + (i === 2 ? "#demo" : "");
+    el.href = prefix + (i === 1 ? "#demo" : "");
   });
   banner?.updateLang(lang);
 }

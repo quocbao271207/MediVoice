@@ -34,3 +34,60 @@ dialog.booth-large p { font-size: clamp(36px, 8vw, 88px); line-height: 1.25; fon
 @media (max-width: 700px) { .deaf:not(.df-practicing) .df-top { flex: none; gap: 10px; } .deaf .df-feedbox { max-height: 43dvh; } .deaf .df-feed { padding: 10px; } }
 .deaf .df-auto-hint { font-size: 12.5px; color: var(--ink-3); font-weight: 500; margin-left: auto; }
 .deaf .df-live-draft { list-style: none; border: 1px dashed var(--cobalt); background: var(--cobalt-mist); }
+
+/* Enlarge VSL reference video + start/end stills so gestures are easy to inspect on phones */
+.deaf.df-practicing .pr-nav {
+  max-width: none;
+}
+.deaf.df-practicing .pr-ref-box {
+  padding: 4px;
+  gap: 0;
+}
+.deaf.df-practicing .pr-ref-media-full {
+  border: 0;
+  background: transparent;
+}
+.deaf.df-practicing .pr-ref-media > .pr-sample-fill {
+  padding: 2px;
+  gap: 6px;
+  grid-template-rows: minmax(0, 1.75fr) minmax(0, 1fr);
+}
+.deaf.df-practicing .pr-sample-fill > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  overflow: hidden;
+}
+.deaf.df-practicing .pr-sample-fill > button video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.deaf.df-practicing .pr-sample-fill .sample-keys {
+  gap: 6px;
+}
+.deaf.df-practicing .pr-sample-fill .sample-keys figure {
+  background: var(--paper-2);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.deaf.df-practicing .pr-sample-fill .sample-keys img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.deaf.df-practicing .pr-sample-fill .sample-keys figcaption {
+  margin-top: 0;
+  padding: 2px 4px 3px;
+  font-size: 12px;
+  line-height: 1.25;
+}
+@media (orientation: portrait) {
+  .deaf.df-practicing .pr-dual-stage {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1.68fr);
+    gap: 8px;
+  }
+}

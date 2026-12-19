@@ -2,12 +2,11 @@
 // active learner's overview and the running session; every view is its own chunk, fetched when
 // first opened (Hôm nay comes with the shell, the player is fetched ahead on idle).
 import { Component, Suspense, lazy, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, CircleAlert, SlidersHorizontal, UsersRound } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import type { Snapshot } from "../api";
-import { onIdle, toast } from "../ui";
-import { errText, lget, lpost } from "../learn/api";
+import { onIdle } from "../ui";
+import { errText, lget } from "../learn/api";
 import {
-  Avatar,
   Note,
   Problem,
   Skeleton,
@@ -22,7 +21,6 @@ import {
   type Foreign,
   type Lang,
   type Overview,
-  type Profiles,
   type SessionRequest,
   type SkipKind,
 } from "../learn/common";
@@ -176,7 +174,6 @@ const LearnModule = memo(function LearnModule() {
               </div>
             </div>
             <StudyMode skip={skip} setSkip={setSkip} />
-            <LearnerMenu overview={overview} epoch={epoch} onSwitched={bump} onManage={() => go("people")} />
           </div>
         </header>
 
@@ -189,9 +186,6 @@ const LearnModule = memo(function LearnModule() {
           ))}
         </nav>
 
-        {storage && !storage.saved && (
-          <Note tone="info">Hồ sơ, tiến độ và câu đã lưu sẽ được xoá khi bạn bấm «Phiên mới», tải lại hoặc đóng trang.</Note>
-        )}
         {storage?.recovered && (
           <Note tone="info">
             Tệp tiến độ cũ không đọc được ({storage.recovered.reason}) nên đã được để riêng thành «{storage.recovered.file}». Tiến độ bắt đầu
@@ -251,120 +245,13 @@ function StudyMode({ skip, setSkip }: { skip: SkipKind[]; setSkip: (s: SkipKind[
         popover="auto"
         role="dialog"
         aria-label="Cách học lúc này"
-        onBeforeToggle={(e) => placeUnder(e.currentTarget, btn.current)}
+        onBeforeToggle={(e) => {
+          if (e.newState === "open") placeUnder(e.currentTarget, btn.current);
+        }}
       >
         <h2>Cách học lúc này</h2>
         <p className="lx-pop-lede">Tắt loại bài chưa làm được ở chỗ đang ngồi. Áp dụng cho các buổi học bắt đầu từ bây giờ.</p>
         <SkipSwitches skip={skip} onChange={setSkip} />
-      </div>
-    </>
-  );
-}
-
-/** Who is learning: the active profile, a switch to another one, and the way to manage them. */
-function LearnerMenu({
-  overview,
-  epoch,
-  onSwitched,
-  onManage,
-}: {
-  overview: Overview | null;
-  epoch: number;
-  onSwitched: () => void;
-  onManage: () => void;
-}) {
-  const btn = useRef<HTMLButtonElement>(null);
-  const pop = useRef<HTMLDivElement>(null);
-  const [list, setList] = useState<Profiles | null>(null);
-  const [open, setOpen] = useState(false);
-  const [switching, setSwitching] = useState("");
-
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    lget<Profiles>("/api/learn/profiles").then(
-      (p) => live && setList(p),
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [open, epoch]);
-
-  const activate = async (id: string) => {
-    setSwitching(id);
-    try {
-      setList(await lpost<Profiles>(`/api/learn/profiles/${id}/activate`));
-      pop.current?.hidePopover();
-      onSwitched();
-    } catch (e) {
-      toast(errText(e));
-    } finally {
-      setSwitching("");
-    }
-  };
-
-  const me = overview?.profile;
-  return (
-    <>
-      <button ref={btn} type="button" className="lx-learner" popoverTarget="lx-learner-menu" aria-label={me ? `Người học: ${me.name}. Đổi người học` : "Người học"}>
-        {me ? <Avatar profile={me} size={34} /> : <span className="lx-avatar lx-c0" style={{ width: 34, height: 34 }} aria-hidden />}
-        <span className="lx-learner-text">
-          <strong>{me?.name ?? "…"}</strong>
-          <small>{me ? `Cấp ${me.level.level} · ${me.level.title_vi}` : "Đang mở hồ sơ"}</small>
-        </span>
-        <ChevronDown size={16} aria-hidden />
-      </button>
-      <div
-        ref={pop}
-        id="lx-learner-menu"
-        className="lx-pop lx-pop-people"
-        popover="auto"
-        role="dialog"
-        aria-label="Người học"
-        onBeforeToggle={(e) => {
-          placeUnder(e.currentTarget, btn.current);
-          setOpen(e.newState === "open");
-        }}
-      >
-        <h2>Ai đang học?</h2>
-        {!list ? (
-          // Only while the menu is open: a closed popover holds no "loading" placeholder.
-          open && <Skeleton rows={2} />
-        ) : (
-          <ul className="lx-people-list">
-            {list.profiles.map((p) => (
-              <li key={p.id}>
-                <button type="button" onClick={() => (p.active ? pop.current?.hidePopover() : void activate(p.id))} disabled={!!switching} aria-current={p.active ? "true" : undefined}>
-                  <Avatar profile={p} size={30} />
-                  <span className="lx-learner-text">
-                    <strong>{p.name}</strong>
-                    <small>
-                      Cấp {p.level.level} · {p.xp} XP{p.streak > 0 ? ` · ${p.streak} ngày liền` : ""}
-                    </small>
-                  </span>
-                  {p.active ? <Check size={18} aria-label="đang học" /> : switching === p.id ? <span className="lx-muted">đang đổi…</span> : null}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          type="button"
-          className="btn btn-quiet btn-sm lx-pop-foot"
-          onClick={() => {
-            pop.current?.hidePopover();
-            onManage();
-          }}
-        >
-          <UsersRound size={16} aria-hidden />
-          Thêm, sửa người học và mục tiêu
-        </button>
-        {!overview && (
-          <p className="lx-pop-lede">
-            <CircleAlert size={14} aria-hidden /> Chưa đọc được hồ sơ.
-          </p>
-        )}
       </div>
     </>
   );
