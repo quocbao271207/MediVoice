@@ -1,29 +1,41 @@
 import { useEffect, useRef, useState } from "react";
 import type { Practice } from "../screens/SignPractice";
 import { Dots } from "../ui";
-import { type GuideSign, mountRecording, recordingId } from "./guideDraw.js";
+import { type GuideSign, recordingId } from "./guideDraw.js";
 
 const nfc = (s: string) => s.normalize("NFC");
 
 export function PracticeGuide({ p }: { p: Practice }) {
   const target = p.target;
   const [failed, setFailed] = useState<GuideSign | null>(null);
-  const sample = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-  const hasVideo = !!target && !!recordingId(target) && failed !== target;
+  const id = recordingId(target);
+  const hasVideo = !!target && !!id && failed !== target;
 
   useEffect(() => {
     setFailed(null);
+    setPlaying(false);
   }, [target]);
 
   useEffect(() => {
-    if (!hasVideo || !target || !sample.current) return;
-    const clip = mountRecording(sample.current, target, () => setFailed(target));
-    clip.update(true, false);
+    const v = videoRef.current;
+    if (!hasVideo || !v) return;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void v.play().catch(() => setPlaying(false));
+    }
     return () => {
-      clip.dispose();
+      v.pause();
     };
-  }, [hasVideo, target]);
+  }, [hasVideo, id]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) void v.play().catch(() => setPlaying(false));
+    else v.pause();
+  };
 
   const showTr =
     target?.en && nfc(target.en).toLocaleLowerCase() !== nfc(target.label).toLocaleLowerCase()
@@ -34,7 +46,29 @@ export function PracticeGuide({ p }: { p: Practice }) {
     <section className="panel df-box pr-ref-box" aria-label="Hướng dẫn tập kí VSL">
       {hasVideo ? (
         <div className="pr-ref-media pr-ref-media-full" aria-live="polite">
-          <div key="video" ref={sample} className="sign-sample pr-sample-fill" />
+          <div className="sign-sample pr-sample-fill pr-sample-video-only mirrored">
+            <button
+              type="button"
+              className={playing ? "playing" : undefined}
+              onClick={togglePlay}
+              aria-label={`${playing ? "Tạm dừng" : "Phát"} video mẫu ${target.label}`}
+              title={playing ? "Tạm dừng" : "Phát"}
+            >
+              <video
+                ref={videoRef}
+                key={id}
+                src={`/ki-hieu-vsl/${id}.mp4`}
+                poster={`/ki-hieu-vsl/${id}-1.jpg`}
+                loop
+                muted
+                playsInline
+                autoPlay
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onError={() => setFailed(target)}
+              />
+            </button>
+          </div>
         </div>
       ) : (
         <div className="pr-ref-media booth-steps" aria-live="polite">
