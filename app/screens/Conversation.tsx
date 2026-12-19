@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { AudioLines, FileText, Mic, Siren, Square } from "lucide-react";
-import { LANG_NAME, LANG_VI, ms, post, type Snapshot, type Turn } from "../api";
+import { ArrowLeftRight, AudioLines, FileText, Mic, Siren, Square } from "lucide-react";
+import { LANG_VI, ms, post, type Snapshot, type Turn } from "../api";
 import { micLabel, mtProgressText } from "../runtime";
 import { useUiLang } from "../i18n";
 import { useMeter } from "../live";
@@ -105,24 +105,17 @@ export function ConversationView({
               <span className="conv-count">{history.filter((t) => !!t.translated_text).length} câu đã dịch</span>
             </>
           ) : (
-            <select className="conv-pair" aria-label={en ? "Translation pair" : "Cặp dịch"}
-              value={snap.source_lang + "-" + snap.target_lang} disabled={pairLocked || snap.busy}
-              onChange={e => {
-                const [from, to] = e.currentTarget.value.split("-");
-                const pair = "vi-" + (from === "vi" ? to : from);
-                void act(() => post("/api/translate/pair", { pair, reverse: from !== "vi" }));
-              }}>
-              {snap.pairs.flatMap(p => {
-                const other = p.id.split("-")[1];
-                const languages: Record<string, string> = en
-                  ? { vi: "Vietnamese", en: "English", zh: "Chinese", ko: "Korean" } : LANG_NAME;
-                return [["vi", other], [other, "vi"]].map(([a, b]) => (
-                  <option key={a + b} value={a + "-" + b} disabled={!p.active && !["ready", "loading"].includes(p.status)}>
-                    {languages[a]} → {languages[b]}
-                  </option>
-                ));
-              })}
-            </select>
+            <button
+              type="button"
+              className="btn btn-soft btn-sm conv-dir-btn"
+              disabled={pairLocked || snap.busy}
+              onClick={() => void act(() => post("/api/translate/direction", {}))}
+              aria-label={en ? "Swap translation direction" : "Đổi chiều dịch"}
+              title={en ? "Swap direction" : "Chạm để đổi chiều dịch"}
+            >
+              <span>{en ? (snap.source_lang === "vi" ? "Vietnamese → English" : "English → Vietnamese") : `${LANG_VI[snap.source_lang]} → ${LANG_VI[snap.target_lang]}`}</span>
+              <ArrowLeftRight size={15} aria-hidden />
+            </button>
           )}
         </div>
         <div className="conv-actions" style={{ flexWrap: "wrap" }}>
@@ -140,14 +133,14 @@ export function ConversationView({
             </>
           )}
           <button
-            className={`btn btn-lg ${active ? "btn-stop" : "btn-rec"}`}
-            onClick={onToggle}
-            disabled={batchRunning || (!active && (snap.busy || snap.models.asr === "LOADING" || snap.models.asr === "UNAVAILABLE"))}
+            className={`btn btn-lg ${(active || snap.models.asr === "LOADING") ? "btn-stop" : "btn-rec"}`}
+            onClick={snap.models.asr === "LOADING" && !active ? () => void post("/api/translate/cancel") : onToggle}
+            disabled={batchRunning || (!active && (snap.busy && snap.models.asr !== "LOADING" || snap.models.asr === "UNAVAILABLE"))}
             aria-pressed={active}
             aria-keyshortcuts="F1"
           >
-            {active ? <Square size={18} fill="currentColor" aria-hidden /> : <AudioLines size={20} aria-hidden />}
-            {active ? "Dừng" : micLabel(snap, true)}
+            {(active || snap.models.asr === "LOADING") ? <Square size={18} fill="currentColor" aria-hidden /> : <AudioLines size={20} aria-hidden />}
+            {active ? "Dừng" : snap.models.asr === "LOADING" ? (en ? "Cancel" : "Hủy") : micLabel(snap, true)}
           </button>
         </div>
       </div>
@@ -155,7 +148,7 @@ export function ConversationView({
       <div className="conv-feed" ref={feed} aria-live="polite">
         {history.length === 0 && inflight.every((s) => s.phase === "listening") ? (
           active ? (
-            <ConvListening hearing={snap.recording.active} />
+            <ConvListening hearing={snap.recording.active} liveText={inflight[inflight.length - 1]?.source_text || ""} />
           ) : (
             <ConvIntro />
           )
@@ -206,8 +199,8 @@ export function ConversationView({
         </form>
       )}
       <p className="muted small" style={{ textAlign: "center", margin: "4px 10px 8px" }}>
-        {en ? "Listens in the selected direction. Audio stays on your device. Demo only, not for medical care."
-          : "Nghe theo chiều đã chọn. Không lưu hay gửi âm thanh. Bản thử, không dùng trong khám chữa bệnh."}
+        {en ? "Translation runs on your device. Mic prefers browser speech recognition when online. Demo only."
+          : "Bản dịch chạy trên máy. Micro ưu tiên nhận diện trình duyệt khi có mạng. Bản thử trưng bày."}
       </p>
       {!pinned && history.length > 0 && (
         <button className="btn btn-quiet btn-sm conv-jump" onClick={follow}>
@@ -228,11 +221,12 @@ function ConvIntro() {
 }
 
 /** Listening, no sentence yet: a microphone ring that follows the real input level. */
-function ConvListening({ hearing }: { hearing: boolean }) {
+function ConvListening({ hearing, liveText }: { hearing: boolean; liveText?: string }) {
   return (
     <div className={`conv-listen ${hearing ? "is-hearing" : ""}`}>
       <ListenOrb />
       <strong>{hearing ? "Đang nghe…" : "Sẵn sàng nghe"}</strong>
+      {liveText && <p className="conv-live-interim">{liveText}</p>}
     </div>
   );
 }

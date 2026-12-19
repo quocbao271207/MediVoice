@@ -43,21 +43,31 @@ async function readRuntime(cache, runtime, advance, bgSaves) {
   const baseUrl = new URL('./weights/' + runtime.file, location.href).href;
   const cacheUrl = baseUrl + '?v=' + runtime.sha;
   if (cache) {
-    const cached = await (cache.match(cacheUrl).catch(() => null) || null)
-      || await cache.match(baseUrl).catch(() => null);
+    let matchedUrl = null;
+    let cached = await cache.match(cacheUrl).catch(() => null);
+    if (cached) {
+      matchedUrl = cacheUrl;
+    } else {
+      cached = await cache.match(baseUrl).catch(() => null);
+      if (cached) matchedUrl = baseUrl;
+    }
     if (cached) {
       const data = new Uint8Array(await cached.arrayBuffer());
       if (data.length === runtime.bytes) {
         // Fast path for SHA-keyed cache entry; legacy URL entry is verified once then migrated.
-        if (cached.url === cacheUrl || await digest(data) === runtime.sha) {
-          if (cached.url !== cacheUrl) {
-            bgSaves.push(cache.put(cacheUrl, new Response(data)).catch(() => {}));
+        if (matchedUrl === cacheUrl || await digest(data) === runtime.sha) {
+          if (matchedUrl !== cacheUrl) {
+            bgSaves.push(
+              cache.put(cacheUrl, new Response(data))
+                .then(() => cache.delete(baseUrl).catch(() => {}))
+                .catch(() => {})
+            );
           }
           advance(runtime.bytes);
           return data;
         }
       }
-      await cache.delete(cached.url).catch(() => {});
+      if (matchedUrl) await cache.delete(matchedUrl).catch(() => {});
     }
   }
   const data = await fetchVerified(baseUrl, runtime.bytes, runtime.sha, advance);

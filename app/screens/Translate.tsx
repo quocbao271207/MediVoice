@@ -4,7 +4,9 @@ import {
   ArrowRight,
   AudioLines,
   BookOpenText,
+  Check,
   ChevronDown,
+  Copy,
   FileText,
   Maximize2,
   Mic,
@@ -17,7 +19,7 @@ import {
 } from "lucide-react";
 import { LANG_NAME, LANG_SHORT, LANG_VI, ms, post, type Outcome, type Pair, type Snapshot, type Turn } from "../api";
 import { getMeter, subscribeMeter, type Meter } from "../live";
-import { currentPhrases, micLabel, mtFailure, mtProgressText, preloadMT, setDraft } from "../runtime";
+import { currentPhrases, micLabel, mtFailure, mtProgressText, preloadMT, setDraft, totalPhraseCount } from "../runtime";
 import { useUiLang } from "../i18n";
 import { Dots, SafetyLine, Stamp, act, lazyScreen, openStage } from "../ui";
 import { openSummary, sheetOpen } from "../clinical/bus";
@@ -80,7 +82,7 @@ export function TranslateScreen({
   const swap = useCallback(() => act(() => post("/api/translate/direction", {})), []);
   const escape = () => {
     if (snap.speaking) void act(() => post("/api/translate/stop_audio"));
-    else if (BUSY.has(snap.stage)) void act(() => post("/api/translate/cancel"));
+    else if (BUSY.has(snap.stage) || snap.models.asr === "LOADING") void act(() => post("/api/translate/cancel"));
   };
   const toggleConversation = async () => {
     const stopping = contActive;
@@ -306,7 +308,7 @@ const TxHead = memo(function TxHead({
           </button>
         </div>
 
-        {mode === "longform" && pairs.length > 0 && <PairPick pairs={pairs} locked={pairLocked} />}
+        {mode === "longform" && pairs.length > 1 && <PairPick pairs={pairs} locked={pairLocked} />}
       </div>
     </header>
   );
@@ -400,9 +402,13 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const items = useMemo(() => currentPhrases(snap.source_lang, snap.target_lang), [snap.source_lang, snap.target_lang]);
+  const [showAll, setShowAll] = useState(false);
+  const totalCount = useMemo(() => totalPhraseCount(), []);
+  const popular = useMemo(() => currentPhrases(snap.source_lang, snap.target_lang, false), [snap.source_lang, snap.target_lang]);
+  const allItems = useMemo(() => currentPhrases(snap.source_lang, snap.target_lang, true), [snap.source_lang, snap.target_lang]);
   const term = searchable(query);
-  const matches = open ? items.filter((p) => searchable(p.source + " " + p.target).includes(term)) : [];
+  const pool = term || showAll ? allItems : popular;
+  const matches = open ? pool.filter((p) => searchable(p.source + " " + p.target).includes(term)) : [];
   const title = en ? "Examples" : "Câu mẫu";
   useEffect(() => {
     const close = () => dialog.current?.close();
@@ -411,16 +417,16 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
   }, []);
   return (
     <>
-      <button type="button" className="btn btn-quiet btn-sm" aria-haspopup="dialog" aria-label={title + " (" + items.length + ")"}
+      <button type="button" className="btn btn-quiet btn-sm" aria-haspopup="dialog" aria-label={`${title} (${popular.length})`}
         disabled={snap.busy || snap.continuous.active}
         onClick={() => {
           if (snap.speaking) void post("/api/translate/stop_audio");
           setOpen(true);
           dialog.current?.showModal();
         }}>
-        <BookOpenText size={16} aria-hidden /><span>{title} ({items.length})</span>
+        <BookOpenText size={16} aria-hidden /><span>{title} ({popular.length})</span>
       </button>
-      <dialog ref={dialog} aria-label={title} onClose={() => { setOpen(false); setQuery(""); }}
+      <dialog ref={dialog} aria-label={title} onClose={() => { setOpen(false); setQuery(""); setShowAll(false); }}
         style={{ width: "min(94vw, 550px)", maxWidth: "96vw", padding: 16, border: "1px solid var(--line)",
           borderRadius: "var(--radius-l)", color: "var(--ink)", background: "var(--paper)", margin: "auto" }}>
         <div className="source-top">
@@ -429,11 +435,11 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
             onClick={() => dialog.current?.close()}><X size={20} /></button>
         </div>
         <p className="muted small" style={{ marginBlock: 8 }}>
-          {en ? "Tap an example to translate it. You can also type any sentence in the main input."
-            : "Chạm để dịch câu mẫu. Bạn cũng có thể nhập câu bất kỳ ở màn hình dịch."}
+          {en ? `Tap an example to translate it. Search across all ${totalCount} medical phrases.`
+            : `Chạm để dịch câu mẫu. Ô tìm kiếm tra cứu toàn bộ ${totalCount} cụm từ y tế.`}
         </p>
         <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off"
-          spellCheck={false} placeholder={en ? "Search in either language" : "Tìm bằng một trong hai ngôn ngữ"}
+          spellCheck={false} placeholder={en ? "Search in Vietnamese or English" : "Tìm bằng tiếng Việt hoặc tiếng Anh"}
           aria-label={en ? "Search phrases" : "Tìm câu mẫu"} className="input" style={{ width: "100%", fontSize: 16 }} />
         <div className="phrase-list" style={{ overflowY: "auto", maxHeight: "55dvh", overscrollBehavior: "contain", marginTop: 10 }}>
           {matches.map(({ source, target }) => (
@@ -450,6 +456,18 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
           ))}
           {open && !matches.length && <p role="status">{en ? "No matches." : "Không tìm thấy câu phù hợp."}</p>}
         </div>
+        {!term && allItems.length > popular.length && (
+          <button
+            type="button"
+            className="btn btn-soft btn-sm"
+            style={{ width: "100%", marginTop: 10 }}
+            onClick={() => setShowAll((v) => !v)}
+          >
+            {showAll
+              ? (en ? `Show top ${popular.length}` : `Thu gọn (${popular.length} câu phổ biến)`)
+              : (en ? `Show all (${allItems.length})` : `Xem tất cả (${allItems.length} câu)`)}
+          </button>
+        )}
       </dialog>
     </>
   );
@@ -458,9 +476,10 @@ function PhraseBrowser({ snap }: { snap: Snapshot }) {
 function ModelControl({ snap }: { snap: Snapshot }) {
   const en = useUiLang() === "en";
   const model = snap.mt;
-  if (!model || model.status === "idle" || model.status === "ready") return null;
+  if (!model) return null;
   const direction = LANG_SHORT[snap.source_lang] + " → " + LANG_SHORT[snap.target_lang];
   const retry = en ? "Retry AI" : "Thử lại AI";
+  const downloadLabel = en ? `Download AI (~${model.sizeMB} MB)` : `Tải AI (~${model.sizeMB} MB)`;
   return (
     <div className="mt-control small" key={direction}>
       {model.status === "loading" ? (
@@ -468,6 +487,13 @@ function ModelControl({ snap }: { snap: Snapshot }) {
           <progress aria-label={mtProgressText(model)} value={model.progress} max={1} />
           <span>{mtProgressText(model)}</span>
         </>
+      ) : model.status === "ready" ? (
+        <span className="mt-ready">{en ? "AI ready" : "AI sẵn sàng"}</span>
+      ) : model.status === "idle" ? (
+        <button type="button" className="btn btn-quiet btn-sm" title={downloadLabel} aria-label={downloadLabel}
+          disabled={snap.busy} onClick={() => void act(preloadMT)}>
+          {downloadLabel}
+        </button>
       ) : (
         <button type="button" className="btn btn-quiet btn-sm" title={retry + " · " + direction} aria-label={retry + " · " + direction}
           disabled={snap.busy} onClick={() => void act(preloadMT)}>
@@ -518,18 +544,20 @@ function SingleLive({
               <label className="field-label" htmlFor="src-text">
                 {LANG_VI[src]}
               </label>
-              <PhraseBrowser snap={snap} />
-              {draft.length > 0 && !recording && !working && (
-                <button
-                  type="button"
-                  className="source-clear"
-                  onClick={() => setDraft("")}
-                  aria-label="Xóa nội dung"
-                  title="Xóa"
-                >
-                  <X size={16} aria-hidden />
-                </button>
-              )}
+              <div className="source-top-actions">
+                {draft.length > 0 && !recording && !working && (
+                  <button
+                    type="button"
+                    className="source-clear"
+                    onClick={() => setDraft("")}
+                    aria-label="Xóa nội dung"
+                    title="Xóa"
+                  >
+                    <X size={16} aria-hidden />
+                  </button>
+                )}
+                <PhraseBrowser snap={snap} />
+              </div>
             </div>
             <textarea
               id="src-text"
@@ -587,13 +615,17 @@ function SingleLive({
 
         <RecordDock
           recording={recording}
-          busy={working}
+          busy={working || snap.models.asr === "LOADING"}
           maxS={snap.recording.max_s}
           label={micLabel(snap)}
-          onRecord={working ? () => void post("/api/translate/cancel") : onRecord}
+          onRecord={(working || snap.models.asr === "LOADING") ? () => void post("/api/translate/cancel") : onRecord}
           quiet={pendingText}
-          disabled={disabled || (!working && (snap.models.asr === "LOADING" || snap.models.asr === "UNAVAILABLE"))}
+          disabled={disabled || (!working && snap.models.asr === "UNAVAILABLE")}
         />
+        <p className="muted small tx-disclaimer" style={{ textAlign: "center", margin: "4px 8px 0" }}>
+          {en ? "Limited demo for exhibition only — not for clinical use."
+            : "Bản thử trưng bày · Không thay thế phiên dịch viên y tế hay chẩn đoán lâm sàng."}
+        </p>
       </section>
 
       <SessionAside history={history} />
@@ -675,6 +707,30 @@ const TranslationCard = memo(function TranslationCard({
   recording: boolean;
 }) {
   const en = useUiLang() === "en";
+  const [copied, setCopied] = useState(false);
+  const copyTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
+  const handleCopy = async () => {
+    if (!o?.translated_text) return;
+    try {
+      await navigator.clipboard.writeText(o.translated_text);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = o.translated_text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    setCopied(true);
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => setCopied(false), 1800);
+  };
+  const hasSafetyMismatch = !!o?.codes?.includes("SAFETY_MISMATCH");
+
   let body: React.ReactNode;
   if (working) {
     body = (
@@ -706,12 +762,21 @@ const TranslationCard = memo(function TranslationCard({
   } else {
     body = (
       <>
-        <p className={`tgt-text ${tgt === "zh" || tgt === "ko" ? "cjk" : ""}`} lang={tgt}>
+        <p className="tgt-text" lang={tgt}>
           {o.translated_text}
         </p>
-        {o.engine === "phrase" ? (
+        {o.engine === "phrase" && !hasSafetyMismatch ? (
           <span className="chip chip-info">{en ? "Phrasebook" : "Kho câu mẫu"}</span>
-        ) : <SafetyLine kind="advisory" reasons={o.reasons} />}
+        ) : hasSafetyMismatch ? (
+          <div className="safety safety-danger" role="alert">
+            <span>
+              <strong>{en ? "Safety check warning:" : "Cảnh báo an toàn:"}</strong>{" "}
+              {o.reasons.join(" · ")}
+            </span>
+          </div>
+        ) : (
+          <SafetyLine kind="advisory" reasons={o.reasons} />
+        )}
         <EmergencyNote e={o.emergency} />
       </>
     );
@@ -719,11 +784,26 @@ const TranslationCard = memo(function TranslationCard({
 
   const canPlay = !!o && (o.kind === "ok" || o.kind === "advisory") && o.is_current && !working;
   return (
-    <div className={`target-card ${o?.kind === "advisory" && !working ? "is-advisory" : ""} ${o?.kind === "blocked" && !working ? "is-blocked" : ""}`}>
+    <div className={`target-card ${hasSafetyMismatch && !working ? "is-safety-danger" : ""} ${o?.kind === "advisory" && !working ? "is-advisory" : ""} ${o?.kind === "blocked" && !working ? "is-blocked" : ""}`}>
       <div className="target-top">
         <span className="field-label">{LANG_VI[tgt]}</span>
         {canPlay && (
           <div className="target-actions">
+            <span className="copy-wrap">
+              <button
+                type="button"
+                className={`btn btn-ghost btn-sm copy-btn${copied ? " is-copied" : ""}`}
+                onClick={() => void handleCopy()}
+                aria-label={en ? "Copy translation" : "Sao chép bản dịch"}
+                title={en ? "Copy" : "Sao chép"}
+              >
+                {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
+                <span>{copied ? (en ? "Copied" : "Đã chép") : (en ? "Copy" : "Chép")}</span>
+              </button>
+              <span className="copy-tip" role="status" aria-live="polite">
+                {copied ? (en ? "Copied\u00A0" : "Đã sao chép\u00A0") : ""}
+              </span>
+            </span>
             <SaveTurn key={o!.request_id} requestId={o!.request_id} />
             {playing ? (
               <>
@@ -744,14 +824,26 @@ const TranslationCard = memo(function TranslationCard({
                   <Square size={13} fill="currentColor" aria-hidden /> Dừng
                 </button>
               </>
-            ) : o!.needs_confirm ? (
-              <button className="btn btn-primary btn-sm" onClick={() => act(() => post("/api/translate/confirm"))}>
-                <Volume2 size={16} aria-hidden /> Phát
-              </button>
             ) : (
-              <button className="btn btn-quiet btn-sm" onClick={() => act(() => post("/api/translate/replay"))}>
-                <Play size={15} aria-hidden /> Phát lại
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-quiet btn-sm"
+                  title={en ? "Play at 0.75× speed" : "Đọc chậm 0.75×"}
+                  onClick={() => act(() => post("/api/translate/replay", { slow: true }))}
+                >
+                  {en ? "0.75×" : "Chậm"}
+                </button>
+                {o!.needs_confirm ? (
+                  <button className="btn btn-primary btn-sm" onClick={() => act(() => post("/api/translate/confirm"))}>
+                    <Volume2 size={16} aria-hidden /> Phát
+                  </button>
+                ) : (
+                  <button className="btn btn-quiet btn-sm" onClick={() => act(() => post("/api/translate/replay"))}>
+                    <Play size={15} aria-hidden /> Phát lại
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}

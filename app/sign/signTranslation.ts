@@ -9,7 +9,7 @@ export function signTranslation(items: Token[], pack: string, out: Lang, target:
   if (items.length !== 1 || item.kind !== "sign") return null;
   const known = CONCEPT[item.concept]?.m[out];
   if (known) return known;
-  if ((out !== "vi" && out !== "en") || (pack !== "vsl" && pack !== "asl") || !item.concept.startsWith("g:")) return null;
+  if ((out !== "vi" && out !== "en") || pack !== "vsl" || !item.concept.startsWith("g:")) return null;
   const label = item.concept.slice(2).normalize("NFC");
-  return guides[pack].find(row => row.label.normalize("NFC") === label)?.[out] || null;
+  return guides.vsl.find(row => row.label.normalize("NFC") === label)?.[out] || null;
 }

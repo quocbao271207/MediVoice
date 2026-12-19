@@ -1,8 +1,47 @@
-# MediVoice Edge · Web QR tại quầy
+# MediVoice Edge · Web QR (Bản gọn Việt ⇄ Anh & VSL)
 
-[Trang quầy](https://medivoice-edge.vercel.app/) · [Thử camera kí hiệu](https://medivoice-edge.vercel.app/app/?lang=vi#/ki-hieu) · [QR trang quầy](qr/MediVoice-QR.png) · [Bảng A5](qr/MediVoice-QR-A5.pdf)
+[Trang quầy](https://medivoice-edge.vercel.app/) · [Màn Kí hiệu VSL](https://medivoice-edge.vercel.app/app/?lang=vi#/ki-hieu) · [QR trang quầy](qr/MediVoice-QR.png) · [Bảng A5](qr/MediVoice-QR-A5.pdf)
 
-Nhánh `codex/web-qr` chứa toàn bộ trang quầy, phim FINAL v2, mô hình chạy trong trình duyệt và công cụ dựng. Web giữ giao diện v2.1.1 đang dùng tại quầy. [Nhánh main](https://github.com/quocbao271207/MediVoice/tree/main) quản lý ứng dụng cài đặt đa nền tảng.
+Nhánh `feat/web-qr-vi-en-v2` (tách từ `codex/web-qr`) tối ưu web tĩnh 0 đồng trên Vercel Hobby:
+- **1 cặp dịch hai chiều duy nhất `Việt ⇄ Anh`** (đã gỡ toàn bộ trọng số Trung/Hàn, giảm hơn 145 MB dung lượng).
+- **Kí hiệu khóa về `VSL` (131 nhãn)**, đầu ra chỉ **`Việt | Anh`** (đã gỡ `asl_basic.onnx`/`.json`).
+- **3 tab gọn nhẹ:** `Dịch` · `Kí hiệu` · `Học` (đã bỏ `Sức khỏe · Trạm Xa` và `Cài đặt`), chuyển ngôn ngữ giao diện `VI | EN` ngay trên header.
+- **Học câu cơ bản:** chỉ **English & Vietnamese**, ẩn bộ chọn ngôn ngữ nghĩa 3 thứ tiếng.
+- **Safety Guard client-side** (`app/safetyGuard.ts` + `app/drugLexicon.ts`): chuẩn hóa tên thuốc ASR và kiểm tra số, đơn vị, phủ định, thời điểm uống thuốc (trước/sau ăn, sáng/tối), và tên thuốc.
+- **Popup góp ý song ngữ** (`public/feedback.js` + `public/feedback.css` + `public/feedback-config.js`):
+  - Trang đầu `/`: mở khi bấm nút **Góp ý** (không tự bật).
+  - Trang xem demo `/#demo`: **không** tự bật trong lúc xem; chỉ tự mở sau khi `<video>` chạy xong (`ended`).
+  - Trong ứng dụng `/app/`: tự bật sau **60 giây** (hoãn 10 s nếu tab ẩn, đang mở dialog khác hoặc đang ghi âm/dịch/bật camera). Có **Bỏ qua** và **Hiện lại sau 5 phút**.
+  - 3 câu hỏi: thanh kéo sao nửa sao có phản ứng vui, ô cải thiện có chip nhanh + **nút mic đọc thành chữ**, ô nhắn nhủ đội thi, nút gửi gradient kèm hiệu ứng confetti.
+
+## Xuất dữ liệu góp ý (`?feedback=export`)
+
+Mặc định góp ý lưu trong `localStorage` (`mv.feedback.items`). Mở **`/?feedback=export`** hoặc **`/app/?feedback=export`** để xem, tải **CSV (UTF-8 BOM cho Excel)**, **JSON**, hoặc xoá toàn bộ.
+
+Để thu thập góp ý tập trung về Google Sheets, tạo Google Apps Script Web App (`doPost`) và dán URL vào `public/feedback-config.js`:
+
+```js
+// public/feedback-config.js
+window.MEDIVOICE_FEEDBACK_CONFIG = {
+  webhookUrl: 'https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec',
+  autoDelayMs: 60_000,
+  snoozeMs: 5 * 60_000,
+};
+```
+
+```js
+// Mẫu Google Apps Script (Extensions → Apps Script → Deploy → Web app, Execute as: Me, Access: Anyone)
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const d = JSON.parse(e.postData.contents);
+  sheet.appendRow([d.timestamp, d.source, d.reason, d.lang, d.rating, (d.tags || []).join('; '), d.improvements, d.note, d.route]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}
+```
+
+*(Lưu ý: `vercel.json` đã mở `connect-src` cho `https://script.google.com` và `https://script.googleusercontent.com`. Nếu dùng Formspree thay cho Google Apps Script, hãy thêm `https://formspree.io` vào `connect-src` trong `vercel.json`.)*
+
+---
 
 ## Chạy trên máy
 

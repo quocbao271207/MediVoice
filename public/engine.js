@@ -3,14 +3,26 @@ import { translateWithModel, mtState } from './mt/client.js';
 export { prepareMT, subscribeMT, mtState } from './mt/client.js';
 export { pairs };
 
-const locale = { vi: 'vi-VN', en: 'en-US', zh: 'zh-CN', ko: 'ko-KR' };
-const directions = { vi: 'en', en: 'vi', zh: 'vi', ko: 'vi' };
+const locale = { vi: 'vi-VN', en: 'en-US' };
+const directions = { vi: 'en', en: 'vi' };
 const models = { vi: 'vi-04', en: 'en-015' };
 const nativeMic = new Set();
 let micEngine;
 let active;
 let output;
 let voicePack;
+let cachedPerm = 'unknown';
+
+function initMicPerm() {
+  try {
+    navigator.permissions?.query?.({ name: 'microphone' })?.then(status => {
+      if (!status) return;
+      cachedPerm = status.state || 'unknown';
+      status.onchange = () => { cachedPerm = status.state || 'unknown'; };
+    }).catch(() => {});
+  } catch {}
+}
+initMicPerm();
 
 // Only accept the whole utterance. Keep accents, numbers, negations and signs.
 function key(value) {
@@ -28,21 +40,19 @@ const dictionary = new Map();
 export function registerPhrasebook(entries) {
   book = entries;
   dictionary.clear();
-  for (const lang of ['en', 'ko', 'zh']) {
-    for (const [from, to] of [['vi', lang], [lang, 'vi']]) {
-      for (const entry of book) {
-        if (!entry[from] || !entry[to]) continue;
-        const id = from + ':' + to + ':' + key(entry[from]);
-        // Ambiguous entries must not auto-select an arbitrary translation.
-        if (dictionary.has(id) && dictionary.get(id) !== entry[to]) dictionary.set(id, null);
-        else dictionary.set(id, entry[to]);
-      }
+  for (const [from, to] of [['vi', 'en'], ['en', 'vi']]) {
+    for (const entry of book) {
+      if (!entry[from] || !entry[to]) continue;
+      const id = from + ':' + to + ':' + key(entry[from]);
+      // Ambiguous entries must not auto-select an arbitrary translation.
+      if (dictionary.has(id) && dictionary.get(id) !== entry[to]) dictionary.set(id, null);
+      else dictionary.set(id, entry[to]);
     }
   }
 }
 
-export function getPairs(lang) {
-  return lang === 'zh' || lang === 'ko' ? book : pairs;
+export function getPairs() {
+  return pairs;
 }
 
 export async function translate(value, from, target = directions[from]) {
@@ -304,6 +314,26 @@ export async function speak(value, lang, slow = false) {
 
 const recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
 
+export function hasLocalVoice(lang) {
+  const base = (lang || '').toLowerCase();
+  const exact = (locale[base] || '').toLowerCase();
+  if (!exact) return false;
+  return refreshVoices().some(v => {
+    const vl = (v.lang || '').toLowerCase().replace('_', '-');
+    return vl === exact || vl.split('-')[0] === base;
+  });
+}
+
+export function getSpeechSource(lang) {
+  if (!globalThis.isSecureContext || !locale[lang]) return 'none';
+  if (recognition) return 'browser';
+  if (models[lang] && globalThis.WebAssembly && globalThis.AudioWorkletNode &&
+    globalThis.Worker && globalThis.AudioContext && navigator.mediaDevices?.getUserMedia) {
+    return 'vosk';
+  }
+  return 'none';
+}
+
 export async function canListen(lang) {
   if (!globalThis.isSecureContext || !locale[lang]) return false;
   if (recognition) {
@@ -327,16 +357,8 @@ export async function prepareMic(lang) {
   await micEngine.prepare(lang, new URL('./asr/' + models[lang] + '.tar.gz', import.meta.url).href);
 }
 
-async function micPermissionState() {
-  try {
-    const status = await navigator.permissions?.query?.({ name: 'microphone' });
-    return status?.state || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
-
-// Merge speech chunks safely without Android Chrome's cumulative duplication bug.
+// Merge speech chunks safely without Android Chrome's cumulative duplication bug,
+// while preserving legitimately repeated words ("đau đau", "no no").
 function appendSpeechChunk(acc, piece) {
   const clean = (piece || '').trim();
   if (!clean) return acc;
@@ -345,7 +367,6 @@ function appendSpeechChunk(acc, piece) {
   const b = clean.toLowerCase();
   if (b === a) return acc;
   if (b.startsWith(a)) return clean;
-  if (a.endsWith(b)) return acc;
   return acc + ' ' + clean;
 }
 
@@ -366,14 +387,14 @@ function listenNative(lang, signal, onStart, knownGranted = false, onInterim) {
     let captureTimer = null;
     let finalSettleTimer = null;
     let stopFlushTimer = null;
-    // Safety timeout only if the browser permission dialog is ignored forever.
+    // Safety timeout if the browser permission dialog is ignored.
     let permTimer = setTimeout(() => {
       if (!started) {
         const err = new Error('not-allowed');
         err.code = 'not-allowed';
         finish('', err);
       }
-    }, 60000);
+    }, 30000);
 
     const markStarted = () => {
       if (started || settled) return;
@@ -416,7 +437,7 @@ function listenNative(lang, signal, onStart, knownGranted = false, onInterim) {
     recognizer.onspeechstart = markStarted;
     recognizer.onstart = () => {
       if (knownGranted) markStarted();
-      else startFallbackTimer = setTimeout(markStarted, 150);
+      else startFallbackTimer = setTimeout(markStarted, 250);
     };
 
     recognizer.onresult = event => {
@@ -428,12 +449,12 @@ function listenNative(lang, signal, onStart, knownGranted = false, onInterim) {
         const alt = res[0];
         const part = alt?.transcript || '';
         // Android Chrome sometimes emits interim chunks with isFinal=true and confidence=0.
-        const trulyFinal = res.isFinal && (alt?.confidence === undefined || alt.confidence > 0 || !interimText);
+        const trulyFinal = res.isFinal && (alt?.confidence === undefined || alt.confidence > 0);
         if (trulyFinal) finalText = appendSpeechChunk(finalText, part);
         else interimText = appendSpeechChunk(interimText, part);
       }
-      if (finalText) bestFinal = appendSpeechChunk(bestFinal, finalText);
-      bestTranscript = appendSpeechChunk(bestFinal, interimText);
+      bestFinal = finalText;
+      bestTranscript = appendSpeechChunk(finalText, interimText);
       if (bestTranscript) {
         try { onInterim?.(bestTranscript); } catch {}
       }
@@ -472,8 +493,8 @@ function listenNative(lang, signal, onStart, knownGranted = false, onInterim) {
 
 export async function listen(lang, onStart, onInterim, onFallback) {
   const signal = startAudio();
-  const perm = await micPermissionState();
-  signal.throwIfAborted();
+  // Use cached permission state synchronously so iOS Safari preserves the tap gesture for recognizer.start().
+  const perm = cachedPerm;
   if (perm === 'denied') {
     const err = new Error('not-allowed');
     err.code = 'not-allowed';

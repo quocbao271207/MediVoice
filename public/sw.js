@@ -1,9 +1,10 @@
 // Keep the small booth UI usable on a return visit if the venue Wi-Fi drops.
 // Only static files and explicit model versions are eligible. Never cache user input or videos.
 const prefix = 'medivoice-booth-';
-const name = prefix + '2.1.1-web-mobile-ui-3';
+const name = prefix + '2.2.0-vi-en-vsl-1';
 const shell = [
   '/', '/index.html', '/app.js', '/engine.js', '/phrases.js', '/style.css', '/signal.svg',
+  '/webview-banner.js', '/feedback.js', '/feedback.css', '/feedback-config.js',
   '/assets/logo.svg', '/assets/medibot.png', '/assets/icon.png',
   '/app/favicon.svg', '/app/manifest.webmanifest', '/app/vivi.svg',
   '/mt/client.js', '/mt/worker.js', '/mt/catalog.js', '/mt/fzstd.js',
@@ -28,7 +29,7 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(name).then(cache => cache.addAll(shell)));
+  event.waitUntil(caches.open(name).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -46,9 +47,9 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== location.origin || request.headers.has('range')) return;
   const path = /^\/app(?:\/|\/index\.html)?$/.test(url.pathname) ? '/app/' : url.pathname;
   const asset = assetPattern.test(path);
-  const sign = /^\/api\/sign\/assets\/(?:model\/(?:a|v)sl_basic\.(?:onnx|json)|(?:hand_landmarker|pose_landmarker_lite)\.task|wasm\/vision_wasm_internal\.(?:wasm|js)|ort\/ort-wasm-simd-threaded\.(?:mjs|wasm))$/.test(path);
+  const sign = /^\/api\/sign\/assets\/(?:model\/vsl_basic\.(?:onnx|json)|(?:hand_landmarker|pose_landmarker_lite)\.task|wasm\/vision_wasm_internal\.(?:wasm|js)|ort\/ort-wasm-simd-threaded\.(?:mjs|wasm))$/.test(path);
   if (url.search && !(sign && /^\?v=[a-f0-9]{16}$/.test(url.search)) &&
-      !((path === '/' || path === '/app/') && /^\?lang=(vi|en|zh|ko)$/.test(url.search))) return;
+      !((path === '/' || path === '/app/') && /^\?lang=(vi|en)$/.test(url.search))) return;
   if (!asset && !sign && ![...shell, ...optional, '/app/'].includes(path)) return;
   event.respondWith((async () => {
     const cache = await caches.open(name);

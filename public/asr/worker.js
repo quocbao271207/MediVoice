@@ -419,7 +419,7 @@ var worker_code = (function (exports) {
                         this.logger.warn(`Recognizer (id: ${recognizer.id}) could not be removed. Ignoring as we are terminating.`);
                     }
                 }
-                this.model.delete();
+                try { this.model?.delete(); } catch {}
                 close();
             });
         }

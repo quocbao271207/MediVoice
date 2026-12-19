@@ -1,5 +1,5 @@
-// v2.1.1 has one fixed output order and one weight file for each spoken language.
-// A local file follows the same checks as a download and never leaves the tab.
+// VSL-only model loader for the QR web edition.
+// Weights stay on-device and are verified via SHA-256 before running ONNX Runtime WASM.
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./lexicon.ts";
 import { type ModelMeta, NeuralRecognizer } from "./neural.ts";
@@ -11,11 +11,6 @@ const releases = {
     weights: "b3a8b37314dd3770ae25ae673db288177a8ee71c33d457cd96396ac7a40337e5",
     order: "d1c90d0b94a90002043b4a0e736bb8bfd267f9891368ae33f3eddf318de784d4",
   },
-  asl_basic: {
-    lang: "en", labels: 157, bytes: 4555449,
-    weights: "4f1b0f474d0019895bd10a42053e353370a5f58e8de5600d333b57303d702572",
-    order: "26dfd29a0ccbee207f8a29c052ac05047c672144bf6fbed6f2eaa804417eb3b4",
-  },
 } as const;
 export type SignModelId = keyof typeof releases;
 type WebMeta = ModelMeta & { available?: boolean };
@@ -23,8 +18,7 @@ export class SignModelError extends Error {}
 
 export function signModelId(pack: string): SignModelId {
   if (pack === "vsl") return "vsl_basic";
-  if (pack === "asl") return "asl_basic";
-  throw new Error("Không hỗ trợ ngôn ngữ kí hiệu này.");
+  throw new Error("Bản web chỉ hỗ trợ ngôn ngữ kí hiệu Việt Nam (VSL).");
 }
 
 const listeners = new Set<() => void>();
@@ -59,7 +53,6 @@ async function readMeta(id: SignModelId): Promise<WebMeta | null> {
   return order === expected.order ? meta : null;
 }
 
-// Only small label files are needed to browse the vocabulary or open Settings.
 export function modelMeta(id: SignModelId): Promise<WebMeta | null> {
   let pending = metadata.get(id);
   if (!pending) {
@@ -80,20 +73,20 @@ export async function availableModels(): Promise<SignModelId[]> {
 
 async function createRecognizer(id: SignModelId, file?: File): Promise<NeuralRecognizer> {
   const meta = await modelMeta(id);
-  if (!meta) throw new SignModelError("Không đọc được bộ nhãn v2.1.1. Kiểm tra kết nối và thử lại.");
+  if (!meta) throw new SignModelError("Không đọc được bộ nhãn VSL. Kiểm tra kết nối và thử lại.");
   const expected = releases[id];
-  const mismatch = `Cần đúng tệp ${id}.onnx trong models/sign của bản cài v2.1.1.`;
+  const mismatch = `Cần đúng tệp ${id}.onnx trong bản cài MediVoice.`;
   let bytes: ArrayBuffer;
   if (file) {
     if (file.size !== expected.bytes) throw new SignModelError(mismatch);
     bytes = await file.arrayBuffer();
   } else {
-    const missing = `Web chưa có mô hình ${id}. Chọn tệp từ bản cài để dùng trên máy này.`;
+    const missing = `Web chưa có mô hình ${id}.`;
     if (meta.available === false) throw new SignModelError(missing);
     const r = await fetch(`${BASE}/model/${id}.onnx?v=${meta.sha}`, { credentials: "omit" });
     if (!r.ok) {
       if (r.status === 404) meta.available = false;
-      throw new SignModelError(r.status === 404 ? missing : "Không tải được mô hình kí hiệu. Hãy thử lại.");
+      throw new SignModelError(r.status === 404 ? missing : "Không tải được mô hình VSL. Hãy thử lại.");
     }
     bytes = await r.arrayBuffer();
   }

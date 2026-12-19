@@ -1,10 +1,10 @@
 import { packs, runtime } from './catalog.js';
 
-const cacheName = 'medivoice-mt-v3-1';
+const cacheName = 'medivoice-mt-v4-vien';
 const subscribers = new Set();
 const stored = new Set();
 const errors = new Map();
-const supported = ['vi', 'en', 'zh', 'ko'];
+const supported = ['vi', 'en'];
 const notify = () => subscribers.forEach(listener => listener());
 const label = (vi, en) => globalThis.document?.documentElement.lang === 'en' ? en : vi;
 let active;
@@ -13,13 +13,19 @@ let generation = 0;
 
 export function routeFor(from, to) {
   if (from === to || !supported.includes(from) || !supported.includes(to)) return [];
-  const tag = lang => lang === 'zh' ? 'zh-Hans' : lang;
-  const step = (src, dst) => ({ from: tag(src), to: tag(dst), files: packs[src + '-' + dst] });
-  return from === 'en' || to === 'en' ? [step(from, to)] : [step(from, 'en'), step('en', to)];
+  const step = (src, dst) => ({ from: src, to: dst, files: packs[src + '-' + dst] });
+  return [step(from, to)];
 }
 
 async function findCached() {
   try {
+    if (globalThis.caches?.keys) {
+      for (const key of await globalThis.caches.keys()) {
+        if (key.startsWith('medivoice-mt-') && key !== cacheName) {
+          await globalThis.caches.delete(key).catch(() => {});
+        }
+      }
+    }
     const cache = await globalThis.caches?.open(cacheName);
     if (!cache) return;
     for (const request of await cache.keys()) stored.add(new URL(request.url).pathname.split('/').pop());

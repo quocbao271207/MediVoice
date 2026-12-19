@@ -10,25 +10,25 @@ import { routeFor } from '../public/mt/client.js';
 const read = name => readFileSync(new URL('../public/mt/' + name, import.meta.url));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const built = existsSync(new URL('../public/mt/weights/' + runtime.file, import.meta.url));
-const builtOnly = { skip: built ? false : 'Run npm run bundle to materialize the model files' };
+const builtOnly = { skip: built ? false : 'Run node tools/build-app.mjs to materialize model files' };
 
-test('direct English routes and two-stage Chinese and Korean routes', () => {
+test('direct VI⇄EN routes only; ZH and KO return empty', () => {
   assert.deepEqual(routeFor('vi', 'vi'), []);
   assert.deepEqual(routeFor('vi', 'xx'), []);
-  for (const target of ['en', 'ko', 'zh']) {
-    for (const [from, to] of [['vi', target], [target, 'vi']]) {
-      const steps = routeFor(from, to);
-      assert.equal(steps.length, target === 'en' ? 1 : 2);
-      if (steps.length === 2) assert.equal(steps[0].to, steps[1].from);
-      for (const step of steps) {
-        const types = step.files.map(f => f.type).sort().join(',');
-        assert.ok(['lex,model,vocab', 'lex,model,srcvocab,trgvocab'].includes(types));
-      }
-    }
+  assert.deepEqual(routeFor('vi', 'zh'), []);
+  assert.deepEqual(routeFor('vi', 'ko'), []);
+  assert.deepEqual(routeFor('zh', 'en'), []);
+  assert.deepEqual(routeFor('ko', 'vi'), []);
+  assert.deepEqual(Object.keys(packs).sort(), ['en-vi', 'vi-en']);
+  for (const [from, to] of [['vi', 'en'], ['en', 'vi']]) {
+    const steps = routeFor(from, to);
+    assert.equal(steps.length, 1);
+    const types = steps[0].files.map(f => f.type).sort().join(',');
+    assert.equal(types, 'lex,model,vocab');
   }
 });
 
-test('every packed file and decoded buffer matches the pinned release', builtOnly, () => {
+test('every packed VI/EN file and decoded buffer matches pinned release', builtOnly, () => {
   assert.equal(digest(read('weights/' + runtime.file)), runtime.sha);
   for (const part of Object.values(packs).flat()) {
     const bytes = read('weights/' + part.file);
@@ -38,7 +38,7 @@ test('every packed file and decoded buffer matches the pinned release', builtOnl
   }
 });
 
-test('real WASM inference on an unseen Vietnamese sentence, without a browser translator', builtOnly, async () => {
+test('real WASM inference for both vi-en and en-vi directions', builtOnly, async () => {
   const context = {
     self: { location: { href: 'http://localhost/' } }, importScripts() {}, console,
     performance, WebAssembly, TextEncoder, TextDecoder, queueMicrotask, setTimeout, clearTimeout,
@@ -46,10 +46,19 @@ test('real WASM inference on an unseen Vietnamese sentence, without a browser tr
   };
   const code = read('bergamot-translator.js') + '\n' + read('bergamot-runtime.js') + '\ncreateBergamot;';
   const create = runInNewContext(code, context);
-  const pack = { from: 'vi', to: 'en' };
+
+  const viEnPack = { from: 'vi', to: 'en' };
   for (const part of packs['vi-en']) {
-    pack[part.type] = decompress(read('weights/' + part.file), new Uint8Array(part.unpacked));
+    viEnPack[part.type] = decompress(read('weights/' + part.file), new Uint8Array(part.unpacked));
   }
-  const translate = await create(read('weights/' + runtime.file), [pack]);
-  assert.match(translate('Tôi để quên chiếc ô màu xanh trên xe buýt sáng nay.'), /umbrella.*bus/i);
+  const viToEn = await create(read('weights/' + runtime.file), [viEnPack]);
+  assert.match(viToEn('Tôi để quên chiếc ô màu xanh trên xe buýt sáng nay.'), /umbrella.*bus/i);
+
+  const enViPack = { from: 'en', to: 'vi' };
+  for (const part of packs['en-vi']) {
+    enViPack[part.type] = decompress(read('weights/' + part.file), new Uint8Array(part.unpacked));
+  }
+  const enToVi = await create(read('weights/' + runtime.file), [enViPack]);
+  const out = enToVi('Take two tablets after meals.');
+  assert.ok(out.length > 0);
 });

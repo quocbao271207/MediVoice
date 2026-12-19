@@ -1,4 +1,4 @@
-MediVoice Edge v2.1.1 — Web
+MediVoice Edge · Web (VI ⇄ EN & VSL)
 
 MediaPipe Tasks Vision 1.2.3, Hand Landmarker and Pose Landmarker Lite float16 v1. Copyright Google LLC. Apache-2.0.
 

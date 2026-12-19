@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5faff">
   <title>MediVoice Edge · Phiên dịch y tế Việt – Anh</title>
-  <meta name="description" content="Xem video 2 phút hoặc thử MediVoice Edge v2.1.1 cùng MediBot ngay trên thiết bị của bạn.">
+  <meta name="description" content="Xem video 2 phút hoặc thử MediVoice Edge phiên bản Việt – Anh & VSL ngay trên thiết bị của bạn.">
   <link rel="icon" href="./assets/icon.png">
   <link rel="apple-touch-icon" href="./assets/icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./feedback.css">
+  <script src="./feedback-config.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -19,6 +21,10 @@
       <circle cx="12" cy="12" r="9.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor" stroke-width="1.4"/>
     </symbol>
     <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5.5v6C3.5 17 9 21 12 22c3-1 8.5-5 8.5-10.5v-6ZM8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L4 21l1.5-4.5A8.5 8.5 0 1 1 21 12Z"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V21M9 21h6"/></symbol>
+    <symbol id="hand" viewBox="0 0 24 24"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v4M15 9V4a1.5 1.5 0 0 0-3 0v6M12 10V5.5a1.5 1.5 0 0 0-3 0V13l-2.4-2.4a1.6 1.6 0 0 0-2.3 2.2l4.8 5.2A5 5 0 0 0 12.8 20H15a5 5 0 0 0 5-5v-4a1.5 1.5 0 0 0-3 0"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5Zm0 0V19M8 8h8M8 12h6"/></symbol>
   </svg>
 
   <header class="masthead wrap">
@@ -26,9 +32,15 @@
       <img src="./assets/logo.svg" alt="" width="40" height="40">
       <span>MediVoice <strong>Edge</strong></span>
     </a>
-    <div class="locale" role="group" aria-label="Ngôn ngữ / Language">
-      <button lang="vi" aria-label="Tiếng Việt" aria-pressed="true">VI</button>
-      <button lang="en" aria-label="English" aria-pressed="false">EN</button>
+    <div class="masthead-actions">
+      <button type="button" class="fb-cta" data-feedback>
+        <svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+        <span data-i18n="feedback">Góp ý</span>
+      </button>
+      <div class="locale" role="group" aria-label="Ngôn ngữ / Language">
+        <button type="button" lang="vi" aria-label="Tiếng Việt" aria-pressed="true">VI</button>
+        <button type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
 
@@ -44,6 +56,7 @@
         <span class="bubble" lang="en">Hello!</span>
       </div>
       <div class="intro">
+        <span class="edition-badge" data-i18n="badge">Bản gọn nhẹ · Việt ⇄ Anh · VSL</span>
         <h1 tabindex="-1">
           <span data-i18n="heading">Phiên dịch y tế</span>
           <span class="language-pair">
@@ -52,14 +65,28 @@
             <span data-i18n="eng">Anh</span>
           </span>
         </h1>
-        <p data-i18n="intro">Cùng MediBot thử dịch hai chiều với tiếng Anh, Trung hoặc Hàn ngay trên máy bạn.</p>
+        <p data-i18n="intro">Cùng MediBot dịch hai chiều Việt – Anh, nhận diện kí hiệu VSL và học cụm từ y tế ngay trên thiết bị.</p>
         <div class="actions">
           <a class="button primary" data-try href="/app/">
             <span data-i18n="try">Thử bản web</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
           </a>
           <a class="button secondary" href="#demo">
             <svg class="icon" aria-hidden="true"><use href="#play"/></svg>
-            <span data-i18n="watch">Xem demo</span><span class="duration">02:00</span>
+            <span data-i18n="watch">Xem demo</span><span class="duration" data-i18n="duration">2 phút</span>
+          </a>
+        </div>
+        <div class="quick-pills" aria-label="Mở nhanh / Quick jump">
+          <a class="quick-pill" data-route="#/dich" href="/app/#/dich">
+            <svg class="icon" aria-hidden="true"><use href="#mic"/></svg>
+            <span data-i18n="tabTranslate">Dịch</span>
+          </a>
+          <a class="quick-pill" data-route="#/ki-hieu" href="/app/#/ki-hieu">
+            <svg class="icon" aria-hidden="true"><use href="#hand"/></svg>
+            <span data-i18n="tabSign">Kí hiệu VSL</span>
+          </a>
+          <a class="quick-pill" data-route="#/hoc" href="/app/#/hoc">
+            <svg class="icon" aria-hidden="true"><use href="#book"/></svg>
+            <span data-i18n="tabLearn">Học</span>
           </a>
         </div>
         <noscript>Vui lòng bật JavaScript để trải nghiệm. Please enable JavaScript to continue.</noscript>
@@ -67,15 +94,30 @@
     </section>
 
     <section class="cinema" data-page="demo" hidden>
-      <h1 tabindex="-1" data-i18n="demo"></h1>
+      <h2 class="demo-title" tabindex="-1" data-i18n="demo"></h2>
       <video controls playsinline preload="none" data-label="demo"></video>
+      <p class="demo-note" data-i18n="demoNote"></p>
       <p id="video-error" role="alert" hidden data-i18n="noVideo"></p>
-      <a class="button primary" data-try href="/app/">
-        <span data-i18n="try"></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
+      <div class="actions cinema-actions">
+        <a class="button primary" data-try href="/app/">
+          <span data-i18n="try"></span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <button type="button" class="button secondary" data-feedback>
+          <svg class="icon" aria-hidden="true"><use href="#chat"/></svg>
+          <span data-i18n="feedback">Góp ý</span>
+        </button>
+      </div>
     </section>
 
   </main>
+
+  <footer class="wrap">
+    <p class="privacy">
+      <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
+      <span data-i18n="privacy">Bản dịch và VSL chạy trên máy. Micro ưu tiên nhận diện giọng của trình duyệt khi có mạng.</span>
+    </p>
+    <p data-i18n="safety">Bản thử giới hạn cho mục đích trưng bày, không thay thế phiên dịch viên y tế hay chẩn đoán lâm sàng.</p>
+  </footer>
 
 </body>
 </html>

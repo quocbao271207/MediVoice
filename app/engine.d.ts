@@ -1,6 +1,6 @@
-export interface Entry { vi: string; en: string; zh?: string; ko?: string; [lang: string]: string | undefined }
+export interface Entry { vi: string; en: string; [lang: string]: string | undefined }
 export const pairs: Entry[];
-export function getPairs(lang: string): Entry[];
+export function getPairs(lang?: string): Entry[];
 export function registerPhrasebook(entries: Entry[]): void;
 export interface MTState {
   status: "idle" | "loading" | "ready" | "error";
@@ -12,6 +12,8 @@ export function mtState(from: string, to: string): MTState;
 export function prepareMT(from: string, to: string): Promise<boolean>;
 export function subscribeMT(listener: () => void): () => void;
 export function translate(input: string, from: string, target?: string): Promise<{text: string; mode: "phrase" | "device"} | null>;
+export function hasLocalVoice(lang: string): boolean;
+export function getSpeechSource(lang: string): "browser" | "vosk" | "none";
 export function canListen(lang: string): Promise<boolean>;
 export function micPackSize(lang: string): number;
 export function prepareMic(lang: string): Promise<void>;

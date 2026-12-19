@@ -47,7 +47,7 @@ export default function LongFormScreen({ snap }: Props) {
     setBusy(false);
   };
   const stop = () => act(() => post("/api/longform/stop"));
-  const toggle = () => (active ? void stop() : void start());
+  const toggle = () => (active || lf?.phase === "loading" ? void stop() : void start());
 
   // F1 = start / stop (this screen owns F1 in Đoạn dài); Esc also stops reading aloud.
   // One window listener for the screen's life; it calls the handler of the latest render.
@@ -56,7 +56,7 @@ export default function LongFormScreen({ snap }: Props) {
     onKey.current = (e: KeyboardEvent) => {
       if (e.key === "F1") {
         e.preventDefault();
-        if (!otherBusy && !busy) toggle();
+        if (!otherBusy && !busy && lf?.phase !== "finishing") toggle();
       } else if (e.key === "Escape" && lf?.reading.active) {
         void post("/api/longform/stop_audio");
       }
@@ -113,14 +113,14 @@ export default function LongFormScreen({ snap }: Props) {
         </div>
         <div className="conv-actions">
           <button
-            className={`btn btn-lg ${active ? "btn-stop" : "btn-rec"}`}
+            className={`btn btn-lg ${(active || lf?.phase === "loading") ? "btn-stop" : "btn-rec"}`}
             onClick={toggle}
-            disabled={(otherBusy && !active) || busy || lf?.phase === "loading" || lf?.phase === "finishing"}
+            disabled={(otherBusy && !active) || busy || lf?.phase === "finishing"}
             aria-pressed={active}
             aria-keyshortcuts="F1"
           >
-            {active ? <Square size={18} fill="currentColor" aria-hidden /> : <AudioLines size={20} aria-hidden />}
-            {active ? (lf?.source === "file" ? "Dừng file" : "Dừng") : lf?.phase === "loading" ? "Đang xin quyền micro…" : "Bắt đầu nghe"}
+            {(active || lf?.phase === "loading") ? <Square size={18} fill="currentColor" aria-hidden /> : <AudioLines size={20} aria-hidden />}
+            {active ? (lf?.source === "file" ? "Dừng file" : "Dừng") : lf?.phase === "loading" ? "Hủy" : "Bắt đầu nghe"}
           </button>
         </div>
       </div>

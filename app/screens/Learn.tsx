@@ -8,8 +8,6 @@ import { onIdle, toast } from "../ui";
 import { errText, lget, lpost } from "../learn/api";
 import {
   Avatar,
-  LANGS,
-  MEANING_LANGS,
   Note,
   Problem,
   Skeleton,
@@ -73,9 +71,12 @@ export function LearnScreen(_props: { snap: Snapshot }) {
   return <LearnModule key={visit} />;
 }
 
+const ALLOWED_TARGETS = ["en", "vi"] as const;
+const LEARN_TARGETS = TARGETS.filter((t) => t.id === "en" || t.id === "vi");
+
 const LearnModule = memo(function LearnModule() {
-  const [lang, setLang] = useState<Lang>(() => stored("mv.learn.lang", LANGS, "en"));
-  const [meaningLang, setMeaningLang] = useState<Foreign>(() => stored("mv.learn.meaning", ["en", "zh", "ko"] as const, "en"));
+  const [lang, setLang] = useState<Lang>(() => stored("mv.learn.lang", ALLOWED_TARGETS, "en"));
+  const meaningLang: Foreign = "en";
   const [skip, setSkip] = useState<SkipKind[]>(storedSkip);
   const [view, setView] = useState<ViewId>(initialView);
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -87,7 +88,7 @@ const LearnModule = memo(function LearnModule() {
   const hold = usePipelineHold();
 
   useEffect(() => store("mv.learn.lang", lang), [lang]);
-  useEffect(() => store("mv.learn.meaning", meaningLang), [meaningLang]);
+  useEffect(() => store("mv.learn.meaning", "en"), []);
   useEffect(() => store("mv.learn.skip", JSON.stringify(skip)), [skip]);
 
   useEffect(() => {
@@ -162,7 +163,7 @@ const LearnModule = memo(function LearnModule() {
           <div className="lx-head-tools">
             <div className="lx-lang">
               <div className="segmented lx-lang-seg" role="group" aria-label="Ngôn ngữ đang học">
-                {TARGETS.map((t) => {
+                {LEARN_TARGETS.map((t) => {
                   const st = overview?.status?.[t.id];
                   const preparing = !!st && !st.speak && !st.listen;
                   return (
@@ -173,20 +174,6 @@ const LearnModule = memo(function LearnModule() {
                   );
                 })}
               </div>
-              {lang === "vi" && (
-                <div className="lx-meaning">
-                  <span className="field-label">
-                    Nghĩa hiện bằng · <span lang="en">Meanings in</span>
-                  </span>
-                  <div className="segmented segmented-sm" role="group" aria-label="Ngôn ngữ của nghĩa">
-                    {MEANING_LANGS.map((m) => (
-                      <button key={m.id} type="button" aria-pressed={meaningLang === m.id} onClick={() => setMeaningLang(m.id)} lang={m.id}>
-                        {m.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
             <StudyMode skip={skip} setSkip={setSkip} />
             <LearnerMenu overview={overview} epoch={epoch} onSwitched={bump} onManage={() => go("people")} />

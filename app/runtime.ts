@@ -1,12 +1,12 @@
 import { ApiError, type Outcome, type Snapshot, type Turn } from "./api";
 import {
-  pairs, getPairs, translate, speak, listen, canListen, micPackSize, prepareMic, cancelAudio,
+  pairs, translate, speak, listen, canListen, getSpeechSource, micPackSize, prepareMic, cancelAudio,
   mtState, subscribeMT, prepareMT, type MTState,
 } from "./engine.js";
+import { correctAsrDrugs, validateTranslation } from "./safetyGuard";
+import phrasebook from "./learn/content/phrasebook.json";
 
-type Lang = "vi" | "en" | "zh" | "ko";
-type Other = Exclude<Lang, "vi">;
-const names: Record<Other, string> = { en: "Anh", zh: "Trung", ko: "Hàn" };
+type Lang = "vi" | "en";
 const started = performance.now();
 const listeners = new Set<() => void>();
 let requestId = 0;
@@ -21,7 +21,7 @@ const idleConversation: Snapshot["continuous"] = { active: false, started_at: nu
 
 let snap: Snapshot = {
   version: 1, platform: "web", fake: false, mic_replay: null, stage: "IDLE",
-  banner: "Bản web giới hạn. Không dùng trong khám chữa bệnh. Không thay thế phiên dịch viên hay đánh giá lâm sàng.",
+  banner: "Bản web giới hạn (Việt ⇄ Anh). Không dùng trong khám chữa bệnh. Không thay thế phiên dịch viên hay đánh giá lâm sàng.",
   worker_status: "READY", direction: "vi_to_en", pair: "vi-en", source_lang: "vi", target_lang: "en",
   model_tier: "local", effective_tier: "local", voice: "female", auto_play: false, alert_sound: false,
   models: { asr: "UNLOADED", local: "UNLOADED", tts: "UNLOADED" },
@@ -29,9 +29,7 @@ let snap: Snapshot = {
   transcript: "", asr_confidence: null, mismatch_warning: null, outcome: null,
   recording: idleRecording, speaking: false, busy: false, continuous: idleConversation, conv_run: null,
   history_count: 0, history_tail: [], batch: null, guard: null, practice: { active: false },
-  pairs: (Object.keys(names) as Other[]).map((lang) => ({
-    id: "vi-" + lang, label: "Việt ⇄ " + names[lang], active: lang === "en", status: "ready", note: "",
-  })),
+  pairs: [{ id: "vi-en", label: "Việt ⇄ Anh", active: true, status: "ready", note: "" }],
   translation_modes: {},
 };
 
@@ -43,6 +41,15 @@ export function subscribeRuntime(fn: () => void) {
   return () => { listeners.delete(fn); };
 }
 
+export function isFeedbackBusy(): boolean {
+  if (snap.recording.active || snap.busy || snap.continuous.active || snap.speaking || waitingMic || requestingMic) {
+    return true;
+  }
+  const activeVideo = document.querySelector<HTMLVideoElement>(".df-stage video, .sign-cam video");
+  if (activeVideo?.srcObject) return true;
+  return false;
+}
+
 function update(patch: Partial<Snapshot>) {
   snap = { ...snap, ...patch, version: snap.version + 1 };
   listeners.forEach((notify) => notify());
@@ -50,11 +57,8 @@ function update(patch: Partial<Snapshot>) {
 
 const source = () => snap.source_lang as Lang;
 const target = () => snap.target_lang as Lang;
-const other = () => snap.pair.slice(3) as Other;
 const label = (vi: string, en: string) => document.documentElement.lang === "en" ? en : vi;
 
-// The engine may announce another direction's download. Only publish the active
-// direction and whole percentages so the shell does not repaint on every chunk.
 function refreshMT() {
   const state = mtState(source(), target());
   const progress = Math.floor(Math.max(0, Math.min(1, state.progress)) * 100) / 100;
@@ -95,7 +99,6 @@ export async function preloadMT() {
   try {
     ready = await prepareMT(from, to);
   } catch {
-    // The inline status normally carries the error. Handle unexpected rejections too.
     if (from === source() && to === target() && mtState(from, to).status !== "error") {
       throw new ApiError(503, label("Không tải được AI. Kiểm tra kết nối và thử lại.", "AI download failed. Check your connection and retry."));
     }
@@ -103,7 +106,6 @@ export async function preloadMT() {
   } finally {
     refreshMT();
   }
-  // A retry only resumes the exact sentence that failed, never a newer draft.
   if (ready && failed && snap.outcome === failed && !snap.busy && snap.transcript === failed.source_text) {
     await localRequest("/api/translate/text", { text: failed.source_text });
   }
@@ -127,33 +129,47 @@ const CLINIC_EN = [
   "Cảm ơn.",
 ];
 
-const CLINIC_BOOK = [
-  "Xin chào.",
-  "Tôi có thể giúp gì cho anh chị?",
-  "Tôi muốn đặt lịch khám.",
-  "Tôi phải chờ bao lâu?",
-  "Hôm nay anh chị thấy khó chịu ở đâu?",
-  "Anh chị đau ở đâu?",
-  "Tôi bị đau đầu.",
-  "Tôi bị sốt.",
-  "Tôi bị ho.",
-  "Tôi bị đau bụng.",
-  "Anh chị có bị dị ứng thuốc gì không?",
-  "Tôi không hiểu.",
-  "Nhà vệ sinh ở đâu?",
-  "Cảm ơn.",
-];
+// Merge pairs + phrasebook.json (deduped by lower-case Vietnamese text).
+const ALL_PHRASES: Array<{ vi: string; en: string }> = (() => {
+  const seen = new Set<string>();
+  const out: Array<{ vi: string; en: string }> = [];
+  const push = (vi?: string, en?: string) => {
+    const v = (vi ?? "").trim();
+    const e = (en ?? "").trim();
+    if (!v || !e) return;
+    const k = v.toLowerCase().replace(/[.!?]+$/g, "").trim();
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({ vi: v, en: e });
+  };
+  for (const p of pairs) push(p.vi, p.en);
+  for (const p of phrasebook.phrases) push(p.vi, p.en);
+  return out;
+})();
 
-export function currentPhrases(from = snap.source_lang, to = snap.target_lang) {
-  const lang = from === "vi" ? to : from;
-  const items = lang === "en" ? pairs : getPairs(lang);
-  const wanted = lang === "en" ? CLINIC_EN : CLINIC_BOOK;
-  type Item = (typeof items)[number];
-  const byVi = new Map<string, Item>(items.map((item) => [item.vi ?? "", item]));
-  const selected = wanted.map((vi) => byVi.get(vi)).filter((item): item is Item => item !== undefined);
-  const list = selected.length ? selected : items.slice(0, 14);
+export function totalPhraseCount() {
+  return ALL_PHRASES.length;
+}
+
+export function currentPhrases(from = snap.source_lang, to = snap.target_lang, all = false) {
+  const srcKey = from === "en" ? "en" : "vi";
+  const dstKey = to === "en" ? "en" : "vi";
+  if (all) {
+    return ALL_PHRASES.map((item) => ({
+      source: item[srcKey],
+      target: item[dstKey],
+    }));
+  }
+  const byVi = new Map<string, { vi: string; en: string }>(
+    ALL_PHRASES.map((item) => [item.vi, item]),
+  );
+  const selected = CLINIC_EN
+    .map((vi) => byVi.get(vi) ?? byVi.get(vi.replace(/\.$/, "")))
+    .filter((item): item is { vi: string; en: string } => item !== undefined);
+  const list = selected.length ? selected : ALL_PHRASES.slice(0, 14);
   return list.map((item) => ({
-    source: item[from] ?? "", target: item[to] ?? "",
+    source: item[srcKey],
+    target: item[dstKey],
   })).filter((item) => item.source && item.target);
 }
 
@@ -165,13 +181,13 @@ function stopped() {
   };
 }
 
-// A stale recognizer, translator or audio promise must not repopulate a cleared session.
 function cancel(patch: Partial<Snapshot> = {}) {
   operation++;
   const wasRequesting = requestingMic;
   requestingMic = false;
+  waitingMic = false;
   cancelAudio();
-  const nextModels = wasRequesting && snap.models.asr === "LOADING"
+  const nextModels = (wasRequesting || snap.models.asr === "LOADING")
     ? { ...snap.models, asr: "READY" }
     : snap.models;
   update({ ...stopped(), models: nextModels, ...patch });
@@ -188,15 +204,14 @@ export function setDraft(text: string) {
   update({ transcript: text, outcome: null });
 }
 
-function changeDirection(lang: Other, reverse: boolean) {
-  const from = reverse ? lang : "vi";
-  const to = reverse ? "vi" : lang;
-  const pair = "vi-" + lang;
+function changeDirection(reverse: boolean) {
+  const from: Lang = reverse ? "en" : "vi";
+  const to: Lang = reverse ? "vi" : "en";
   if (from === source() && to === target()) return;
-  const text = pair === snap.pair ? snap.outcome?.translated_text || snap.transcript : "";
+  const text = snap.outcome?.translated_text || snap.transcript || "";
   cancel({
-    pair, source_lang: from, target_lang: to, direction: from + "_to_" + to,
-    pairs: snap.pairs.map((p) => ({ ...p, active: p.id === pair })),
+    pair: "vi-en", source_lang: from, target_lang: to, direction: `${from}_to_${to}`,
+    pairs: [{ id: "vi-en", label: "Việt ⇄ Anh", active: true, status: "ready", note: "" }],
     transcript: text, outcome: null, mismatch_warning: null,
   });
   refreshMT();
@@ -215,7 +230,7 @@ async function checkMic() {
 }
 
 function packMB(lang: Lang) {
-  return lang === "vi" || lang === "en" ? micPackSize(lang) : 0;
+  return micPackSize(lang);
 }
 
 export function ensureMicReady(lang: string): Promise<void> {
@@ -233,14 +248,23 @@ export function ensureMicReady(lang: string): Promise<void> {
 
 let warmupSeq = 0;
 
+function isOnTranslateRoute() {
+  const h = window.location.hash.replace(/^#\/?/, "");
+  return !h || h === "dich";
+}
+
+function isLowBandwidth() {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(conn?.saveData || conn?.effectiveType === "2g" || conn?.effectiveType === "slow-2g");
+}
+
 async function warmupActiveModels() {
-  if (typeof window === "undefined" || document.hidden) return;
+  if (typeof window === "undefined" || document.hidden || !isOnTranslateRoute() || isLowBandwidth()) return;
   const seq = ++warmupSeq;
   const from = source(), to = target();
-  // Warm up translation AI first so it gets full bandwidth & CPU without competing with the 38 MB Vosk pack.
   await prepareMT(from, to).catch(() => {});
   refreshMT();
-  if (seq !== warmupSeq || document.hidden || from !== source()) return;
+  if (seq !== warmupSeq || document.hidden || from !== source() || !isOnTranslateRoute()) return;
   const available = await checkMic();
   if (seq !== warmupSeq || document.hidden || !available || from !== source()) return;
   if (packMB(from)) {
@@ -261,13 +285,18 @@ export function startRuntime() {
   void checkMic();
   window.setTimeout(() => void warmupActiveModels(), 250);
   window.addEventListener("pagehide", reset);
-  window.addEventListener("hashchange", () => cancel());
+  window.addEventListener("hashchange", () => {
+    cancel();
+    if (isOnTranslateRoute()) {
+      window.setTimeout(() => void warmupActiveModels(), 120);
+    }
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && (snap.continuous.active || snap.stage !== "TRANSLATING_MT")) cancel();
   });
 }
 
-async function play(requested?: unknown) {
+async function play(requested?: unknown, slow = false) {
   const outcome = requested === undefined ? snap.outcome : history.find((t) => t.request_id === requested);
   if (!outcome?.translated_text || outcome.kind === "blocked" || outcome.kind === "error") {
     throw new ApiError(409, label("Chưa có bản dịch để phát.", "No translation to play."));
@@ -276,7 +305,7 @@ async function play(requested?: unknown) {
   cancelAudio();
   update({ ...stopped(), stage: "SPEAKING_TTS", speaking: true, speaking_request_id: outcome.request_id });
   try {
-    await speak(outcome.translated_text, outcome.target_lang as Lang);
+    await speak(outcome.translated_text, outcome.target_lang as Lang, slow);
     if (id !== operation) return;
     update({
       ...stopped(), models: { ...snap.models, tts: "READY" },
@@ -286,8 +315,10 @@ async function play(requested?: unknown) {
   } catch {
     if (id !== operation) return;
     update({ ...stopped(), models: { ...snap.models, tts: "UNLOADED" } });
-    throw new ApiError(422, label("Máy này chưa phát được giọng đích. Bạn có thể đọc bản dịch trên màn hình.",
-      "No local voice available. You can still read the translation."));
+    throw new ApiError(422, label(
+      "Máy này chưa phát được giọng đích. Bạn có thể đọc bản dịch trên màn hình.",
+      "No local voice available. You can still read the translation.",
+    ));
   }
 }
 
@@ -295,9 +326,10 @@ function segment(phase: string, text = ""): Snapshot["continuous"] {
   return snap.continuous.active ? { ...snap.continuous, segments: [{ phase, source_text: text }] } : idleConversation;
 }
 
-async function translateTurn(text: string, id: number, captureMs: number | null = null) {
+async function translateTurn(rawText: string, id: number, captureMs: number | null = null) {
   const from = source(), to = target();
   const origin = snap.continuous.active ? "conversation" : captureMs === null ? "text" : "mic";
+  const text = origin === "mic" || origin === "conversation" ? correctAsrDrugs(rawText, from) : rawText;
   update({
     busy: true, stage: "TRANSLATING_MT", transcript: text, outcome: null, recording: idleRecording,
     continuous: segment("translating", text),
@@ -310,10 +342,21 @@ async function translateTurn(text: string, id: number, captureMs: number | null 
   const translated = answer?.text?.trim() ?? "";
   const unverified = answer?.mode === "device";
   const error = translated ? "" : mtFailure(mtState(from, to));
+
+  const safety = translated ? validateTranslation(text, translated, from, to) : { passed: true, issues: [], warnings: [] };
+  const reasons: string[] = [];
+  const codes: string[] = [];
+  if (unverified) reasons.push(aiReview());
+  if (!safety.passed) {
+    codes.push("SAFETY_MISMATCH");
+    reasons.push(...safety.warnings);
+  }
+
   const outcome: Outcome = {
     request_id: ++requestId, source_text: text, translated_text: translated, source_lang: from, target_lang: to,
-    kind: !translated ? "error" : unverified ? "advisory" : "ok", origin, engine: answer?.mode ?? "",
-    error, codes: [], reasons: unverified ? [aiReview()] : [],
+    kind: !translated ? "error" : (!safety.passed || unverified) ? "advisory" : "ok",
+    origin, engine: answer?.mode ?? "",
+    error, codes, reasons,
     asr_ms: captureMs, mt_ms: mt, total_ms: (captureMs ?? 0) + mt, tts_first_ms: null, asr_confidence: null,
     is_current: true, confirmed: false, needs_confirm: !!translated,
   };
@@ -321,12 +364,16 @@ async function translateTurn(text: string, id: number, captureMs: number | null 
   history = [...history, { ...outcome, time }];
   update({
     outcome, busy: false, stage: "IDLE", history_tail: history.slice(-10), history_count: history.length,
+    mismatch_warning: !safety.passed ? safety.warnings[0] : null,
   });
   return outcome;
 }
 
 async function record(conversation: boolean) {
-  if (waitingMic || requestingMic) throw new ApiError(409, label("Đang khởi động micro.", "Starting microphone."));
+  if (waitingMic || requestingMic) {
+    cancel();
+    return;
+  }
   cancel();
   const id = operation;
   const lang = source();
@@ -358,7 +405,6 @@ async function record(conversation: boolean) {
   do {
     let captureStart = performance.now();
     if (firstTurn) {
-      // Do NOT activate recording UI/timer until browser microphone permission is granted and audio actually starts.
       requestingMic = true;
       update({ busy: true, models: { ...snap.models, asr: "LOADING" } });
     } else {
@@ -454,19 +500,27 @@ function systemInfo() {
     const p50 = (data[Math.floor((n - 1) / 2)] + data[Math.floor(n / 2)]) / 2;
     return { p50, p95: data[Math.ceil(0.95 * n) - 1], max: data[n - 1], n };
   }
-  const labels: Record<string, string> = { asr: "Ngoại tuyến", local: "Dịch AI · " + snap.source_lang.toUpperCase() + " → " + snap.target_lang.toUpperCase(), tts: "Giọng cục bộ" };
+  const speechSrc = getSpeechSource(source());
+  const asrName = speechSrc === "browser" ? "Trình duyệt (ưu tiên)" : speechSrc === "vosk" ? "Vosk cục bộ" : "Không hỗ trợ";
+  const labels: Record<string, string> = {
+    asr: asrName,
+    local: "Dịch AI · " + snap.source_lang.toUpperCase() + " → " + snap.target_lang.toUpperCase(),
+    tts: "Giọng cục bộ",
+  };
   return {
-    fake: false, app_version: "2.1.1 · Web", release_banner: snap.banner, hardware: "Trình duyệt trên thiết bị",
+    fake: false, app_version: "2.2.0 · Web VI⇄EN", release_banner: snap.banner, hardware: "Trình duyệt trên thiết bị",
     manifest_verifying: false, model_states: snap.models,
     models: Object.entries(snap.models).map(([id, state]) => ({
       id, name: labels[id], short: labels[id], state, exists: state === "READY",
       device: "web", dtype: "", sha: "", verified: false, size_mb: null,
     })),
     tiers: [{ id: "local", label: labels.local }],
-    settings: { auto_play: false, voice: snap.voice, model_tier: "local", safety_gate: "unverified", numbers_as_words: false },
-    offline: { bind: "Xử lý trong trình duyệt", hf_hub_offline: false, transformers_offline: false, external_assets: false },
-    latency: { total: stats("total_ms"), tts_first: null, asr: stats("asr_ms"), mt: stats("mt_ms"),
-      under_2s: turns.filter(t => t.total_ms != null && t.total_ms < 2000).length, simulated: false },
+    settings: { auto_play: false, voice: snap.voice, model_tier: "local", safety_gate: "client_vi_en", numbers_as_words: false },
+    offline: { bind: "MT & VSL trên máy", hf_hub_offline: false, transformers_offline: false, external_assets: false },
+    latency: {
+      total: stats("total_ms"), tts_first: null, asr: stats("asr_ms"), mt: stats("mt_ms"),
+      under_2s: turns.filter(t => t.total_ms != null && t.total_ms < 2000).length, simulated: false,
+    },
     host: { platform: navigator.platform || "Web" }, worker_log_tail: [],
     audit: history.slice(-20).map(t => [t.time, t.source_text.length + " ký tự", Math.round(t.total_ms ?? 0) + " ms"].join(" · ")),
     uptime_s: Math.floor((performance.now() - started) / 1000), turn_log_dir: "",
@@ -482,8 +536,8 @@ export async function localRequest(path: string, body?: unknown): Promise<unknow
     case "/api/system/reverify": await checkMic(); break;
     case "/api/settings":
       if (args.auto_play === true) throw new ApiError(422, label(
-        "Bản web không có kiểm tra lâm sàng. Nhấn Phát để nghe từng câu.",
-        "The web demo has no clinical checks. Tap Play for each translation.",
+        "Bản web chỉ phát khi bạn nhấn Nghe cho từng câu.",
+        "The web demo plays audio only when you tap Play.",
       ));
       if (args.voice !== undefined && args.voice !== snap.voice) throw new ApiError(422, label(
         "Bản web dùng giọng có sẵn, chưa hỗ trợ đổi giọng.", "Voice selection is not available on the web demo.",
@@ -491,17 +545,13 @@ export async function localRequest(path: string, body?: unknown): Promise<unknow
       if (typeof args.alert_sound === "boolean") update({ alert_sound: args.alert_sound });
       break;
     case "/api/session/reset": reset(); break;
-    case "/api/translate/pair": {
-      const selected = snap.pairs.find((p) => p.id === args.pair);
-      if (!selected) throw new ApiError(422, "Cặp ngôn ngữ chưa hỗ trợ.");
-      changeDirection(selected.id.slice(3) as Other, typeof args.reverse === "boolean" ? args.reverse : source() !== "vi");
+    case "/api/translate/pair":
+      changeDirection(typeof args.reverse === "boolean" ? args.reverse : source() !== "vi");
       break;
-    }
     case "/api/translate/direction": {
-      const lang = other();
-      const direction = args.direction ?? (source() === "vi" ? lang + "_to_vi" : "vi_to_" + lang);
-      if (direction !== "vi_to_" + lang && direction !== lang + "_to_vi") throw new ApiError(422, "Chiều dịch không hợp lệ.");
-      changeDirection(lang, direction === lang + "_to_vi");
+      const direction = args.direction ?? (source() === "vi" ? "en_to_vi" : "vi_to_en");
+      if (direction !== "vi_to_en" && direction !== "en_to_vi") throw new ApiError(422, "Chiều dịch không hợp lệ.");
+      changeDirection(direction === "en_to_vi");
       break;
     }
     case "/api/translate/text": {
@@ -512,14 +562,16 @@ export async function localRequest(path: string, body?: unknown): Promise<unknow
       break;
     }
     case "/api/translate/record":
-      if (args.action === "stop" || (snap.recording.active && args.action !== "start")) cancel();
-      else if (!snap.recording.active) await record(false);
+      if (args.action === "stop" || snap.recording.active || waitingMic || requestingMic) cancel();
+      else await record(false);
       break;
     case "/api/conversation/start":
       if (!snap.continuous.active) await record(true);
       break;
     case "/api/translate/replay":
-    case "/api/translate/confirm": await play(args.request_id); break;
+    case "/api/translate/confirm":
+      await play(args.request_id, args.slow === true);
+      break;
     case "/api/translate/cancel":
     case "/api/conversation/stop":
     case "/api/translate/stop_audio": cancel(); break;

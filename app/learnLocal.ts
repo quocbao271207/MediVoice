@@ -3,11 +3,11 @@ import book from "./learn/content/phrasebook.json";
 import vocab from "./learn/content/vocab.json";
 import scripts from "./learn/content/dialogues.json";
 import sounds from "./learn/content/sounds.json";
-import { canListen, listen, micPackSize, pairs, speak } from "./engine.js";
+import { canListen, hasLocalVoice, listen, micPackSize, pairs, speak } from "./engine.js";
 import type { Turn } from "./api";
 import type { Exercise, Lang, MyCard, Role, Session, Skill, SrsItem, ReviewRow, SkipKind, Speaker, StatusMap } from "./learn/types";
 
-const langs: Lang[] = ["vi", "en", "zh", "ko"];
+const langs: Lang[] = ["vi", "en"];
 const language = (value: unknown): Lang => langs.includes(value as Lang) ? value as Lang : "en";
 const day = (delta = 0) => {
   const now = new Date();
@@ -19,7 +19,7 @@ const dictionary = <T>() => Object.create(null) as Record<string, T>;
 const perLang = <T>(fn: (l: Lang) => T) => Object.fromEntries(langs.map(l => [l, fn(l)])) as Record<Lang, T>;
 const norm = (s: string) => s.normalize("NFC").toLowerCase().replace(/[.,!?。，！？…]/gu, "").replace(/\s+/gu, " ").trim();
 const clips = perLang(l => new Set((pairs as Partial<Record<Lang, string>>[]).map(p => norm(p[l] || "")).filter(Boolean)));
-const hasVoice = (l: Lang) => !!globalThis.speechSynthesis?.getVoices().some(v => v.localService && v.lang.toLowerCase().split(/[-_]/)[0] === l);
+const hasVoice = (l: Lang) => hasLocalVoice(l);
 const canRead = (l: Lang, text: string) => hasVoice(l) || (clips[l].has(norm(text)) && !!globalThis.AudioContext);
 async function capabilities(lang: Lang): Promise<StatusMap> {
   const ready = await canListen(lang) && micPackSize(lang) === 0;

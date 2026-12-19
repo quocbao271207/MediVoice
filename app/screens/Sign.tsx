@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Globe, Maximize2, Siren, Volume2, X } from "lucide-react";
+import { Maximize2, Siren, Volume2, X } from "lucide-react";
 import { LANG_VI, type Snapshot, type Turn } from "../api";
 import { toast } from "../ui";
 import { cancelAudio, mtState, speak, subscribeMT, translate } from "../engine.js";
-import { LANGS, PHRASES, type Lang, packById } from "../sign/lexicon.ts";
+import { PHRASES, type Lang, packById } from "../sign/lexicon.ts";
 import { CameraBox } from "../sign/CameraBox";
 import { PracticeGuide } from "../sign/PracticeGuide";
 import { useSignCamera } from "../sign/useSignCamera";
@@ -12,28 +12,22 @@ import { PracticeTopBar, usePractice } from "./SignPractice";
 import "../sign/sign.css";
 import "../sign/booth.css";
 
-const SIGN_PACKS = ["vsl", "asl"] as const;
-type SignPack = (typeof SIGN_PACKS)[number];
+const OUT_LANGS = ["vi", "en"] as const;
+type OutLang = (typeof OUT_LANGS)[number];
 type Mode = "talk" | "practice";
-const LANG_SHORT_VI: Record<Lang, string> = { vi: "Việt", en: "Anh", zh: "Trung", ko: "Hàn" };
+const LANG_SHORT_VI: Record<OutLang, string> = { vi: "Việt", en: "Anh" };
 type Entry = { time: string; from: Lang; to: Lang; original: string; result: string | null; urgent: boolean; machine: boolean };
 const clockNow = () => new Date().toTimeString().slice(0, 5);
 
-function saved<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+function savedOut(): OutLang {
   try {
-    const v = localStorage.getItem(key) as T | null;
-    return v && allowed.includes(v) ? v : fallback;
+    const v = localStorage.getItem("mv.sign.out");
+    return v === "en" ? "en" : "vi";
   } catch {
-    return fallback;
+    return "vi";
   }
 }
-function remember(key: string, v: string): void {
-  try {
-    localStorage.setItem(key, v);
-  } catch {
-    /* private window */
-  }
-}
+
 export function SignScreen(_props: { snap: Snapshot; history: Turn[] }) {
   const [session, setSession] = useState(0);
   useEffect(() => {
@@ -52,45 +46,24 @@ function SignSession({ onReset }: { onReset: () => void }) {
   const [large, setLarge] = useState<{ text: string; lang: Lang } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const [packId, setPackId] = useState<SignPack>(() => saved("mv.sign.pack", SIGN_PACKS, "vsl"));
-  const pack = packById(packId);
-  const [out, setOut] = useState<Lang>(() => saved<Lang>("mv.sign.out", LANGS, "vi"));
-  const [outOpen, setOutOpen] = useState(false);
-  useEffect(() => remember("mv.sign.pack", packId), [packId]);
-  useEffect(() => remember("mv.sign.out", out), [out]);
+  const pack = packById("vsl");
+  const [out, setOut] = useState<OutLang>(savedOut);
   useEffect(() => {
-    const onPack = (e: Event) => {
-      const next = (e as CustomEvent<SignPack>).detail;
-      if (SIGN_PACKS.includes(next)) setPackId(next);
-    };
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === "mv.sign.pack" && e.newValue && SIGN_PACKS.includes(e.newValue as SignPack)) {
-        setPackId(e.newValue as SignPack);
-      }
-    };
-    window.addEventListener("mv-sign-pack", onPack);
-    window.addEventListener("storage", onStorage);
-    return () => {
-      window.removeEventListener("mv-sign-pack", onPack);
-      window.removeEventListener("storage", onStorage);
-    };
-  }, []);
+    try { localStorage.setItem("mv.sign.out", out); } catch {}
+  }, [out]);
+
   const spoken = pack.spoken;
   const camera = useSignCamera(pack);
   const practice = usePractice({
     active: mode === "practice", pack, neural: camera.neural, cameraActive: camera.cam.state === "on",
   });
   const practiceLabel = mode === "practice" ? practice.target?.label : undefined;
-  useEffect(() => camera.live.resetSegmenter(), [camera.live, mode, packId, practiceLabel]);
-  useEffect(() => {
-    if (mode === "practice") setOutOpen(false);
-    return () => cancelAudio();
-  }, [mode]);
+  useEffect(() => camera.live.resetSegmenter(), [camera.live, mode, practiceLabel]);
+  useEffect(() => () => cancelAudio(), [mode]);
   useEffect(() => {
     const feed = list.current;
     if (!feed || !entries.length) return;
     feed.scrollTop = feed.scrollHeight;
-
   }, [entries]);
   useEffect(() => {
     if (large) dialog.current?.showModal();
@@ -119,7 +92,10 @@ function SignSession({ onReset }: { onReset: () => void }) {
   return (
     <div className={`page deaf${mode === "practice" ? " df-practicing" : ""}`}>
       <header className="df-head">
-        <h1 className="page-title">Dịch ngôn ngữ kí hiệu</h1>
+        <div className="df-title-row">
+          <h1 className="page-title">Kí hiệu VSL</h1>
+          <span className="vsl-badge">VSL · 131</span>
+        </div>
         <div className="df-langs">
           <div className="segmented segmented-sm df-mode" role="radiogroup" aria-label="Chế độ">
             {(
@@ -133,59 +109,14 @@ function SignSession({ onReset }: { onReset: () => void }) {
               </button>
             ))}
           </div>
-          <div className="df-pick df-pick-pack">
-            <span className="field-label">Bộ kí hiệu</span>
-            <div className="segmented segmented-sm" role="radiogroup" aria-label="Bộ kí hiệu">
-              {SIGN_PACKS.map((id) => (
-                <button key={id} role="radio" aria-checked={packId === id} aria-pressed={packId === id} onClick={() => setPackId(id)} title={packById(id).name}>
-                  {id.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </div>
           <div className="df-pick df-pick-out" hidden={mode === "practice"}>
-            <span className="field-label">Ngôn ngữ đầu ra</span>
+            <span className="field-label">Đầu ra</span>
             <div className="segmented segmented-sm df-out-seg" role="radiogroup" aria-label="Ngôn ngữ đầu ra">
-              {LANGS.map((l) => (
+              {OUT_LANGS.map((l) => (
                 <button key={l} role="radio" aria-checked={out === l} aria-pressed={out === l} onClick={() => setOut(l)} title={LANG_VI[l]}>
                   {LANG_SHORT_VI[l]}
                 </button>
               ))}
-            </div>
-
-            <div className={`df-out-capsule${outOpen ? " is-open" : ""}`}>
-              {outOpen && <div className="df-out-scrim" onClick={() => setOutOpen(false)} aria-hidden />}
-              {!outOpen ? (
-                <button
-                  type="button"
-                  className="df-out-pill"
-                  aria-expanded={false}
-                  aria-label="Chọn ngôn ngữ đầu ra"
-                  onClick={() => setOutOpen(true)}
-                >
-                  <Globe size={15} aria-hidden />
-                  <span>{LANG_SHORT_VI[out]}</span>
-                  <ChevronDown size={14} aria-hidden />
-                </button>
-              ) : (
-                <div className="df-out-expanded" role="radiogroup" aria-label="Ngôn ngữ đầu ra">
-                  {LANGS.map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      role="radio"
-                      aria-checked={out === l}
-                      aria-pressed={out === l}
-                      onClick={() => {
-                        setOut(l);
-                        setOutOpen(false);
-                      }}
-                    >
-                      {LANG_SHORT_VI[l]}
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -241,14 +172,15 @@ function SignSession({ onReset }: { onReset: () => void }) {
         )}
       </div>
       {mode === "talk" && (
-          <dialog className="panel booth-large" ref={dialog} onClose={() => setLarge(null)} aria-label="Thẻ chữ to">
-            <button className="btn btn-quiet" onClick={() => dialog.current?.close()}><X size={20} /> Đóng</button>
-            <p lang={large?.lang}>{large?.text}</p>
-          </dialog>
+        <dialog className="panel booth-large" ref={dialog} onClose={() => setLarge(null)} aria-label="Thẻ chữ to">
+          <button className="btn btn-quiet" onClick={() => dialog.current?.close()}><X size={20} /> Đóng</button>
+          <p lang={large?.lang}>{large?.text}</p>
+        </dialog>
       )}
     </div>
   );
 }
+
 function TranslationStatus({ from, to }: { from: Lang; to: Lang }) {
   const [progress, setProgress] = useState(() => mtState(from, to));
   useEffect(() => subscribeMT(() => setProgress(mtState(from, to))), [from, to]);

@@ -2,13 +2,15 @@ import { Suspense, memo, useCallback, useEffect, useRef, useState } from "react"
 import {
   BookOpenText,
   Hand,
-  HeartPulse,
   Languages,
-  Settings,
+  MessageSquareHeart,
   TriangleAlert,
 } from "lucide-react";
+import { initFeedback, openFeedback } from "./feedback.js";
 import type { Snapshot, Turn } from "./api";
+import { getUiLang, setUiLang } from "./i18n";
 import { useLive } from "./live";
+import { isFeedbackBusy } from "./runtime";
 import { BrandMark, Elapsed, ScreenBoundary, ScreenLoading, Toaster, lazyScreen, onIdle } from "./ui";
 import { TRANSLATE_MODES, TranslateScreen, TranslateTools, preloadTranslateParts, type TranslateMode } from "./screens/Translate";
 import { EmergencyAlert } from "./clinical/Emergency";
@@ -16,25 +18,19 @@ import { syncAlertSound, type SummaryRequest } from "./clinical/bus";
 import { MascotLedges } from "./mascot/MascotLedges";
 import { MascotTrack } from "./mascot/MascotTrack";
 
-// Supporting screens are fetched on demand (each is its own chunk) and preloaded when the
-// browser is idle, so the translation screen starts with less code and navigation stays instant.
-const HealthScreen = lazyScreen(() => import("./screens/Health").then((m) => m.HealthScreen));
 const LearnScreen = lazyScreen(() => import("./screens/Learn").then((m) => m.LearnScreen));
 const SignScreen = lazyScreen(() => import("./screens/Sign").then((m) => m.SignScreen));
-const SettingsScreen = lazyScreen(() => import("./screens/Settings").then((m) => m.SettingsScreen));
 const SummarySheet = lazyScreen(() => import("./clinical/Summary").then((m) => m.SummarySheet));
 const LiveStage = lazyScreen(() => import("./screens/LiveStage").then((m) => m.LiveStage));
 const MascotGallery = lazyScreen(() => import("./mascot/Gallery").then((m) => m.MascotGallery));
 
-// ?view=stage: this window is only the full-screen subtitles (a second, big display).
-// ?mascot=gallery: MediBot's whole pose set (booth sheet, design review).
 const QUERY = new URLSearchParams(window.location.search);
 const PORTRAIT_KIOSK = QUERY.get("kiosk") === "portrait";
 const STANDALONE_STAGE = QUERY.get("view") === "stage";
 const GALLERY = QUERY.get("mascot") === "gallery";
 
-// Weston reports a phone-sized CSS viewport at 1.7× on the 7-inch kiosk.
-const COMPACT = window.matchMedia("(max-width: 700px), (max-height: 520px) and (max-width: 1000px)");
+// Match booth.css compact breakpoint so no viewport falls into a dead gap.
+const COMPACT = window.matchMedia("(max-width: 700px), (max-height: 520px)");
 function usePhoneTabs() {
   const [compact, setCompact] = useState(COMPACT.matches);
   useEffect(() => {
@@ -46,22 +42,17 @@ function usePhoneTabs() {
   return compact && !PORTRAIT_KIOSK && !document.documentElement.dataset.display;
 }
 
-type Route = "dich" | "ki-hieu" | "suc-khoe" | "hoc" | "cai-dat";
-/** MediBot's greeting on entering a screen. */
+type Route = "dich" | "ki-hieu" | "hoc";
 const DOCK_GREET: Record<string, string> = {
-  "suc-khoe": "Cùng theo dõi sức khỏe nhé!",
   hoc: "Học vài câu mới nào!",
-  "cai-dat": "Cài đặt ở đây nè!",
   longform: "Đoạn dài: mình dịch từng câu!",
   "ki-hieu": "Kí đi, mình xem tay bạn nè!",
 };
-const ROUTES: Route[] = ["dich", "ki-hieu", "suc-khoe", "hoc", "cai-dat"];
+const ROUTES: Route[] = ["dich", "ki-hieu", "hoc"];
 const ROUTE_NAME: Record<Route, string> = {
   dich: "Phiên dịch",
-  "ki-hieu": "Giao tiếp với người Điếc",
-  "suc-khoe": "Sức khỏe · Trạm Xa",
+  "ki-hieu": "Kí hiệu VSL",
   hoc: "Học câu cơ bản",
-  "cai-dat": "Cài đặt",
 };
 
 const NAV_ITEMS: {
@@ -74,17 +65,10 @@ const NAV_ITEMS: {
   { id: "dich", label: "Phiên dịch", shortLabel: "Dịch", Icon: Languages },
   {
     id: "ki-hieu",
-    label: "Người Điếc",
+    label: "Kí hiệu VSL",
     shortLabel: "Kí hiệu",
     Icon: Hand,
     preload: SignScreen.preload,
-  },
-  {
-    id: "suc-khoe",
-    label: "Sức khỏe · Trạm Xa",
-    shortLabel: "Sức khỏe",
-    Icon: HeartPulse,
-    preload: HealthScreen.preload,
   },
   {
     id: "hoc",
@@ -93,18 +77,10 @@ const NAV_ITEMS: {
     Icon: BookOpenText,
     preload: LearnScreen.preload,
   },
-  {
-    id: "cai-dat",
-    label: "Cài đặt",
-    shortLabel: "Cài đặt",
-    Icon: Settings,
-    preload: SettingsScreen.preload,
-  },
 ];
 
 function routeFromHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, "");
-  if (h === "he-thong") return "cai-dat"; // old link: Hệ thống is now part of Cài đặt
   return ROUTES.includes(h as Route) ? (h as Route) : "dich";
 }
 
@@ -132,6 +108,7 @@ function StandaloneStage() {
 function MainApp() {
   const live = useLive();
   const [route, setRoute] = useState<Route>(routeFromHash);
+  const [uiLang, setUiLangState] = useState<"vi" | "en">(() => (getUiLang() === "en" ? "en" : "vi"));
   const phone = usePhoneTabs();
   const [mode, setMode] = useState<TranslateMode>(() => {
     const q = new URLSearchParams(window.location.search).get("mode");
@@ -145,35 +122,50 @@ function MainApp() {
   });
 
   useEffect(() => {
-    const on = () => setRoute(routeFromHash());
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
+    const syncRoute = () => {
+      const h = window.location.hash.replace(/^#\/?/, "");
+      const next = routeFromHash();
+      if (h && !ROUTES.includes(h as Route)) {
+        window.history.replaceState(null, "", "#/dich");
+      }
+      setRoute(next);
+    };
+    syncRoute();
+    window.addEventListener("hashchange", syncRoute);
+    return () => window.removeEventListener("hashchange", syncRoute);
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem("mv.mode", mode);
-    } catch {
-      /* private window: keep in memory */
-    }
+    const observer = new MutationObserver(() => {
+      setUiLangState(getUiLang() === "en" ? "en" : "vi");
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    initFeedback({
+      mode: "app",
+      getLang: () => (getUiLang() === "en" ? "en" : "vi"),
+      isBusy: isFeedbackBusy,
+    });
+  }, []);
+
+  useEffect(() => {
+    try { localStorage.setItem("mv.mode", mode); } catch {}
   }, [mode]);
 
-  // Fetch the other screens' code once the first screen is up (after the first snapshot, so
-  // these downloads never compete with it).
   const ready = !!live.snap;
   useEffect(() => {
     if (!ready) return;
     onIdle(() => {
       void preloadTranslateParts();
-      void SettingsScreen.preload();
-      void HealthScreen.preload();
       void LearnScreen.preload();
       void SummarySheet.preload();
       void LiveStage.preload();
     });
   }, [ready]);
 
-  // A running conversation always brings its mode back.
   const contActive = !!live.snap?.continuous.active;
   useEffect(() => {
     if (contActive) setMode("conversation");
@@ -184,27 +176,36 @@ function MainApp() {
     setRoute(r);
   }, []);
   const showTranslate = useCallback(() => go("dich"), [go]);
+
+  const toggleUiLang = useCallback((next: "vi" | "en") => {
+    setUiLang(next);
+    setUiLangState(next);
+    try { localStorage.setItem("mv.uiLang", next); } catch {}
+  }, []);
+
   const workspace = useRef<HTMLElement>(null);
   const dockGreet = DOCK_GREET[route === "dich" ? (mode === "longform" ? "longform" : "") : route] ?? "";
 
   const snap = live.snap;
   syncAlertSound(snap?.alert_sound);
-  // Tablet build: hide what only the laptop back end serves (styles/base.css: [data-laptop-only]).
   const platform = snap?.platform ?? "";
   useEffect(() => {
     document.documentElement.dataset.platform = platform;
   }, [platform]);
 
   const compactHeader = PORTRAIT_KIOSK || phone;
-  // The laptop header stays put even while a screen loads, scrolls or changes size.
   const laptop = !compactHeader && platform !== "android" && !document.documentElement.dataset.display;
   const mascot = snap && !laptop && (
     <MascotLedges portrait={compactHeader} snap={snap} history={live.history} connected={live.connected} scope={workspace} greet={dockGreet} />
   );
+  const homeHref = uiLang === "en" ? "/?lang=en" : "/";
+
   return (
     <div className="shell" data-laptop={laptop || undefined} data-mnav={phone ? "phone" : PORTRAIT_KIOSK ? "portrait" : "menu"}>
       <header className="mv-header">
-        <div className="mv-wordmark"><BrandMark />MediVoice</div>
+        <a className="mv-wordmark" href={homeHref} aria-label={uiLang === "en" ? "Back to MediVoice home" : "Về trang đầu MediVoice"}>
+          <BrandMark /><span>MediVoice</span>
+        </a>
         {contActive && (
           <span className="mnav-live-pill" aria-label="Đang nghe">
             <i className="rec-dot" aria-hidden />
@@ -218,6 +219,20 @@ function MainApp() {
           {route === "dich" && snap && (
             <TranslateTools contActive={contActive} batchRunning={snap.batch?.state === "running"} />
           )}
+          <button
+            type="button"
+            className="mv-fb-btn"
+            translate="no"
+            onClick={() => openFeedback({ reason: "header-button" })}
+            aria-label={uiLang === "en" ? "Send feedback" : "Góp ý"}
+          >
+            <MessageSquareHeart size={15} aria-hidden />
+            <span>{uiLang === "en" ? "Feedback" : "Góp ý"}</span>
+          </button>
+          <div className="ui-locale" role="group" translate="no" aria-label="Ngôn ngữ giao diện / UI language">
+            <button type="button" aria-pressed={uiLang === "vi"} onClick={() => toggleUiLang("vi")}>VI</button>
+            <button type="button" aria-pressed={uiLang === "en"} onClick={() => toggleUiLang("en")}>EN</button>
+          </div>
         </div>
         {compactHeader && mascot}
       </header>
@@ -233,7 +248,7 @@ function MainApp() {
           <div className="page">
             <div className="empty">
               <strong>Đang mở MediVoice Edge…</strong>
-              Máy chủ cục bộ đang khởi động.
+              Ứng dụng đang khởi động.
             </div>
           </div>
         ) : (
@@ -241,14 +256,10 @@ function MainApp() {
             <Suspense fallback={<ScreenLoading />}>
               {route === "dich" ? (
                 <TranslateScreen snap={snap} history={live.history} mode={mode} setMode={setMode} />
-              ) : route === "suc-khoe" ? (
-                <HealthScreen snap={snap} />
               ) : route === "hoc" ? (
                 <LearnScreen snap={snap} />
-              ) : route === "ki-hieu" ? (
-                <SignScreen snap={snap} history={live.history} />
               ) : (
-                <SettingsScreen snap={snap} />
+                <SignScreen snap={snap} history={live.history} />
               )}
             </Suspense>
           </ScreenBoundary>
@@ -279,7 +290,6 @@ const PhoneTabs = memo(function PhoneTabs({ route, go }: Navigation) {
   );
 });
 
-/** Mounts the full-screen subtitles when asked (openStage). */
 function StageHost({ snap, history, connected }: { snap: Snapshot | null; history: Turn[]; connected: boolean }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -298,8 +308,6 @@ function StageHost({ snap, history, connected }: { snap: Snapshot | null; histor
   );
 }
 
-/** Listens for "open the visit summary" (Hội thoại → Dừng, the Tóm tắt buttons, ?summary=session
- *  for screenshots) and mounts the sheet, whose code is fetched on first use or on idle. */
 const SummaryHost = memo(function SummaryHost({ history }: { history: Turn[] }) {
   const [request, setRequest] = useState<SummaryRequest | null>(null);
   useEffect(() => {
@@ -307,7 +315,6 @@ const SummaryHost = memo(function SummaryHost({ history }: { history: Turn[] }) 
     window.addEventListener("mv-summary", on);
     let timer = 0;
     if (new URLSearchParams(window.location.search).get("summary") === "session") {
-      // ?summary=session opens the sheet on load (screenshots, web/tools/capture_clinical.py).
       timer = window.setTimeout(() => setRequest({ after: 0, origin: "session" }), 50);
     }
     return () => {

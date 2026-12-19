@@ -70,14 +70,14 @@ export async function signRequest(path: string, body?: unknown): Promise<unknown
   const endpoint = path.split("?")[0];
   if (endpoint === "/api/sign/status" && body === undefined) {
     const models = await availableModels();
-    const missing = ["vsl_basic", "asl_basic"].filter(id => !models.some(m => m === id));
+    const missing = ["vsl_basic"].filter(id => !models.some(m => m === id));
     return {
       ok: models.length > 0, missing, pose: true, models, fake: false,
       packs: Object.fromEntries(Array.from(packs, ([pack, rows]) => [pack, rows.length])),
-      message: missing.length ? "Một số mô hình cần chọn từ bản cài v2.1.1." : "",
+      message: missing.length ? "Chưa tìm thấy mô hình VSL." : "",
     } satisfies SignStatus;
   }
-  const match = /^\/api\/sign\/templates\/(vsl|asl)(?:\/(clear|import|export|delete))?$/.exec(endpoint);
+  const match = /^\/api\/sign\/templates\/(vsl)(?:\/(clear|import|export|delete))?$/.exec(endpoint);
   if (!match) return undefined;
   const [, pack, action] = match;
   const items = packs.get(pack) ?? [];
